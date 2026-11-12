@@ -1,0 +1,85 @@
+:root {
+  color-scheme: light;
+  --color-canvas: #f5f4f0;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f0eee8;
+  --color-text: #172b3a;
+  --color-text-muted: #4b5d68;
+  --color-primary: #155e75;
+  --color-primary-contrast: #ffffff;
+  --color-accent: #0f766e;
+  --color-border: #7b8987;
+  --color-focus: #155e75;
+  --color-success: #166534;
+  --color-warning: #92400e;
+  --color-danger: #b42318;
+  --color-danger-contrast: #ffffff;
+  --color-info: #155e75;
+  --color-logo-border: #d6d9d7;
+  --color-logo-surface: #ffffff;
+  --color-overlay: rgb(16 24 32 / 62%);
+  --shadow-panel: 0 1px 2px rgb(23 43 58 / 8%), 0 8px 24px rgb(23 43 58 / 5%);
+  --radius-control: 0.625rem;
+  --radius-panel: 0.875rem;
+  --motion-fast: 140ms;
+  --motion-base: 200ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --color-canvas: #101820;
+    --color-surface: #1b2732;
+    --color-surface-raised: #243442;
+    --color-text: #f3f6f8;
+    --color-text-muted: #c0cbd2;
+    --color-primary: #67c4d5;
+    --color-primary-contrast: #10232a;
+    --color-accent: #5ad1b4;
+    --color-border: #71828d;
+    --color-focus: #67c4d5;
+    --color-success: #86efac;
+    --color-warning: #fcd34d;
+    --color-danger: #fda29b;
+    --color-danger-contrast: #101820;
+    --color-info: #67c4d5;
+    --color-overlay: rgb(0 0 0 / 72%);
+    --shadow-panel: 0 1px 2px rgb(0 0 0 / 24%), 0 12px 28px rgb(0 0 0 / 16%);
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #101820;
+  --color-surface: #1b2732;
+  --color-surface-raised: #243442;
+  --color-text: #f3f6f8;
+  --color-text-muted: #c0cbd2;
+  --color-primary: #67c4d5;
+  --color-primary-contrast: #10232a;
+  --color-accent: #5ad1b4;
+  --color-border: #71828d;
+  --color-focus: #67c4d5;
+  --color-success: #86efac;
+  --color-warning: #fcd34d;
+  --color-danger: #fda29b;
+  --color-danger-contrast: #101820;
+  --color-info: #67c4d5;
+  --color-overlay: rgb(0 0 0 / 72%);
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 24%), 0 12px 28px rgb(0 0 0 / 16%);
+}
+
+@theme inline {
+  --color-background: var(--color-canvas);
+  --color-panel: var(--color-surface);
+  --color-panel-raised: var(--color-surface-raised);
+  --color-ink: var(--color-text);
+  --color-muted-ink: var(--color-text-muted);
+  --color-brand: var(--color-primary);
+  --color-brand-contrast: var(--color-primary-contrast);
+  --color-line: var(--color-border);
+}

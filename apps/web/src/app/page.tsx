@@ -1,0 +1,73 @@
+import Link from "next/link";
+import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
+import { Notice } from "@/components/ui/Notice";
+
+type LayerRow = { layer: string; decision: string; stage: string };
+
+const columns: DataTableColumn<LayerRow>[] = [
+  { key: "layer", header: "Capa" },
+  { key: "decision", header: "Tecnología" },
+  { key: "stage", header: "Estado" },
+];
+
+const rows: LayerRow[] = [
+  { layer: "Interfaz web", decision: "Next.js + Tailwind CSS", stage: "Estructura base" },
+  { layer: "API", decision: "NestJS", stage: "Endpoint de estado preparado" },
+  { layer: "Persistencia", decision: "PostgreSQL", stage: "Conexión pendiente de los sprints de datos" },
+];
+
+export default function HomePage() {
+  return (
+    <div className="grid gap-6">
+      <section className="page-heading">
+        <p className="eyebrow">Plataforma interna</p>
+        <h1 className="page-title">Registro y seguimiento de monitoreo</h1>
+        <p className="page-description">
+          Una base común para registrar actividades, personas, participaciones y evidencias de los programas CADE y PSDEL.
+        </p>
+        <div className="action-row">
+          <Link className="button button-primary" href="/login">Ir al inicio de sesión</Link>
+          <span className="text-sm text-muted-ink">El acceso estará disponible al completar autenticación.</span>
+        </div>
+      </section>
+
+      <Notice title="Área de trabajo sin sesión">
+        No se muestran datos, roles ni ámbito activo hasta validar una sesión en el servidor. La autenticación se implementará en el Sprint 3.
+      </Notice>
+
+      <section className="panel" aria-labelledby="architecture-title">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="panel-heading" id="architecture-title">Base técnica</h2>
+            <p className="panel-description">Arquitectura acordada para la reconstrucción limpia.</p>
+          </div>
+          <span className="status-pill">Sprint 2 · Esqueleto</span>
+        </div>
+        <div className="mt-4">
+          <DataTable
+            caption="Capas y tecnologías acordadas"
+            columns={columns}
+            rows={rows}
+            rowKey={(row) => row.layer}
+            emptyMessage="No hay información de arquitectura disponible."
+          />
+        </div>
+      </section>
+
+      <section className="architecture-grid" aria-label="Capacidades previstas">
+        <article className="architecture-card">
+          <h3>Registro</h3>
+          <p>Actividades, personas y participaciones.</p>
+        </article>
+        <article className="architecture-card">
+          <h3>Consulta y análisis</h3>
+          <p>Filtros, indicadores y reportes con alcance por rol y ámbito.</p>
+        </article>
+        <article className="architecture-card">
+          <h3>Acceso por ámbito</h3>
+          <p>CADE y PSDEL permanecerán aislados en cada solicitud al servidor.</p>
+        </article>
+      </section>
+    </div>
+  );
+}
