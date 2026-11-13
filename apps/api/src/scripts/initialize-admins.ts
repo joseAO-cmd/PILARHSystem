@@ -1,0 +1,60 @@
+import "dotenv/config";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { ProgramArea, PrismaClient, UserRole } from "../generated/prisma/client.js";
+import { PasswordHasherService } from "../modules/auth/password-hasher.service.js";
+
+type InitialAdmin = { area: ProgramArea; email: string; password: string };
+
+function readAccount(area: ProgramArea, emailKey: string, passwordKey: string): InitialAdmin {
+  const email = process.env[emailKey]?.trim().normalize("NFC").toLowerCase();
+  const password = process.env[passwordKey];
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error(`Configura un correo válido en ${emailKey}.`);
+  }
+  if (!password || password.length < 12 || password.length > 128) {
+    throw new Error(`Configura en ${passwordKey} una contraseña temporal de 12 a 128 caracteres.`);
+  }
+  return { area, email, password };
+}
+
+async function main(): Promise<void> {
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) throw new Error("DATABASE_URL es obligatoria.");
+
+  const accounts = [
+    readAccount(ProgramArea.CADE, "INITIAL_ADMIN_CADE_EMAIL", "INITIAL_ADMIN_CADE_PASSWORD"),
+    readAccount(ProgramArea.PSDEL, "INITIAL_ADMIN_PSDEL_EMAIL", "INITIAL_ADMIN_PSDEL_PASSWORD"),
+  ];
+  if (accounts[0].email === accounts[1].email) throw new Error("Las cuentas iniciales de CADE y PSDEL deben usar correos distintos.");
+
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+  try {
+    await prisma.$connect();
+    const existing = await prisma.user.findMany({
+      where: { email: { in: accounts.map((account) => account.email) } },
+      select: { email: true },
+    });
+    if (existing.length) {
+      throw new Error("La inicialización se detuvo: una o más cuentas ya existen. No se cambió ningún rol ni ámbito.");
+    }
+
+    const hasher = new PasswordHasherService();
+    const rows = await Promise.all(accounts.map(async (account) => ({
+      email: account.email,
+      passwordHash: await hasher.hash(account.password),
+      role: UserRole.administrador,
+      area: account.area,
+      mustChangePassword: true,
+    })));
+    await prisma.user.createMany({ data: rows });
+    console.info("Se inicializaron las cuentas administradoras CADE y PSDEL. El primer acceso exigirá cambiar ambas contraseñas.");
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+main().catch((error: unknown) => {
+  const message = error instanceof Error ? error.message : "Error de inicialización.";
+  console.error(message);
+  process.exitCode = 1;
+});

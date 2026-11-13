@@ -43,6 +43,7 @@ Estos valores son una propuesta inicial; verificar contraste WCAG AA (4.5:1 para
 
 ## Estructura y navegación
 
+- El flujo final inicia en la pantalla de acceso institucional. Si no hay sesión válida, se muestra sólo login/recuperación y no se presenta el marco, navegación ni contenido del software. Mientras el propietario revisa el borrador visual, se conserva la vista previa abierta; el bloqueo completo se activa cuando indique que ya no necesita esa visibilidad.
 - Escritorio: navegación lateral persistente con secciones Registro, Consulta, Análisis y Administración; encabezado con nombre y rol del perfil, ámbito CADE/PSDEL, acceso al perfil y controles de sesión/tema. Mantener siempre visible el ámbito activo.
 - Móvil: navegación compacta con botón de menú accesible y panel que no tape el foco; el contenido pasa a una columna. No depender de hover ni usar desplazamiento horizontal para la página.
 - Marcar la ubicación actual y mantener navegación consistente entre módulos. Para jerarquías profundas usar breadcrumb y conservar filtros/posición al regresar.
@@ -50,7 +51,7 @@ Estos valores son una propuesta inicial; verificar contraste WCAG AA (4.5:1 para
 
 ## Patrones de pantalla
 
-- **Inicio de sesión:** formulario simple, labels persistentes, recuperación de contraseña y estados claros. La contraseña inicial obliga a cambiarla en el primer acceso; comunicarlo sin revelar secretos en la interfaz.
+- **Inicio de sesión:** formulario simple, labels persistentes y estados claros. La recuperación por correo es para administradores de CADE/PSDEL; las cuentas estándar solicitan a su administrador un restablecimiento con contraseña temporal, que cambiarán al entrar. La contraseña inicial también obliga a cambiarla en el primer acceso; nunca mostrar ni enviar contraseñas por correo.
 - **Gestión de usuarios:** lista con búsqueda, estado habilitado/deshabilitado y acciones de crear/editar/habilitar/deshabilitar. Confirmar acciones que cierran sesiones. Deshabilitar no debe sugerir eliminación de datos.
 - **Consulta y análisis:** filtros agrupados por propósito, botón Aplicar/limpiar, resumen de filtros activos y resultados con encabezados persistentes cuando ayuden. En móvil, filtros secundarios se pliegan y se anuncian los resultados actualizados.
 - **Tablas:** ordenar con estado accesible (`aria-sort` en web), paginar, mostrar estados vacíos y errores con recuperación. En móvil, convertir cada fila en ficha o permitir scroll sólo dentro de la tabla cuando no haya alternativa, manteniendo visibles los campos clave.

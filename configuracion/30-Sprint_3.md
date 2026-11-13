@@ -1,5 +1,7 @@
 # Sprint 3 — Autenticación, recuperación y autorización
 
+> Base de autenticación implementada el 13-nov-2026. La compilación y el tipado pasan; falta ejecutar la comprobación integral contra la base local vacía cuando PostgreSQL esté disponible. Ver `31-Sprint_3-Implementacion.md` para decisiones, preparación y límites.
+
 ## Contexto
 
 Construir identidad y sesión antes de abrir datos de negocio. La interfaz nunca es la barrera de seguridad: la autorización vive en servidor y se aplica en cada endpoint, descarga y exportación. Respetar el cambio obligatorio de credencial temporal y la recuperación institucional.
@@ -29,8 +31,8 @@ Construir identidad y sesión antes de abrir datos de negocio. La interfaz nunca
 
 ### 3.4 Recuperación institucional en vivo
 
-- Solicitar correo institucional y mostrar respuesta uniforme.
-- Enviar enlace/token de un solo uso, aleatorio, limitado por tiempo y vinculado a la cuenta; no enviar passwords.
+- Permitir solicitud sólo para administradores; mostrar respuesta uniforme para evitar revelar existencia de la cuenta. Usuarios estándar contactan al administrador de su ámbito.
+- Enviar enlace/token de un solo uso, aleatorio, limitado por tiempo y vinculado a la cuenta administradora; usar el buzón y remitente SMTP del ámbito, nunca el SMTP global de pruebas. No enviar contraseñas.
 - Al aceptar, mostrar automáticamente formulario de nueva clave en la sesión/página actual sin requerir recarga manual.
 - Consumir el token de forma atómica y rechazar expirado, reutilizado, cuenta deshabilitada o token de otra cuenta.
 - Definir proveedor, remitente y variables de correo con el propietario antes de habilitar envío real; usar entorno de desarrollo de correo en desarrollo.
@@ -51,7 +53,7 @@ Construir identidad y sesión antes de abrir datos de negocio. La interfaz nunca
 ## Criterios de aceptación
 
 - Acceso directo por URL y petición manipulada no evita restricciones de rol, estado o cambio requerido.
-- El usuario no puede registrarse ni cambiar credencial desde perfil; completa recuperación sólo con token válido.
+- El usuario no puede registrarse ni cambiar credencial desde perfil; solicita al administrador un restablecimiento temporal. Sólo administradores completan recuperación propia con token válido.
 - El administrador puede cambiar su clave y los tokens usados, vencidos o repetidos se rechazan.
 - El contenido sensible no aparece en logs, respuestas de error ni almacenamiento de contraseñas.
 

@@ -4,7 +4,7 @@
 
 Sprint 2 completado. La dirección de desarrollo actual es `http://localhost:8100`; la API usa `http://localhost:8101`.
 
-La revisión en navegador confirmó que no hay desbordamiento horizontal en los tamaños móvil, tablet y escritorio; el encabezado permanece arriba al desplazarse; la barra lateral ocupa toda la altura desde el borde superior; el logo está en la barra lateral (y dentro del menú móvil); y el menú móvil abre y cierra con Escape. Se comprobó el cambio entre tema claro y oscuro. El tipado web y API pasa.
+La revisión en navegador confirmó que no hay desbordamiento horizontal en los tamaños móvil, tablet y escritorio; la barra lateral ocupa toda la altura desde el borde superior; el logo está en la barra lateral (y dentro del menú móvil); y el menú móvil abre y cierra con Escape. Se comprobó el cambio entre tema claro y oscuro. El 13-nov-2026, por solicitud del propietario, el encabezado se cambió a flujo normal: desaparece al desplazarse por los módulos. Se conserva la barra lateral en la parte superior en escritorio. El tipado web y API pasa.
 
 La última compilación de producción de la web no se pudo repetir mientras el servidor de desarrollo estaba activo: Next.js devolvió `EPERM` al escribir en el mismo directorio `.next`. La compilación de producción ya había pasado antes de estos cambios estructurales; el navegador confirmó que el servidor de desarrollo compila y presenta los cambios actuales. Para repetir la compilación de producción, detén primero el servidor web.
 

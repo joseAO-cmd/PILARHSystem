@@ -1,16 +1,13 @@
 # Sprint 1 — Descubrimiento, arquitectura y datos confiables
 
-> Ejecución completada el 12-nov-2026. Las decisiones y hallazgos están en `11-Sprint_1-Resultados.md`. El propietario confirmó reconstrucción limpia con Next.js + Tailwind, NestJS y PostgreSQL; los datos actuales se cargarán tras finalizar el producto. La verificación de la instancia PostgreSQL exacta y su respaldo se difiere a la preparación de esa carga, ya que no se migrarán datos durante el desarrollo.
-
 ## Contexto
 
-Fijar el alcance y despejar contradicciones antes de construir. La documentación inicial propone Next.js; el contexto backend describe Laravel y un esquema PostgreSQL con diferencias entre migraciones y base observada. El workspace disponible aún no contiene la aplicación. Este sprint termina con una decisión verificable y una base de datos entendida, sin migrar ni modificar producción.
+Fijar el alcance y despejar contradicciones antes de construir. El workspace disponible aún no contiene la aplicación. Este sprint termina con una decisión verificable y una base de datos entendida, sin migrar ni modificar producción.
 
 ## Subsprints
 
 ### 1.1 Confirmar alcance y arquitectura
 
-- Acordar si se implementa un producto nuevo con Next.js + Tailwind o se continúa el sistema Laravel + Blade descrito en el contexto.
 - Confirmar si la meta es reconstrucción limpia o evolución de un producto con usuarios/datos existentes.
 - Confirmar la semántica de `user`/`operador`, el alcance de cada administrador CADE/PSDEL y la regla de propiedad (“sus registros” y registros vinculados).
 - Registrar decisiones, responsables, supuestos y decisiones aplazadas. Ninguna ambigüedad se resuelve silenciosamente con una dependencia nueva.
@@ -59,4 +56,4 @@ Fijar el alcance y despejar contradicciones antes de construir. La documentació
 
 ## Dependencias y bloqueos
 
-Requiere acceso de lectura al repositorio y metadatos del entorno de base. La arquitectura y la base actual como fuente de datos fueron confirmadas por el propietario; el nombre/configuración exactos y el respaldo se verificarán antes de la carga posterior. No iniciar una migración ni carga de datos hasta completar ese inventario y aprobar la reversión.
+Requiere acceso de lectura al repositorio y metadatos del entorno de base. La decisión de arquitectura y la confirmación de la base deben venir del propietario. No iniciar Sprint 2 hasta acordarlas.

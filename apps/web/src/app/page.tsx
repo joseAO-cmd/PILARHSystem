@@ -12,8 +12,8 @@ const columns: DataTableColumn<LayerRow>[] = [
 
 const rows: LayerRow[] = [
   { layer: "Interfaz web", decision: "Next.js + Tailwind CSS", stage: "Estructura base" },
-  { layer: "API", decision: "NestJS", stage: "Endpoint de estado preparado" },
-  { layer: "Persistencia", decision: "PostgreSQL", stage: "Conexión pendiente de los sprints de datos" },
+  { layer: "API", decision: "NestJS", stage: "Autenticación y autorización base" },
+  { layer: "Persistencia", decision: "PostgreSQL + Prisma", stage: "Esquema de acceso listo; entorno local pendiente" },
 ];
 
 export default function HomePage() {
@@ -27,12 +27,12 @@ export default function HomePage() {
         </p>
         <div className="action-row">
           <Link className="button button-primary" href="/login">Ir al inicio de sesión</Link>
-          <span className="text-sm text-muted-ink">El acceso estará disponible al completar autenticación.</span>
+          <span className="text-sm text-muted-ink">Usa las credenciales que te proporcionó el administrador de tu ámbito.</span>
         </div>
       </section>
 
       <Notice title="Área de trabajo sin sesión">
-        No se muestran datos, roles ni ámbito activo hasta validar una sesión en el servidor. La autenticación se implementará en el Sprint 3.
+        La autenticación y las reglas de acceso ya están preparadas. Se requiere una conexión local a PostgreSQL para iniciar sesión.
       </Notice>
 
       <section className="panel" aria-labelledby="architecture-title">
@@ -41,7 +41,7 @@ export default function HomePage() {
             <h2 className="panel-heading" id="architecture-title">Base técnica</h2>
             <p className="panel-description">Arquitectura acordada para la reconstrucción limpia.</p>
           </div>
-          <span className="status-pill">Sprint 2 · Esqueleto</span>
+          <span className="status-pill">Sprint 3 · Autenticación</span>
         </div>
         <div className="mt-4">
           <DataTable

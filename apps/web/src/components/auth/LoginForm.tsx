@@ -1,0 +1,75 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { authApi } from "@/lib/auth-api";
+import { Button } from "@/components/ui/Button";
+import { FormField } from "@/components/ui/FormField";
+import { Notice } from "@/components/ui/Notice";
+
+export function LoginForm({ nextPath = "/" }: { nextPath?: string }) {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<"credentials" | "service" | null>(null);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      const result = await authApi.login(email, password);
+      setPassword("");
+      const destination = result.user.mustChangePassword
+        ? `/cambiar-contrasena?next=${encodeURIComponent(nextPath)}`
+        : nextPath;
+      router.replace(destination);
+      router.refresh();
+    } catch (cause) {
+      setPassword("");
+      setError(cause instanceof TypeError ? "service" : "credentials");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <section className="panel auth-panel">
+      <p className="eyebrow">Acceso institucional</p>
+      <h1 className="page-title">Iniciar sesión</h1>
+      <p className="page-description">Usa las credenciales que te proporcionó el administrador de tu ámbito.</p>
+      {error === "credentials" ? <Notice tone="error" title="No se pudo iniciar sesión" announce>Revisa el correo y la contraseña e inténtalo de nuevo.</Notice> : null}
+      {error === "service" ? <Notice tone="error" title="Servicio temporalmente no disponible" announce>No se pudo conectar con el servicio de acceso. Inténtalo más tarde.</Notice> : null}
+      <form className="auth-form" onSubmit={handleSubmit}>
+        <FormField
+          label="Correo institucional"
+          type="email"
+          name="email"
+          autoComplete="username"
+          inputMode="email"
+          maxLength={254}
+          required
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+        />
+        <FormField
+          label="Contraseña"
+          type="password"
+          name="password"
+          autoComplete="current-password"
+          maxLength={128}
+          required
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+        />
+        <div className="auth-form-actions">
+          <Button type="submit" loading={loading} disabled={!email.trim() || !password}>Entrar</Button>
+          <Link href="/recuperar-contrasena">¿Olvidaste tu contraseña?</Link>
+        </div>
+      </form>
+      <p className="auth-footnote">No hay autorregistro. Solicita una cuenta al administrador de tu ámbito.</p>
+    </section>
+  );
+}

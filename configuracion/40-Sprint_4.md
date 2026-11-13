@@ -33,6 +33,8 @@ Implementar la frontera de datos más importante del producto. Cada cuenta opera
 - Permitir crear/editar, deshabilitar y reactivar; validaciones servidoras y protección contra elevar el rol propio o cambiar ámbito sin permiso explícito.
 - Al deshabilitar, impedir nuevas peticiones y revocar sesiones existentes; preservar datos y propiedad histórica.
 - Mostrar confirmación clara y explicar que la información registrada se conserva.
+- Permitir al administrador del ámbito restablecer la contraseña de un usuario estándar mediante una credencial temporal generada de forma segura; revelarla sólo una vez al administrador para entrega directa al usuario, nunca enviarla por correo ni registrarla en logs.
+- Marcar la credencial como temporal, exigir el cambio antes de abrir módulos y revocar todas las sesiones anteriores del usuario.
 
 ### 4.5 Matriz de propiedad y aislamiento
 

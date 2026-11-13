@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { MobileNavigation } from "./MobileNavigation";
 import { PrimaryNavigation } from "./PrimaryNavigation";
 import { RouteFocusManager } from "./RouteFocusManager";
+import { AuthSessionProvider } from "./AuthSessionProvider";
+import { SessionIndicator } from "./SessionIndicator";
 import { ThemeToggle } from "./ThemeToggle";
 
 type AppShellProps = { children: ReactNode };
@@ -12,6 +14,7 @@ export function AppShell({ children }: AppShellProps) {
   return (
     <>
       <a className="skip-link" href="#main-content">Saltar al contenido principal</a>
+      <AuthSessionProvider>
       <div className="app-shell">
         <aside className="sidebar">
           <Link className="site-brand sidebar-brand" href="/" aria-label="DataComprehensiveMonitoring, inicio">
@@ -30,7 +33,7 @@ export function AppShell({ children }: AppShellProps) {
         <div className="app-main-column">
           <header className="site-header">
             <div className="header-actions">
-              <span className="session-status" role="status">Sesión no iniciada</span>
+              <SessionIndicator />
               <ThemeToggle />
             </div>
           </header>
@@ -50,6 +53,7 @@ export function AppShell({ children }: AppShellProps) {
           <footer className="site-footer">Sistema interno de monitoreo · Interfaz base</footer>
         </div>
       </div>
+      </AuthSessionProvider>
       <RouteFocusManager />
     </>
   );
