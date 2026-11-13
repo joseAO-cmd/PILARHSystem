@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ApiRequestError, authApi } from "@/lib/auth-api";
 import { Button } from "@/components/ui/Button";
@@ -41,41 +42,44 @@ export function LoginForm({ nextPath = "/" }: { nextPath?: string }) {
   }
 
   return (
-    <section className="panel auth-panel">
-      <p className="eyebrow">Acceso institucional</p>
-      <h1 className="page-title">Iniciar sesión</h1>
-      <p className="page-description">Usa las credenciales que te proporcionó el administrador de tu ámbito.</p>
-      {error === "credentials" ? <Notice tone="error" title="No se pudo iniciar sesión" announce>Revisa el correo y la contraseña e inténtalo de nuevo.</Notice> : null}
-      {error === "rate-limit" ? <Notice tone="warning" title="Demasiados intentos" announce>Se alcanzó el límite de seguridad. Espera 15 minutos antes de volver a intentarlo. Si el acceso funciona, el primer ingreso te llevará al cambio de contraseña temporal.</Notice> : null}
-      {error === "service" ? <Notice tone="error" title="Servicio temporalmente no disponible" announce>No se pudo conectar con el servicio de acceso. Inténtalo más tarde.</Notice> : null}
-      <form className="auth-form" onSubmit={handleSubmit}>
-        <FormField
-          label="Correo institucional"
-          type="email"
-          name="email"
-          autoComplete="username"
-          inputMode="email"
-          maxLength={254}
-          required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
-        <FormField
-          label="Contraseña"
-          type="password"
-          name="password"
-          autoComplete="current-password"
-          maxLength={128}
-          required
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
-        <div className="auth-form-actions">
-          <Button type="submit" loading={loading} disabled={!email.trim() || !password}>Entrar</Button>
-          <Link href="/recuperar-contrasena">¿Olvidaste tu contraseña?</Link>
-        </div>
-      </form>
-      <p className="auth-footnote">No hay autorregistro. Solicita una cuenta al administrador de tu ámbito.</p>
-    </section>
+    <div className="auth-login-layout">
+      <Image className="auth-login-logo" src="/LogoPILARHplano.png" alt="PILARH · Autodesarrollo Regional" width={3000} height={2100} />
+      <section className="panel auth-panel">
+        <p className="eyebrow">Acceso institucional</p>
+        <h1 className="page-title">Iniciar sesión</h1>
+        <p className="page-description">Usa las credenciales que te proporcionó el administrador de tu ámbito.</p>
+        {error === "credentials" ? <Notice tone="error" title="No se pudo iniciar sesión" announce>Revisa el correo y la contraseña e inténtalo de nuevo.</Notice> : null}
+        {error === "rate-limit" ? <Notice tone="warning" title="Demasiados intentos" announce>Se alcanzó el límite de seguridad. Espera 15 minutos antes de volver a intentarlo. Si el acceso funciona, el primer ingreso te llevará al cambio de contraseña temporal.</Notice> : null}
+        {error === "service" ? <Notice tone="error" title="Servicio temporalmente no disponible" announce>No se pudo conectar con el servicio de acceso. Inténtalo más tarde.</Notice> : null}
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <FormField
+            label="Correo institucional"
+            type="email"
+            name="email"
+            autoComplete="username"
+            inputMode="email"
+            maxLength={254}
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
+          <FormField
+            label="Contraseña"
+            type="password"
+            name="password"
+            autoComplete="current-password"
+            maxLength={128}
+            required
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+          <div className="auth-form-actions">
+            <Button type="submit" loading={loading} disabled={!email.trim() || !password}>Entrar</Button>
+            <Link href="/recuperar-contrasena">¿Olvidaste tu contraseña?</Link>
+          </div>
+        </form>
+        <p className="auth-footnote">No hay autorregistro. Solicita una cuenta al administrador de tu ámbito.</p>
+      </section>
+    </div>
   );
 }

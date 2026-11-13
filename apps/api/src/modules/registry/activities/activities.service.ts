@@ -8,7 +8,7 @@ import { activityAccessWhere, isUniqueViolation, opaqueCode, personAccessWhere }
 import type { ActivityWriteDto, ParticipationUpdateDto, ParticipationWriteDto, RegistryListQueryDto } from "../registry.dto.js";
 
 const activitySelect = {
-  id: true, area: true, activityCode: true, projectId: true, project: { select: { name: true, code: true } },
+  id: true, area: true, activityCode: true, projectId: true, rosterGroupId: true, project: { select: { name: true, code: true } },
   activityDate: true, startTime: true, endTime: true, leadTechnician: true, fieldTechnicians: true,
   typeCatalogId: true, type: { select: { name: true } }, component: true, result: true,
   operationalPlanActivity: true, thematicArea: true, topic: true, subtopic: true,
@@ -17,6 +17,7 @@ const activitySelect = {
   latitude: true, longitude: true, objective: true, description: true, observations: true,
   status: true, createdById: true, createdAt: true, updatedAt: true,
   assignments: { select: { userId: true } },
+  activityIndicators: { select: { indicatorId: true } },
 } as const;
 
 const participationSelect = {
@@ -70,16 +71,19 @@ export class ActivitiesService {
     await this.validateCatalog(principal, input.typeCatalogId, CatalogType.activity_type);
     await this.validateCatalog(principal, input.modalityCatalogId, CatalogType.modality);
     const assignments = await this.validateAssignments(principal, input.assignedUserIds);
+    const indicatorIds = await this.validateIndicators(principal, input.indicatorIds, input.projectId);
+    const rosterGroupId = await this.validateRosterGroup(principal, input.rosterGroupId);
     const data = this.activityData(input);
     return this.prisma.$transaction(async (tx) => {
       const created = await tx.activity.create({
         data: {
-          ...data, area: principal.area, activityCode: opaqueCode("ACT"), projectId: input.projectId,
+          ...data, area: principal.area, activityCode: opaqueCode("ACT"), projectId: input.projectId, rosterGroupId,
           status: ActivityStatus.draft, createdById: principal.id,
         },
         select: activitySelect,
       });
       if (assignments.length) await tx.activityAssignment.createMany({ data: assignments.map((userId) => ({ activityId: created.id, area: principal.area, userId })) });
+      if (indicatorIds.length) await tx.activityIndicator.createMany({ data: indicatorIds.map((indicatorId) => ({ activityId: created.id, area: principal.area, indicatorId })) });
       const activity = await tx.activity.findUniqueOrThrow({ where: { id: created.id }, select: activitySelect });
       await this.audit.record(tx, principal, "activity", activity.id, "created", [...Object.keys(data), "projectId", "status"]);
       return activity;
@@ -100,14 +104,20 @@ export class ActivitiesService {
     await this.validateCatalog(principal, input.typeCatalogId, CatalogType.activity_type, current.typeCatalogId);
     await this.validateCatalog(principal, input.modalityCatalogId, CatalogType.modality, current.modalityCatalogId);
     const assignments = input.assignedUserIds === undefined ? undefined : await this.validateAssignments(principal, input.assignedUserIds);
+    const indicatorIds = input.indicatorIds === undefined ? undefined : await this.validateIndicators(principal, input.indicatorIds, input.projectId);
+    const rosterGroupId = input.rosterGroupId === undefined ? undefined : await this.validateRosterGroup(principal, input.rosterGroupId, current.rosterGroupId);
     const data = this.activityData(input);
     return this.prisma.$transaction(async (tx) => {
-      await tx.activity.update({ where: { id, area: principal.area }, data: { ...data, projectId: input.projectId, updatedById: principal.id } });
+      await tx.activity.update({ where: { id, area: principal.area }, data: { ...data, projectId: input.projectId, ...(rosterGroupId === undefined ? {} : { rosterGroupId }), updatedById: principal.id } });
       if (assignments) {
         await tx.activityAssignment.deleteMany({ where: { activityId: id, area: principal.area } });
         if (assignments.length) await tx.activityAssignment.createMany({ data: assignments.map((userId) => ({ activityId: id, area: principal.area, userId })) });
       }
-      await this.audit.record(tx, principal, "activity", id, "updated", [...Object.keys(data), "projectId", ...(assignments ? ["assignments"] : [])]);
+      if (indicatorIds) {
+        await tx.activityIndicator.deleteMany({ where: { activityId: id, area: principal.area } });
+        if (indicatorIds.length) await tx.activityIndicator.createMany({ data: indicatorIds.map((indicatorId) => ({ activityId: id, area: principal.area, indicatorId })) });
+      }
+      await this.audit.record(tx, principal, "activity", id, "updated", [...Object.keys(data), "projectId", ...(rosterGroupId === undefined ? [] : ["rosterGroupId"]), ...(assignments ? ["assignments"] : []), ...(indicatorIds ? ["indicators"] : [])]);
       return tx.activity.findUniqueOrThrow({ where: { id }, select: activitySelect });
     });
   }
@@ -246,8 +256,28 @@ export class ActivitiesService {
     return uniqueIds;
   }
 
+  private async validateIndicators(principal: AuthenticatedPrincipal, ids: string[] | undefined, projectId: string) {
+    const uniqueIds = [...new Set(ids ?? [])];
+    if (!uniqueIds.length) return uniqueIds;
+    const indicators = await this.prisma.indicator.findMany({
+      where: { id: { in: uniqueIds }, area: principal.area, isActive: true, OR: [{ projectId: null }, { projectId }] },
+      select: { id: true },
+    });
+    if (indicators.length !== uniqueIds.length) throw new ConflictException("Uno o más indicadores no están activos o no corresponden al proyecto.");
+    return uniqueIds;
+  }
+
+  private async validateRosterGroup(principal: AuthenticatedPrincipal, id?: string | null, currentId?: string | null) {
+    if (!id) return null;
+    if (id === currentId) return id;
+    if (principal.role !== UserRole.administrador) throw new ForbiddenException("Sólo la administración puede vincular grupos de padrón a actividades.");
+    const group = await this.prisma.rosterGroup.findFirst({ where: { id, area: principal.area }, select: { id: true } });
+    if (!group) throw new ConflictException("El grupo de padrón seleccionado no pertenece a este ámbito.");
+    return group.id;
+  }
+
   private activityData(input: ActivityWriteDto) {
-    const { assignedUserIds: _assignments, projectId: _projectId, activityDate, ...fields } = input;
+    const { assignedUserIds: _assignments, indicatorIds: _indicators, rosterGroupId: _rosterGroup, projectId: _projectId, activityDate, ...fields } = input;
     return {
       ...fields,
       activityDate: new Date(`${activityDate.slice(0, 10)}T00:00:00.000Z`),

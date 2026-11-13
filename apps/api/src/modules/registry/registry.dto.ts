@@ -1,6 +1,6 @@
 import { Transform } from "class-transformer";
 import { ArrayMaxSize, IsArray, IsBoolean, IsDateString, IsEmail, IsEnum, IsIn, IsInt, IsNumber, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from "class-validator";
-import { ActivityStatus, CatalogType, ParticipationStatus, PersonStatus, ProjectStatus } from "../../generated/prisma/client.js";
+import { ActivityStatus, CatalogType, EvidenceReviewStatus, IndicatorMeasurement, ParticipationStatus, PersonStatus, ProjectStatus, RegistryRecordStatus } from "../../generated/prisma/client.js";
 
 const clean = ({ value }: { value: unknown }) => typeof value === "string" ? value.trim().normalize("NFC") : value;
 
@@ -150,6 +150,10 @@ export class ActivityWriteDto {
   observations?: string;
   @IsOptional() @IsArray() @ArrayMaxSize(500) @IsUUID("all", { each: true })
   assignedUserIds?: string[];
+  @IsOptional() @IsArray() @ArrayMaxSize(100) @IsUUID("all", { each: true })
+  indicatorIds?: string[];
+  @IsOptional() @IsUUID()
+  rosterGroupId?: string | null;
 }
 
 export class ParticipationWriteDto {
@@ -206,4 +210,143 @@ export class PersonStateDto {
 export class ParticipationStateDto {
   @IsEnum(ParticipationStatus)
   status!: ParticipationStatus;
+}
+
+export class GroupWriteDto {
+  @Transform(clean) @IsString() @MinLength(2) @MaxLength(255)
+  name!: string;
+  @IsOptional() @IsUUID()
+  projectId?: string;
+  @IsOptional() @IsUUID()
+  opinionId?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  department?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  municipality?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  village?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  hamlet?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  community?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(10000)
+  observations?: string;
+  @IsOptional() @IsArray() @ArrayMaxSize(500) @IsUUID("all", { each: true })
+  assignedUserIds?: string[];
+}
+
+export class GroupOpinionWriteDto {
+  @Transform(clean) @IsString() @MinLength(2) @MaxLength(255)
+  name!: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  department?: string;
+}
+
+export class GroupMembershipWriteDto {
+  @IsUUID()
+  personId!: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  nameInGroup?: string;
+}
+
+export class IndicatorWriteDto {
+  @Transform(clean) @IsString() @MinLength(2) @MaxLength(255)
+  name!: string;
+  @Transform(clean) @IsString() @MinLength(1) @MaxLength(255)
+  unit!: string;
+  @Transform(({ value }) => Number(value ?? 0)) @IsNumber() @Min(0) @Max(99999999.99)
+  target = 0;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(10000)
+  description?: string;
+  @IsEnum(IndicatorMeasurement)
+  measurement!: IndicatorMeasurement;
+  @IsOptional() @IsUUID()
+  sexCatalogId?: string;
+  @IsOptional() @IsUUID()
+  projectId?: string;
+  @Transform(({ value }) => Number(value ?? 0)) @IsInt() @Min(0) @Max(10000)
+  sortOrder = 0;
+}
+
+export class EvidenceWriteDto {
+  @Transform(clean) @IsString() @MinLength(2) @MaxLength(255)
+  name!: string;
+  @IsString() @MinLength(1) @MaxLength(120)
+  type!: string;
+  @IsOptional() @IsEnum(EvidenceReviewStatus)
+  reviewStatus?: EvidenceReviewStatus;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(2048)
+  externalUrl?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(10000)
+  observations?: string;
+}
+
+export class IndicatorStatusDto {
+  @IsBoolean()
+  isActive!: boolean;
+}
+
+export class EvidenceStatusDto {
+  @IsEnum(EvidenceReviewStatus)
+  reviewStatus!: EvidenceReviewStatus;
+}
+
+export class GroupStateDto {
+  @IsEnum(RegistryRecordStatus)
+  status!: RegistryRecordStatus;
+}
+
+export class AnalysisFilterDto {
+  @IsOptional() @IsUUID()
+  projectId?: string;
+  @IsOptional() @IsDateString()
+  startDate?: string;
+  @IsOptional() @IsDateString()
+  endDate?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  department?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  municipality?: string;
+}
+
+export class QualityListQueryDto extends AnalysisFilterDto {
+  @IsOptional() @Transform(({ value }) => Number(value ?? 1)) @IsInt() @Min(1) @Max(10000)
+  page = 1;
+}
+
+export class ConsultationQueryDto extends AnalysisFilterDto {
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  search = "";
+  @IsOptional() @IsIn(["activities", "people", "groups", "participations", "evidences"])
+  entity: "activities" | "people" | "groups" | "participations" | "evidences" = "activities";
+  @IsOptional() @IsIn(["all", "active", "inactive"])
+  status: "all" | "active" | "inactive" = "all";
+  @IsOptional() @IsIn(["date", "name", "code"])
+  sortBy: "date" | "name" | "code" = "date";
+  @IsOptional() @IsIn(["asc", "desc"])
+  sortDirection: "asc" | "desc" = "desc";
+  @IsOptional() @Transform(({ value }) => Number(value ?? 1)) @IsInt() @Min(1) @Max(10000)
+  page = 1;
+}
+
+export class ReportQueryDto extends AnalysisFilterDto {
+  @IsIn(["activities", "participations"])
+  entity!: "activities" | "participations";
+}
+
+export class RosterImportConfirmDto {
+  @Matches(/^[a-f0-9]{64}$/)
+  contentHash!: string;
+}
+
+export class ManualRosterMembershipWriteDto {
+  @IsUUID()
+  personId!: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  memberName?: string;
+}
+
+export class RosterPeopleQueryDto {
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  search?: string;
 }

@@ -23,7 +23,7 @@ export default function HomePage() {
         <p className="eyebrow">Plataforma interna</p>
         <h1 className="page-title">Registro y seguimiento de monitoreo</h1>
         <p className="page-description">
-          Una base común para registrar actividades, personas, participaciones y evidencias de los programas CADE y PSDEL.
+          Reconstrucción del sistema operativo de CADE. PSDEL se habilitará cuando se defina su contexto funcional.
         </p>
         <div className="action-row">
           <Link className="button button-primary" href="/login">Ir al inicio de sesión</Link>
@@ -32,7 +32,7 @@ export default function HomePage() {
       </section>
 
       <Notice title="Área de trabajo sin sesión">
-        Los módulos de proyectos, personas, actividades y participaciones están disponibles dentro del ámbito autenticado. CADE y PSDEL mantienen sus datos separados.
+        Los módulos actuales pertenecen al flujo de CADE. PSDEL permanecerá sin módulos operativos hasta recibir y revisar su contexto funcional.
       </Notice>
 
       <section className="panel" aria-labelledby="architecture-title">
@@ -65,7 +65,7 @@ export default function HomePage() {
         </article>
         <article className="architecture-card">
           <h3>Acceso por ámbito</h3>
-          <p>CADE y PSDEL permanecerán aislados en cada solicitud al servidor.</p>
+          <p>CADE conserva el contexto histórico. PSDEL queda pendiente de definición y no acepta operaciones de módulos.</p>
         </article>
       </section>
     </div>

@@ -11,6 +11,14 @@ import { ProjectsModule } from "./modules/registry/projects/projects.module.js";
 import { CatalogsModule } from "./modules/registry/catalogs/catalogs.module.js";
 import { PeopleModule } from "./modules/registry/people/people.module.js";
 import { ActivitiesModule } from "./modules/registry/activities/activities.module.js";
+import { GroupsModule } from "./modules/registry/groups/groups.module.js";
+import { IndicatorsModule } from "./modules/registry/indicators/indicators.module.js";
+import { EvidencesModule } from "./modules/registry/evidences/evidences.module.js";
+import { RosterModule } from "./modules/registry/roster/roster.module.js";
+import { QualityModule } from "./modules/registry/quality/quality.module.js";
+import { ConsultationModule } from "./modules/registry/consultation/consultation.module.js";
+import { AnalysisModule } from "./modules/registry/analysis/analysis.module.js";
+import { ReportsModule } from "./modules/registry/reports/reports.module.js";
 
 @Module({
   imports: [
@@ -38,6 +46,14 @@ import { ActivitiesModule } from "./modules/registry/activities/activities.modul
     CatalogsModule,
     PeopleModule,
     ActivitiesModule,
+    GroupsModule,
+    IndicatorsModule,
+    EvidencesModule,
+    RosterModule,
+    QualityModule,
+    ConsultationModule,
+    AnalysisModule,
+    ReportsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

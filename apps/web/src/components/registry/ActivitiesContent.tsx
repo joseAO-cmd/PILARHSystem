@@ -8,11 +8,11 @@ import { FormField } from "@/components/ui/FormField";
 import { Notice } from "@/components/ui/Notice";
 import { AssignmentPicker } from "@/components/registry/AssignmentPicker";
 import { RegistryAccessState, RegistryHeader, useRegistryAccess } from "@/components/registry/RegistryAccess";
-import { registryApi, type ActivityRow, type ActivityStatus, type CatalogItem, type Participation, type PersonRow, type Project } from "@/lib/registry-api";
+import { registryApi, type ActivityRow, type ActivityStatus, type CatalogItem, type Indicator, type Participation, type PersonRow, type Project, type RosterGroupOption } from "@/lib/registry-api";
 
-type ActivityForm = { projectId: string; activityDate: string; startTime: string; endTime: string; leadTechnician: string; fieldTechnicians: string; typeCatalogId: string; component: string; result: string; operationalPlanActivity: string; thematicArea: string; topic: string; subtopic: string; modalityCatalogId: string; methodology: string; department: string; municipality: string; village: string; hamlet: string; community: string; microbasin: string; latitude: string; longitude: string; objective: string; description: string; observations: string; assignedUserIds: string[] };
-const blank: ActivityForm = { projectId: "", activityDate: "", startTime: "", endTime: "", leadTechnician: "", fieldTechnicians: "", typeCatalogId: "", component: "", result: "", operationalPlanActivity: "", thematicArea: "", topic: "", subtopic: "", modalityCatalogId: "", methodology: "", department: "", municipality: "", village: "", hamlet: "", community: "", microbasin: "", latitude: "", longitude: "", objective: "", description: "", observations: "", assignedUserIds: [] };
-function toForm(activity: ActivityRow): ActivityForm { return { projectId: activity.projectId, activityDate: activity.activityDate.slice(0, 10), startTime: activity.startTime ?? "", endTime: activity.endTime ?? "", leadTechnician: activity.leadTechnician, fieldTechnicians: activity.fieldTechnicians.join(", "), typeCatalogId: activity.typeCatalogId ?? "", component: activity.component ?? "", result: activity.result ?? "", operationalPlanActivity: activity.operationalPlanActivity ?? "", thematicArea: activity.thematicArea ?? "", topic: activity.topic ?? "", subtopic: activity.subtopic ?? "", modalityCatalogId: activity.modalityCatalogId ?? "", methodology: activity.methodology ?? "", department: activity.department ?? "", municipality: activity.municipality ?? "", village: activity.village ?? "", hamlet: activity.hamlet ?? "", community: activity.community ?? "", microbasin: activity.microbasin ?? "", latitude: activity.latitude?.toString() ?? "", longitude: activity.longitude?.toString() ?? "", objective: activity.objective ?? "", description: activity.description ?? "", observations: activity.observations ?? "", assignedUserIds: activity.assignments.map((assignment) => assignment.userId) }; }
+type ActivityForm = { projectId: string; rosterGroupId: string; indicatorIds: string[]; activityDate: string; startTime: string; endTime: string; leadTechnician: string; fieldTechnicians: string; typeCatalogId: string; component: string; result: string; operationalPlanActivity: string; thematicArea: string; topic: string; subtopic: string; modalityCatalogId: string; methodology: string; department: string; municipality: string; village: string; hamlet: string; community: string; microbasin: string; latitude: string; longitude: string; objective: string; description: string; observations: string; assignedUserIds: string[] };
+const blank: ActivityForm = { projectId: "", rosterGroupId: "", indicatorIds: [], activityDate: "", startTime: "", endTime: "", leadTechnician: "", fieldTechnicians: "", typeCatalogId: "", component: "", result: "", operationalPlanActivity: "", thematicArea: "", topic: "", subtopic: "", modalityCatalogId: "", methodology: "", department: "", municipality: "", village: "", hamlet: "", community: "", microbasin: "", latitude: "", longitude: "", objective: "", description: "", observations: "", assignedUserIds: [] };
+function toForm(activity: ActivityRow): ActivityForm { return { projectId: activity.projectId, rosterGroupId: activity.rosterGroupId ?? "", indicatorIds: activity.activityIndicators.map((item) => item.indicatorId), activityDate: activity.activityDate.slice(0, 10), startTime: activity.startTime ?? "", endTime: activity.endTime ?? "", leadTechnician: activity.leadTechnician, fieldTechnicians: activity.fieldTechnicians.join(", "), typeCatalogId: activity.typeCatalogId ?? "", component: activity.component ?? "", result: activity.result ?? "", operationalPlanActivity: activity.operationalPlanActivity ?? "", thematicArea: activity.thematicArea ?? "", topic: activity.topic ?? "", subtopic: activity.subtopic ?? "", modalityCatalogId: activity.modalityCatalogId ?? "", methodology: activity.methodology ?? "", department: activity.department ?? "", municipality: activity.municipality ?? "", village: activity.village ?? "", hamlet: activity.hamlet ?? "", community: activity.community ?? "", microbasin: activity.microbasin ?? "", latitude: activity.latitude?.toString() ?? "", longitude: activity.longitude?.toString() ?? "", objective: activity.objective ?? "", description: activity.description ?? "", observations: activity.observations ?? "", assignedUserIds: activity.assignments.map((assignment) => assignment.userId) }; }
 
 export function ActivitiesContent() {
   const { status, user } = useRegistryAccess();
@@ -21,6 +21,8 @@ export function ActivitiesContent() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [types, setTypes] = useState<CatalogItem[]>([]);
   const [modalities, setModalities] = useState<CatalogItem[]>([]);
+  const [indicators, setIndicators] = useState<Indicator[]>([]);
+  const [rosterGroups, setRosterGroups] = useState<RosterGroupOption[]>([]);
   const [people, setPeople] = useState<PersonRow[]>([]);
   const [participations, setParticipations] = useState<Participation[]>([]);
   const [total, setTotal] = useState(0);
@@ -42,6 +44,7 @@ export function ActivitiesContent() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [queryActivityHandled, setQueryActivityHandled] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -56,8 +59,20 @@ export function ActivitiesContent() {
       void registryApi.projects("", "active", 1).then((result) => setProjects(result.items)).catch(() => setProjects([]));
       void registryApi.catalogs("activity_type").then((result) => setTypes(result.filter((item) => item.isActive))).catch(() => setTypes([]));
       void registryApi.catalogs("modality").then((result) => setModalities(result.filter((item) => item.isActive))).catch(() => setModalities([]));
+      void registryApi.indicators().then((result) => setIndicators(result.items.filter((item) => item.isActive))).catch(() => setIndicators([]));
+      if (admin) void registryApi.rosterGroups().then(setRosterGroups).catch(() => setRosterGroups([]));
     }
-  }, [load, status]);
+  }, [admin, load, status]);
+
+  useEffect(() => {
+    if (status !== "authenticated" || queryActivityHandled) return;
+    setQueryActivityHandled(true);
+    const requestedId = new URLSearchParams(window.location.search).get("activity");
+    if (!requestedId) return;
+    void Promise.all([registryApi.activity(requestedId), registryApi.participations(requestedId)])
+      .then(([activity, roster]) => { setSelected(activity); setParticipations(roster); })
+      .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "No se pudo abrir la actividad solicitada."));
+  }, [queryActivityHandled, status]);
 
   useEffect(() => {
     if (status !== "authenticated" || !personQuery) { setPeople([]); return; }
@@ -69,7 +84,7 @@ export function ActivitiesContent() {
   async function saveActivity(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setError(null); setMessage(null);
     const { assignedUserIds, fieldTechnicians, latitude, longitude, ...fields } = form;
-    const data = { ...fields, fieldTechnicians: fieldTechnicians.split(",").map((name) => name.trim()).filter(Boolean), latitude: latitude || undefined, longitude: longitude || undefined, ...(admin ? { assignedUserIds } : {}) };
+    const data = { ...fields, rosterGroupId: form.rosterGroupId || null, fieldTechnicians: fieldTechnicians.split(",").map((name) => name.trim()).filter(Boolean), latitude: latitude || undefined, longitude: longitude || undefined, ...(admin ? { assignedUserIds } : {}) };
     try {
       const saved = editing ? await registryApi.updateActivity(editing.id, data) : await registryApi.createActivity(data);
       setEditing(null); setShowForm(false); setForm(blank); setSelected(saved);
@@ -156,6 +171,8 @@ export function ActivitiesContent() {
           <FormField label="Técnicos de campo (separados por coma)" name="activity-technicians" maxLength={2000} value={form.fieldTechnicians} onChange={(event) => setForm({ ...form, fieldTechnicians: event.target.value })} />
           <div className="field"><label htmlFor="activity-type" className="field-label">Tipo de actividad</label><select id="activity-type" className="field-control" value={form.typeCatalogId} onChange={(event) => setForm({ ...form, typeCatalogId: event.target.value })}><option value="">Sin especificar</option>{types.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
           <div className="field"><label htmlFor="activity-modality" className="field-label">Modalidad</label><select id="activity-modality" className="field-control" value={form.modalityCatalogId} onChange={(event) => setForm({ ...form, modalityCatalogId: event.target.value })}><option value="">Sin especificar</option>{modalities.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
+          {admin ? <div className="field"><label htmlFor="activity-roster-group" className="field-label">Grupo de padrón (opcional)</label><select id="activity-roster-group" className="field-control" value={form.rosterGroupId} onChange={(event) => setForm({ ...form, rosterGroupId: event.target.value })}><option value="">Sin vincular</option>{rosterGroups.map((group) => <option key={group.id} value={group.id}>{group.recordId} · {group.organizationType ?? group.opinionName ?? "Grupo"}</option>)}</select></div> : null}
+          {indicators.length ? <fieldset className="assignment-picker registry-form-wide"><legend>Indicadores relacionados</legend><p className="field-helper">Los indicadores asociados se usan para calcular resultados desde las participaciones activas.</p><div className="assignment-options">{indicators.filter((item) => !item.projectId || item.projectId === form.projectId).map((item) => <label className="assignment-option" key={item.id}><input type="checkbox" checked={form.indicatorIds.includes(item.id)} onChange={(event) => setForm({ ...form, indicatorIds: event.target.checked ? [...new Set([...form.indicatorIds, item.id])] : form.indicatorIds.filter((id) => id !== item.id) })} /><span>{item.name} · {item.unit}</span></label>)}</div></fieldset> : null}
           <FormField label="Componente" name="activity-component" maxLength={255} value={form.component} onChange={(event) => setForm({ ...form, component: event.target.value })} />
           <FormField label="Resultado" name="activity-result" maxLength={255} value={form.result} onChange={(event) => setForm({ ...form, result: event.target.value })} />
           <FormField label="Actividad del POA" name="activity-poa" maxLength={255} value={form.operationalPlanActivity} onChange={(event) => setForm({ ...form, operationalPlanActivity: event.target.value })} />

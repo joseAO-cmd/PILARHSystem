@@ -347,6 +347,9 @@ export type PersonWhereInput = {
   sex?: Prisma.XOR<Prisma.CatalogItemNullableScalarRelationFilter, Prisma.CatalogItemWhereInput> | null
   assignments?: Prisma.PersonAssignmentListRelationFilter
   participations?: Prisma.ParticipationListRelationFilter
+  importedMembership?: Prisma.XOR<Prisma.RosterMembershipNullableScalarRelationFilter, Prisma.RosterMembershipWhereInput> | null
+  manualMembership?: Prisma.XOR<Prisma.ManualRosterMembershipNullableScalarRelationFilter, Prisma.ManualRosterMembershipWhereInput> | null
+  localGroupMembership?: Prisma.LocalGroupMembershipListRelationFilter
 }
 
 export type PersonOrderByWithRelationInput = {
@@ -380,6 +383,9 @@ export type PersonOrderByWithRelationInput = {
   sex?: Prisma.CatalogItemOrderByWithRelationInput
   assignments?: Prisma.PersonAssignmentOrderByRelationAggregateInput
   participations?: Prisma.ParticipationOrderByRelationAggregateInput
+  importedMembership?: Prisma.RosterMembershipOrderByWithRelationInput
+  manualMembership?: Prisma.ManualRosterMembershipOrderByWithRelationInput
+  localGroupMembership?: Prisma.LocalGroupMembershipOrderByRelationAggregateInput
 }
 
 export type PersonWhereUniqueInput = Prisma.AtLeast<{
@@ -418,6 +424,9 @@ export type PersonWhereUniqueInput = Prisma.AtLeast<{
   sex?: Prisma.XOR<Prisma.CatalogItemNullableScalarRelationFilter, Prisma.CatalogItemWhereInput> | null
   assignments?: Prisma.PersonAssignmentListRelationFilter
   participations?: Prisma.ParticipationListRelationFilter
+  importedMembership?: Prisma.XOR<Prisma.RosterMembershipNullableScalarRelationFilter, Prisma.RosterMembershipWhereInput> | null
+  manualMembership?: Prisma.XOR<Prisma.ManualRosterMembershipNullableScalarRelationFilter, Prisma.ManualRosterMembershipWhereInput> | null
+  localGroupMembership?: Prisma.LocalGroupMembershipListRelationFilter
 }, "id" | "personCode" | "id_area" | "area_nationalId">
 
 export type PersonOrderByWithAggregationInput = {
@@ -509,6 +518,9 @@ export type PersonCreateInput = {
   sex?: Prisma.CatalogItemCreateNestedOneWithoutPeopleSexInput
   assignments?: Prisma.PersonAssignmentCreateNestedManyWithoutPersonInput
   participations?: Prisma.ParticipationCreateNestedManyWithoutPersonInput
+  importedMembership?: Prisma.RosterMembershipCreateNestedOneWithoutPersonInput
+  manualMembership?: Prisma.ManualRosterMembershipCreateNestedOneWithoutPersonInput
+  localGroupMembership?: Prisma.LocalGroupMembershipCreateNestedManyWithoutPersonInput
 }
 
 export type PersonUncheckedCreateInput = {
@@ -539,6 +551,9 @@ export type PersonUncheckedCreateInput = {
   updatedAt?: Date | string
   assignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutPersonInput
   participations?: Prisma.ParticipationUncheckedCreateNestedManyWithoutPersonInput
+  importedMembership?: Prisma.RosterMembershipUncheckedCreateNestedOneWithoutPersonInput
+  manualMembership?: Prisma.ManualRosterMembershipUncheckedCreateNestedOneWithoutPersonInput
+  localGroupMembership?: Prisma.LocalGroupMembershipUncheckedCreateNestedManyWithoutPersonInput
 }
 
 export type PersonUpdateInput = {
@@ -568,6 +583,9 @@ export type PersonUpdateInput = {
   sex?: Prisma.CatalogItemUpdateOneWithoutPeopleSexNestedInput
   assignments?: Prisma.PersonAssignmentUpdateManyWithoutPersonNestedInput
   participations?: Prisma.ParticipationUpdateManyWithoutPersonNestedInput
+  importedMembership?: Prisma.RosterMembershipUpdateOneWithoutPersonNestedInput
+  manualMembership?: Prisma.ManualRosterMembershipUpdateOneWithoutPersonNestedInput
+  localGroupMembership?: Prisma.LocalGroupMembershipUpdateManyWithoutPersonNestedInput
 }
 
 export type PersonUncheckedUpdateInput = {
@@ -598,6 +616,9 @@ export type PersonUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutPersonNestedInput
   participations?: Prisma.ParticipationUncheckedUpdateManyWithoutPersonNestedInput
+  importedMembership?: Prisma.RosterMembershipUncheckedUpdateOneWithoutPersonNestedInput
+  manualMembership?: Prisma.ManualRosterMembershipUncheckedUpdateOneWithoutPersonNestedInput
+  localGroupMembership?: Prisma.LocalGroupMembershipUncheckedUpdateManyWithoutPersonNestedInput
 }
 
 export type PersonCreateManyInput = {
@@ -947,6 +968,48 @@ export type PersonUpdateOneRequiredWithoutParticipationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PersonUpdateToOneWithWhereWithoutParticipationsInput, Prisma.PersonUpdateWithoutParticipationsInput>, Prisma.PersonUncheckedUpdateWithoutParticipationsInput>
 }
 
+export type PersonCreateNestedOneWithoutLocalGroupMembershipInput = {
+  create?: Prisma.XOR<Prisma.PersonCreateWithoutLocalGroupMembershipInput, Prisma.PersonUncheckedCreateWithoutLocalGroupMembershipInput>
+  connectOrCreate?: Prisma.PersonCreateOrConnectWithoutLocalGroupMembershipInput
+  connect?: Prisma.PersonWhereUniqueInput
+}
+
+export type PersonUpdateOneRequiredWithoutLocalGroupMembershipNestedInput = {
+  create?: Prisma.XOR<Prisma.PersonCreateWithoutLocalGroupMembershipInput, Prisma.PersonUncheckedCreateWithoutLocalGroupMembershipInput>
+  connectOrCreate?: Prisma.PersonCreateOrConnectWithoutLocalGroupMembershipInput
+  upsert?: Prisma.PersonUpsertWithoutLocalGroupMembershipInput
+  connect?: Prisma.PersonWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PersonUpdateToOneWithWhereWithoutLocalGroupMembershipInput, Prisma.PersonUpdateWithoutLocalGroupMembershipInput>, Prisma.PersonUncheckedUpdateWithoutLocalGroupMembershipInput>
+}
+
+export type PersonCreateNestedOneWithoutImportedMembershipInput = {
+  create?: Prisma.XOR<Prisma.PersonCreateWithoutImportedMembershipInput, Prisma.PersonUncheckedCreateWithoutImportedMembershipInput>
+  connectOrCreate?: Prisma.PersonCreateOrConnectWithoutImportedMembershipInput
+  connect?: Prisma.PersonWhereUniqueInput
+}
+
+export type PersonUpdateOneRequiredWithoutImportedMembershipNestedInput = {
+  create?: Prisma.XOR<Prisma.PersonCreateWithoutImportedMembershipInput, Prisma.PersonUncheckedCreateWithoutImportedMembershipInput>
+  connectOrCreate?: Prisma.PersonCreateOrConnectWithoutImportedMembershipInput
+  upsert?: Prisma.PersonUpsertWithoutImportedMembershipInput
+  connect?: Prisma.PersonWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PersonUpdateToOneWithWhereWithoutImportedMembershipInput, Prisma.PersonUpdateWithoutImportedMembershipInput>, Prisma.PersonUncheckedUpdateWithoutImportedMembershipInput>
+}
+
+export type PersonCreateNestedOneWithoutManualMembershipInput = {
+  create?: Prisma.XOR<Prisma.PersonCreateWithoutManualMembershipInput, Prisma.PersonUncheckedCreateWithoutManualMembershipInput>
+  connectOrCreate?: Prisma.PersonCreateOrConnectWithoutManualMembershipInput
+  connect?: Prisma.PersonWhereUniqueInput
+}
+
+export type PersonUpdateOneRequiredWithoutManualMembershipNestedInput = {
+  create?: Prisma.XOR<Prisma.PersonCreateWithoutManualMembershipInput, Prisma.PersonUncheckedCreateWithoutManualMembershipInput>
+  connectOrCreate?: Prisma.PersonCreateOrConnectWithoutManualMembershipInput
+  upsert?: Prisma.PersonUpsertWithoutManualMembershipInput
+  connect?: Prisma.PersonWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PersonUpdateToOneWithWhereWithoutManualMembershipInput, Prisma.PersonUpdateWithoutManualMembershipInput>, Prisma.PersonUncheckedUpdateWithoutManualMembershipInput>
+}
+
 export type PersonCreateWithoutCreatedByInput = {
   id?: string
   personCode: string
@@ -973,6 +1036,9 @@ export type PersonCreateWithoutCreatedByInput = {
   sex?: Prisma.CatalogItemCreateNestedOneWithoutPeopleSexInput
   assignments?: Prisma.PersonAssignmentCreateNestedManyWithoutPersonInput
   participations?: Prisma.ParticipationCreateNestedManyWithoutPersonInput
+  importedMembership?: Prisma.RosterMembershipCreateNestedOneWithoutPersonInput
+  manualMembership?: Prisma.ManualRosterMembershipCreateNestedOneWithoutPersonInput
+  localGroupMembership?: Prisma.LocalGroupMembershipCreateNestedManyWithoutPersonInput
 }
 
 export type PersonUncheckedCreateWithoutCreatedByInput = {
@@ -1001,6 +1067,9 @@ export type PersonUncheckedCreateWithoutCreatedByInput = {
   updatedAt?: Date | string
   assignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutPersonInput
   participations?: Prisma.ParticipationUncheckedCreateNestedManyWithoutPersonInput
+  importedMembership?: Prisma.RosterMembershipUncheckedCreateNestedOneWithoutPersonInput
+  manualMembership?: Prisma.ManualRosterMembershipUncheckedCreateNestedOneWithoutPersonInput
+  localGroupMembership?: Prisma.LocalGroupMembershipUncheckedCreateNestedManyWithoutPersonInput
 }
 
 export type PersonCreateOrConnectWithoutCreatedByInput = {
@@ -1039,6 +1108,9 @@ export type PersonCreateWithoutUpdatedByInput = {
   sex?: Prisma.CatalogItemCreateNestedOneWithoutPeopleSexInput
   assignments?: Prisma.PersonAssignmentCreateNestedManyWithoutPersonInput
   participations?: Prisma.ParticipationCreateNestedManyWithoutPersonInput
+  importedMembership?: Prisma.RosterMembershipCreateNestedOneWithoutPersonInput
+  manualMembership?: Prisma.ManualRosterMembershipCreateNestedOneWithoutPersonInput
+  localGroupMembership?: Prisma.LocalGroupMembershipCreateNestedManyWithoutPersonInput
 }
 
 export type PersonUncheckedCreateWithoutUpdatedByInput = {
@@ -1067,6 +1139,9 @@ export type PersonUncheckedCreateWithoutUpdatedByInput = {
   updatedAt?: Date | string
   assignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutPersonInput
   participations?: Prisma.ParticipationUncheckedCreateNestedManyWithoutPersonInput
+  importedMembership?: Prisma.RosterMembershipUncheckedCreateNestedOneWithoutPersonInput
+  manualMembership?: Prisma.ManualRosterMembershipUncheckedCreateNestedOneWithoutPersonInput
+  localGroupMembership?: Prisma.LocalGroupMembershipUncheckedCreateNestedManyWithoutPersonInput
 }
 
 export type PersonCreateOrConnectWithoutUpdatedByInput = {
@@ -1168,6 +1243,9 @@ export type PersonCreateWithoutSexInput = {
   updatedBy?: Prisma.UserCreateNestedOneWithoutPeopleUpdatedInput
   assignments?: Prisma.PersonAssignmentCreateNestedManyWithoutPersonInput
   participations?: Prisma.ParticipationCreateNestedManyWithoutPersonInput
+  importedMembership?: Prisma.RosterMembershipCreateNestedOneWithoutPersonInput
+  manualMembership?: Prisma.ManualRosterMembershipCreateNestedOneWithoutPersonInput
+  localGroupMembership?: Prisma.LocalGroupMembershipCreateNestedManyWithoutPersonInput
 }
 
 export type PersonUncheckedCreateWithoutSexInput = {
@@ -1196,6 +1274,9 @@ export type PersonUncheckedCreateWithoutSexInput = {
   updatedAt?: Date | string
   assignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutPersonInput
   participations?: Prisma.ParticipationUncheckedCreateNestedManyWithoutPersonInput
+  importedMembership?: Prisma.RosterMembershipUncheckedCreateNestedOneWithoutPersonInput
+  manualMembership?: Prisma.ManualRosterMembershipUncheckedCreateNestedOneWithoutPersonInput
+  localGroupMembership?: Prisma.LocalGroupMembershipUncheckedCreateNestedManyWithoutPersonInput
 }
 
 export type PersonCreateOrConnectWithoutSexInput = {
@@ -1250,6 +1331,9 @@ export type PersonCreateWithoutAssignmentsInput = {
   updatedBy?: Prisma.UserCreateNestedOneWithoutPeopleUpdatedInput
   sex?: Prisma.CatalogItemCreateNestedOneWithoutPeopleSexInput
   participations?: Prisma.ParticipationCreateNestedManyWithoutPersonInput
+  importedMembership?: Prisma.RosterMembershipCreateNestedOneWithoutPersonInput
+  manualMembership?: Prisma.ManualRosterMembershipCreateNestedOneWithoutPersonInput
+  localGroupMembership?: Prisma.LocalGroupMembershipCreateNestedManyWithoutPersonInput
 }
 
 export type PersonUncheckedCreateWithoutAssignmentsInput = {
@@ -1279,6 +1363,9 @@ export type PersonUncheckedCreateWithoutAssignmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   participations?: Prisma.ParticipationUncheckedCreateNestedManyWithoutPersonInput
+  importedMembership?: Prisma.RosterMembershipUncheckedCreateNestedOneWithoutPersonInput
+  manualMembership?: Prisma.ManualRosterMembershipUncheckedCreateNestedOneWithoutPersonInput
+  localGroupMembership?: Prisma.LocalGroupMembershipUncheckedCreateNestedManyWithoutPersonInput
 }
 
 export type PersonCreateOrConnectWithoutAssignmentsInput = {
@@ -1323,6 +1410,9 @@ export type PersonUpdateWithoutAssignmentsInput = {
   updatedBy?: Prisma.UserUpdateOneWithoutPeopleUpdatedNestedInput
   sex?: Prisma.CatalogItemUpdateOneWithoutPeopleSexNestedInput
   participations?: Prisma.ParticipationUpdateManyWithoutPersonNestedInput
+  importedMembership?: Prisma.RosterMembershipUpdateOneWithoutPersonNestedInput
+  manualMembership?: Prisma.ManualRosterMembershipUpdateOneWithoutPersonNestedInput
+  localGroupMembership?: Prisma.LocalGroupMembershipUpdateManyWithoutPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutAssignmentsInput = {
@@ -1352,6 +1442,9 @@ export type PersonUncheckedUpdateWithoutAssignmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   participations?: Prisma.ParticipationUncheckedUpdateManyWithoutPersonNestedInput
+  importedMembership?: Prisma.RosterMembershipUncheckedUpdateOneWithoutPersonNestedInput
+  manualMembership?: Prisma.ManualRosterMembershipUncheckedUpdateOneWithoutPersonNestedInput
+  localGroupMembership?: Prisma.LocalGroupMembershipUncheckedUpdateManyWithoutPersonNestedInput
 }
 
 export type PersonCreateWithoutParticipationsInput = {
@@ -1380,6 +1473,9 @@ export type PersonCreateWithoutParticipationsInput = {
   updatedBy?: Prisma.UserCreateNestedOneWithoutPeopleUpdatedInput
   sex?: Prisma.CatalogItemCreateNestedOneWithoutPeopleSexInput
   assignments?: Prisma.PersonAssignmentCreateNestedManyWithoutPersonInput
+  importedMembership?: Prisma.RosterMembershipCreateNestedOneWithoutPersonInput
+  manualMembership?: Prisma.ManualRosterMembershipCreateNestedOneWithoutPersonInput
+  localGroupMembership?: Prisma.LocalGroupMembershipCreateNestedManyWithoutPersonInput
 }
 
 export type PersonUncheckedCreateWithoutParticipationsInput = {
@@ -1409,6 +1505,9 @@ export type PersonUncheckedCreateWithoutParticipationsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   assignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutPersonInput
+  importedMembership?: Prisma.RosterMembershipUncheckedCreateNestedOneWithoutPersonInput
+  manualMembership?: Prisma.ManualRosterMembershipUncheckedCreateNestedOneWithoutPersonInput
+  localGroupMembership?: Prisma.LocalGroupMembershipUncheckedCreateNestedManyWithoutPersonInput
 }
 
 export type PersonCreateOrConnectWithoutParticipationsInput = {
@@ -1453,6 +1552,9 @@ export type PersonUpdateWithoutParticipationsInput = {
   updatedBy?: Prisma.UserUpdateOneWithoutPeopleUpdatedNestedInput
   sex?: Prisma.CatalogItemUpdateOneWithoutPeopleSexNestedInput
   assignments?: Prisma.PersonAssignmentUpdateManyWithoutPersonNestedInput
+  importedMembership?: Prisma.RosterMembershipUpdateOneWithoutPersonNestedInput
+  manualMembership?: Prisma.ManualRosterMembershipUpdateOneWithoutPersonNestedInput
+  localGroupMembership?: Prisma.LocalGroupMembershipUpdateManyWithoutPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutParticipationsInput = {
@@ -1482,6 +1584,435 @@ export type PersonUncheckedUpdateWithoutParticipationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutPersonNestedInput
+  importedMembership?: Prisma.RosterMembershipUncheckedUpdateOneWithoutPersonNestedInput
+  manualMembership?: Prisma.ManualRosterMembershipUncheckedUpdateOneWithoutPersonNestedInput
+  localGroupMembership?: Prisma.LocalGroupMembershipUncheckedUpdateManyWithoutPersonNestedInput
+}
+
+export type PersonCreateWithoutLocalGroupMembershipInput = {
+  id?: string
+  personCode: string
+  firstNames: string
+  lastNames: string
+  nationalId?: string | null
+  birthDate?: Date | string | null
+  ethnicGroup?: string | null
+  disability?: string | null
+  phone?: string | null
+  email?: string | null
+  department?: string | null
+  municipality?: string | null
+  village?: string | null
+  hamlet?: string | null
+  community?: string | null
+  organization?: string | null
+  jobRole?: string | null
+  status?: $Enums.PersonStatus
+  observations?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdBy: Prisma.UserCreateNestedOneWithoutPeopleCreatedInput
+  updatedBy?: Prisma.UserCreateNestedOneWithoutPeopleUpdatedInput
+  sex?: Prisma.CatalogItemCreateNestedOneWithoutPeopleSexInput
+  assignments?: Prisma.PersonAssignmentCreateNestedManyWithoutPersonInput
+  participations?: Prisma.ParticipationCreateNestedManyWithoutPersonInput
+  importedMembership?: Prisma.RosterMembershipCreateNestedOneWithoutPersonInput
+  manualMembership?: Prisma.ManualRosterMembershipCreateNestedOneWithoutPersonInput
+}
+
+export type PersonUncheckedCreateWithoutLocalGroupMembershipInput = {
+  id?: string
+  area: $Enums.ProgramArea
+  personCode: string
+  firstNames: string
+  lastNames: string
+  nationalId?: string | null
+  sexCatalogId?: string | null
+  birthDate?: Date | string | null
+  ethnicGroup?: string | null
+  disability?: string | null
+  phone?: string | null
+  email?: string | null
+  department?: string | null
+  municipality?: string | null
+  village?: string | null
+  hamlet?: string | null
+  community?: string | null
+  organization?: string | null
+  jobRole?: string | null
+  status?: $Enums.PersonStatus
+  observations?: string | null
+  createdById: string
+  updatedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutPersonInput
+  participations?: Prisma.ParticipationUncheckedCreateNestedManyWithoutPersonInput
+  importedMembership?: Prisma.RosterMembershipUncheckedCreateNestedOneWithoutPersonInput
+  manualMembership?: Prisma.ManualRosterMembershipUncheckedCreateNestedOneWithoutPersonInput
+}
+
+export type PersonCreateOrConnectWithoutLocalGroupMembershipInput = {
+  where: Prisma.PersonWhereUniqueInput
+  create: Prisma.XOR<Prisma.PersonCreateWithoutLocalGroupMembershipInput, Prisma.PersonUncheckedCreateWithoutLocalGroupMembershipInput>
+}
+
+export type PersonUpsertWithoutLocalGroupMembershipInput = {
+  update: Prisma.XOR<Prisma.PersonUpdateWithoutLocalGroupMembershipInput, Prisma.PersonUncheckedUpdateWithoutLocalGroupMembershipInput>
+  create: Prisma.XOR<Prisma.PersonCreateWithoutLocalGroupMembershipInput, Prisma.PersonUncheckedCreateWithoutLocalGroupMembershipInput>
+  where?: Prisma.PersonWhereInput
+}
+
+export type PersonUpdateToOneWithWhereWithoutLocalGroupMembershipInput = {
+  where?: Prisma.PersonWhereInput
+  data: Prisma.XOR<Prisma.PersonUpdateWithoutLocalGroupMembershipInput, Prisma.PersonUncheckedUpdateWithoutLocalGroupMembershipInput>
+}
+
+export type PersonUpdateWithoutLocalGroupMembershipInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  personCode?: Prisma.StringFieldUpdateOperationsInput | string
+  firstNames?: Prisma.StringFieldUpdateOperationsInput | string
+  lastNames?: Prisma.StringFieldUpdateOperationsInput | string
+  nationalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  municipality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  village?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hamlet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  community?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
+  observations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutPeopleCreatedNestedInput
+  updatedBy?: Prisma.UserUpdateOneWithoutPeopleUpdatedNestedInput
+  sex?: Prisma.CatalogItemUpdateOneWithoutPeopleSexNestedInput
+  assignments?: Prisma.PersonAssignmentUpdateManyWithoutPersonNestedInput
+  participations?: Prisma.ParticipationUpdateManyWithoutPersonNestedInput
+  importedMembership?: Prisma.RosterMembershipUpdateOneWithoutPersonNestedInput
+  manualMembership?: Prisma.ManualRosterMembershipUpdateOneWithoutPersonNestedInput
+}
+
+export type PersonUncheckedUpdateWithoutLocalGroupMembershipInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  personCode?: Prisma.StringFieldUpdateOperationsInput | string
+  firstNames?: Prisma.StringFieldUpdateOperationsInput | string
+  lastNames?: Prisma.StringFieldUpdateOperationsInput | string
+  nationalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sexCatalogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  municipality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  village?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hamlet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  community?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
+  observations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutPersonNestedInput
+  participations?: Prisma.ParticipationUncheckedUpdateManyWithoutPersonNestedInput
+  importedMembership?: Prisma.RosterMembershipUncheckedUpdateOneWithoutPersonNestedInput
+  manualMembership?: Prisma.ManualRosterMembershipUncheckedUpdateOneWithoutPersonNestedInput
+}
+
+export type PersonCreateWithoutImportedMembershipInput = {
+  id?: string
+  personCode: string
+  firstNames: string
+  lastNames: string
+  nationalId?: string | null
+  birthDate?: Date | string | null
+  ethnicGroup?: string | null
+  disability?: string | null
+  phone?: string | null
+  email?: string | null
+  department?: string | null
+  municipality?: string | null
+  village?: string | null
+  hamlet?: string | null
+  community?: string | null
+  organization?: string | null
+  jobRole?: string | null
+  status?: $Enums.PersonStatus
+  observations?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdBy: Prisma.UserCreateNestedOneWithoutPeopleCreatedInput
+  updatedBy?: Prisma.UserCreateNestedOneWithoutPeopleUpdatedInput
+  sex?: Prisma.CatalogItemCreateNestedOneWithoutPeopleSexInput
+  assignments?: Prisma.PersonAssignmentCreateNestedManyWithoutPersonInput
+  participations?: Prisma.ParticipationCreateNestedManyWithoutPersonInput
+  manualMembership?: Prisma.ManualRosterMembershipCreateNestedOneWithoutPersonInput
+  localGroupMembership?: Prisma.LocalGroupMembershipCreateNestedManyWithoutPersonInput
+}
+
+export type PersonUncheckedCreateWithoutImportedMembershipInput = {
+  id?: string
+  area: $Enums.ProgramArea
+  personCode: string
+  firstNames: string
+  lastNames: string
+  nationalId?: string | null
+  sexCatalogId?: string | null
+  birthDate?: Date | string | null
+  ethnicGroup?: string | null
+  disability?: string | null
+  phone?: string | null
+  email?: string | null
+  department?: string | null
+  municipality?: string | null
+  village?: string | null
+  hamlet?: string | null
+  community?: string | null
+  organization?: string | null
+  jobRole?: string | null
+  status?: $Enums.PersonStatus
+  observations?: string | null
+  createdById: string
+  updatedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutPersonInput
+  participations?: Prisma.ParticipationUncheckedCreateNestedManyWithoutPersonInput
+  manualMembership?: Prisma.ManualRosterMembershipUncheckedCreateNestedOneWithoutPersonInput
+  localGroupMembership?: Prisma.LocalGroupMembershipUncheckedCreateNestedManyWithoutPersonInput
+}
+
+export type PersonCreateOrConnectWithoutImportedMembershipInput = {
+  where: Prisma.PersonWhereUniqueInput
+  create: Prisma.XOR<Prisma.PersonCreateWithoutImportedMembershipInput, Prisma.PersonUncheckedCreateWithoutImportedMembershipInput>
+}
+
+export type PersonUpsertWithoutImportedMembershipInput = {
+  update: Prisma.XOR<Prisma.PersonUpdateWithoutImportedMembershipInput, Prisma.PersonUncheckedUpdateWithoutImportedMembershipInput>
+  create: Prisma.XOR<Prisma.PersonCreateWithoutImportedMembershipInput, Prisma.PersonUncheckedCreateWithoutImportedMembershipInput>
+  where?: Prisma.PersonWhereInput
+}
+
+export type PersonUpdateToOneWithWhereWithoutImportedMembershipInput = {
+  where?: Prisma.PersonWhereInput
+  data: Prisma.XOR<Prisma.PersonUpdateWithoutImportedMembershipInput, Prisma.PersonUncheckedUpdateWithoutImportedMembershipInput>
+}
+
+export type PersonUpdateWithoutImportedMembershipInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  personCode?: Prisma.StringFieldUpdateOperationsInput | string
+  firstNames?: Prisma.StringFieldUpdateOperationsInput | string
+  lastNames?: Prisma.StringFieldUpdateOperationsInput | string
+  nationalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  municipality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  village?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hamlet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  community?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
+  observations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutPeopleCreatedNestedInput
+  updatedBy?: Prisma.UserUpdateOneWithoutPeopleUpdatedNestedInput
+  sex?: Prisma.CatalogItemUpdateOneWithoutPeopleSexNestedInput
+  assignments?: Prisma.PersonAssignmentUpdateManyWithoutPersonNestedInput
+  participations?: Prisma.ParticipationUpdateManyWithoutPersonNestedInput
+  manualMembership?: Prisma.ManualRosterMembershipUpdateOneWithoutPersonNestedInput
+  localGroupMembership?: Prisma.LocalGroupMembershipUpdateManyWithoutPersonNestedInput
+}
+
+export type PersonUncheckedUpdateWithoutImportedMembershipInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  personCode?: Prisma.StringFieldUpdateOperationsInput | string
+  firstNames?: Prisma.StringFieldUpdateOperationsInput | string
+  lastNames?: Prisma.StringFieldUpdateOperationsInput | string
+  nationalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sexCatalogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  municipality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  village?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hamlet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  community?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
+  observations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutPersonNestedInput
+  participations?: Prisma.ParticipationUncheckedUpdateManyWithoutPersonNestedInput
+  manualMembership?: Prisma.ManualRosterMembershipUncheckedUpdateOneWithoutPersonNestedInput
+  localGroupMembership?: Prisma.LocalGroupMembershipUncheckedUpdateManyWithoutPersonNestedInput
+}
+
+export type PersonCreateWithoutManualMembershipInput = {
+  id?: string
+  personCode: string
+  firstNames: string
+  lastNames: string
+  nationalId?: string | null
+  birthDate?: Date | string | null
+  ethnicGroup?: string | null
+  disability?: string | null
+  phone?: string | null
+  email?: string | null
+  department?: string | null
+  municipality?: string | null
+  village?: string | null
+  hamlet?: string | null
+  community?: string | null
+  organization?: string | null
+  jobRole?: string | null
+  status?: $Enums.PersonStatus
+  observations?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdBy: Prisma.UserCreateNestedOneWithoutPeopleCreatedInput
+  updatedBy?: Prisma.UserCreateNestedOneWithoutPeopleUpdatedInput
+  sex?: Prisma.CatalogItemCreateNestedOneWithoutPeopleSexInput
+  assignments?: Prisma.PersonAssignmentCreateNestedManyWithoutPersonInput
+  participations?: Prisma.ParticipationCreateNestedManyWithoutPersonInput
+  importedMembership?: Prisma.RosterMembershipCreateNestedOneWithoutPersonInput
+  localGroupMembership?: Prisma.LocalGroupMembershipCreateNestedManyWithoutPersonInput
+}
+
+export type PersonUncheckedCreateWithoutManualMembershipInput = {
+  id?: string
+  area: $Enums.ProgramArea
+  personCode: string
+  firstNames: string
+  lastNames: string
+  nationalId?: string | null
+  sexCatalogId?: string | null
+  birthDate?: Date | string | null
+  ethnicGroup?: string | null
+  disability?: string | null
+  phone?: string | null
+  email?: string | null
+  department?: string | null
+  municipality?: string | null
+  village?: string | null
+  hamlet?: string | null
+  community?: string | null
+  organization?: string | null
+  jobRole?: string | null
+  status?: $Enums.PersonStatus
+  observations?: string | null
+  createdById: string
+  updatedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutPersonInput
+  participations?: Prisma.ParticipationUncheckedCreateNestedManyWithoutPersonInput
+  importedMembership?: Prisma.RosterMembershipUncheckedCreateNestedOneWithoutPersonInput
+  localGroupMembership?: Prisma.LocalGroupMembershipUncheckedCreateNestedManyWithoutPersonInput
+}
+
+export type PersonCreateOrConnectWithoutManualMembershipInput = {
+  where: Prisma.PersonWhereUniqueInput
+  create: Prisma.XOR<Prisma.PersonCreateWithoutManualMembershipInput, Prisma.PersonUncheckedCreateWithoutManualMembershipInput>
+}
+
+export type PersonUpsertWithoutManualMembershipInput = {
+  update: Prisma.XOR<Prisma.PersonUpdateWithoutManualMembershipInput, Prisma.PersonUncheckedUpdateWithoutManualMembershipInput>
+  create: Prisma.XOR<Prisma.PersonCreateWithoutManualMembershipInput, Prisma.PersonUncheckedCreateWithoutManualMembershipInput>
+  where?: Prisma.PersonWhereInput
+}
+
+export type PersonUpdateToOneWithWhereWithoutManualMembershipInput = {
+  where?: Prisma.PersonWhereInput
+  data: Prisma.XOR<Prisma.PersonUpdateWithoutManualMembershipInput, Prisma.PersonUncheckedUpdateWithoutManualMembershipInput>
+}
+
+export type PersonUpdateWithoutManualMembershipInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  personCode?: Prisma.StringFieldUpdateOperationsInput | string
+  firstNames?: Prisma.StringFieldUpdateOperationsInput | string
+  lastNames?: Prisma.StringFieldUpdateOperationsInput | string
+  nationalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  municipality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  village?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hamlet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  community?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
+  observations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutPeopleCreatedNestedInput
+  updatedBy?: Prisma.UserUpdateOneWithoutPeopleUpdatedNestedInput
+  sex?: Prisma.CatalogItemUpdateOneWithoutPeopleSexNestedInput
+  assignments?: Prisma.PersonAssignmentUpdateManyWithoutPersonNestedInput
+  participations?: Prisma.ParticipationUpdateManyWithoutPersonNestedInput
+  importedMembership?: Prisma.RosterMembershipUpdateOneWithoutPersonNestedInput
+  localGroupMembership?: Prisma.LocalGroupMembershipUpdateManyWithoutPersonNestedInput
+}
+
+export type PersonUncheckedUpdateWithoutManualMembershipInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  personCode?: Prisma.StringFieldUpdateOperationsInput | string
+  firstNames?: Prisma.StringFieldUpdateOperationsInput | string
+  lastNames?: Prisma.StringFieldUpdateOperationsInput | string
+  nationalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sexCatalogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disability?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  municipality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  village?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hamlet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  community?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organization?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  jobRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumPersonStatusFieldUpdateOperationsInput | $Enums.PersonStatus
+  observations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutPersonNestedInput
+  participations?: Prisma.ParticipationUncheckedUpdateManyWithoutPersonNestedInput
+  importedMembership?: Prisma.RosterMembershipUncheckedUpdateOneWithoutPersonNestedInput
+  localGroupMembership?: Prisma.LocalGroupMembershipUncheckedUpdateManyWithoutPersonNestedInput
 }
 
 export type PersonCreateManyCreatedByInput = {
@@ -1562,6 +2093,9 @@ export type PersonUpdateWithoutCreatedByInput = {
   sex?: Prisma.CatalogItemUpdateOneWithoutPeopleSexNestedInput
   assignments?: Prisma.PersonAssignmentUpdateManyWithoutPersonNestedInput
   participations?: Prisma.ParticipationUpdateManyWithoutPersonNestedInput
+  importedMembership?: Prisma.RosterMembershipUpdateOneWithoutPersonNestedInput
+  manualMembership?: Prisma.ManualRosterMembershipUpdateOneWithoutPersonNestedInput
+  localGroupMembership?: Prisma.LocalGroupMembershipUpdateManyWithoutPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutCreatedByInput = {
@@ -1590,6 +2124,9 @@ export type PersonUncheckedUpdateWithoutCreatedByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutPersonNestedInput
   participations?: Prisma.ParticipationUncheckedUpdateManyWithoutPersonNestedInput
+  importedMembership?: Prisma.RosterMembershipUncheckedUpdateOneWithoutPersonNestedInput
+  manualMembership?: Prisma.ManualRosterMembershipUncheckedUpdateOneWithoutPersonNestedInput
+  localGroupMembership?: Prisma.LocalGroupMembershipUncheckedUpdateManyWithoutPersonNestedInput
 }
 
 export type PersonUncheckedUpdateManyWithoutCreatedByInput = {
@@ -1644,6 +2181,9 @@ export type PersonUpdateWithoutUpdatedByInput = {
   sex?: Prisma.CatalogItemUpdateOneWithoutPeopleSexNestedInput
   assignments?: Prisma.PersonAssignmentUpdateManyWithoutPersonNestedInput
   participations?: Prisma.ParticipationUpdateManyWithoutPersonNestedInput
+  importedMembership?: Prisma.RosterMembershipUpdateOneWithoutPersonNestedInput
+  manualMembership?: Prisma.ManualRosterMembershipUpdateOneWithoutPersonNestedInput
+  localGroupMembership?: Prisma.LocalGroupMembershipUpdateManyWithoutPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutUpdatedByInput = {
@@ -1672,6 +2212,9 @@ export type PersonUncheckedUpdateWithoutUpdatedByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutPersonNestedInput
   participations?: Prisma.ParticipationUncheckedUpdateManyWithoutPersonNestedInput
+  importedMembership?: Prisma.RosterMembershipUncheckedUpdateOneWithoutPersonNestedInput
+  manualMembership?: Prisma.ManualRosterMembershipUncheckedUpdateOneWithoutPersonNestedInput
+  localGroupMembership?: Prisma.LocalGroupMembershipUncheckedUpdateManyWithoutPersonNestedInput
 }
 
 export type PersonUncheckedUpdateManyWithoutUpdatedByInput = {
@@ -1752,6 +2295,9 @@ export type PersonUpdateWithoutSexInput = {
   updatedBy?: Prisma.UserUpdateOneWithoutPeopleUpdatedNestedInput
   assignments?: Prisma.PersonAssignmentUpdateManyWithoutPersonNestedInput
   participations?: Prisma.ParticipationUpdateManyWithoutPersonNestedInput
+  importedMembership?: Prisma.RosterMembershipUpdateOneWithoutPersonNestedInput
+  manualMembership?: Prisma.ManualRosterMembershipUpdateOneWithoutPersonNestedInput
+  localGroupMembership?: Prisma.LocalGroupMembershipUpdateManyWithoutPersonNestedInput
 }
 
 export type PersonUncheckedUpdateWithoutSexInput = {
@@ -1780,6 +2326,9 @@ export type PersonUncheckedUpdateWithoutSexInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutPersonNestedInput
   participations?: Prisma.ParticipationUncheckedUpdateManyWithoutPersonNestedInput
+  importedMembership?: Prisma.RosterMembershipUncheckedUpdateOneWithoutPersonNestedInput
+  manualMembership?: Prisma.ManualRosterMembershipUncheckedUpdateOneWithoutPersonNestedInput
+  localGroupMembership?: Prisma.LocalGroupMembershipUncheckedUpdateManyWithoutPersonNestedInput
 }
 
 export type PersonUncheckedUpdateManyWithoutSexInput = {
@@ -1816,11 +2365,13 @@ export type PersonUncheckedUpdateManyWithoutSexInput = {
 export type PersonCountOutputType = {
   assignments: number
   participations: number
+  localGroupMembership: number
 }
 
 export type PersonCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   assignments?: boolean | PersonCountOutputTypeCountAssignmentsArgs
   participations?: boolean | PersonCountOutputTypeCountParticipationsArgs
+  localGroupMembership?: boolean | PersonCountOutputTypeCountLocalGroupMembershipArgs
 }
 
 /**
@@ -1845,6 +2396,13 @@ export type PersonCountOutputTypeCountAssignmentsArgs<ExtArgs extends runtime.Ty
  */
 export type PersonCountOutputTypeCountParticipationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ParticipationWhereInput
+}
+
+/**
+ * PersonCountOutputType without action
+ */
+export type PersonCountOutputTypeCountLocalGroupMembershipArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LocalGroupMembershipWhereInput
 }
 
 
@@ -1879,6 +2437,9 @@ export type PersonSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   sex?: boolean | Prisma.Person$sexArgs<ExtArgs>
   assignments?: boolean | Prisma.Person$assignmentsArgs<ExtArgs>
   participations?: boolean | Prisma.Person$participationsArgs<ExtArgs>
+  importedMembership?: boolean | Prisma.Person$importedMembershipArgs<ExtArgs>
+  manualMembership?: boolean | Prisma.Person$manualMembershipArgs<ExtArgs>
+  localGroupMembership?: boolean | Prisma.Person$localGroupMembershipArgs<ExtArgs>
   _count?: boolean | Prisma.PersonCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["person"]>
 
@@ -1979,6 +2540,9 @@ export type PersonInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   sex?: boolean | Prisma.Person$sexArgs<ExtArgs>
   assignments?: boolean | Prisma.Person$assignmentsArgs<ExtArgs>
   participations?: boolean | Prisma.Person$participationsArgs<ExtArgs>
+  importedMembership?: boolean | Prisma.Person$importedMembershipArgs<ExtArgs>
+  manualMembership?: boolean | Prisma.Person$manualMembershipArgs<ExtArgs>
+  localGroupMembership?: boolean | Prisma.Person$localGroupMembershipArgs<ExtArgs>
   _count?: boolean | Prisma.PersonCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PersonIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2000,6 +2564,9 @@ export type $PersonPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     sex: Prisma.$CatalogItemPayload<ExtArgs> | null
     assignments: Prisma.$PersonAssignmentPayload<ExtArgs>[]
     participations: Prisma.$ParticipationPayload<ExtArgs>[]
+    importedMembership: Prisma.$RosterMembershipPayload<ExtArgs> | null
+    manualMembership: Prisma.$ManualRosterMembershipPayload<ExtArgs> | null
+    localGroupMembership: Prisma.$LocalGroupMembershipPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2426,6 +2993,9 @@ export interface Prisma__PersonClient<T, Null = never, ExtArgs extends runtime.T
   sex<T extends Prisma.Person$sexArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Person$sexArgs<ExtArgs>>): Prisma.Prisma__CatalogItemClient<runtime.Types.Result.GetResult<Prisma.$CatalogItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   assignments<T extends Prisma.Person$assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Person$assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PersonAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   participations<T extends Prisma.Person$participationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Person$participationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ParticipationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  importedMembership<T extends Prisma.Person$importedMembershipArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Person$importedMembershipArgs<ExtArgs>>): Prisma.Prisma__RosterMembershipClient<runtime.Types.Result.GetResult<Prisma.$RosterMembershipPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  manualMembership<T extends Prisma.Person$manualMembershipArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Person$manualMembershipArgs<ExtArgs>>): Prisma.Prisma__ManualRosterMembershipClient<runtime.Types.Result.GetResult<Prisma.$ManualRosterMembershipPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  localGroupMembership<T extends Prisma.Person$localGroupMembershipArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Person$localGroupMembershipArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LocalGroupMembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2964,6 +3534,68 @@ export type Person$participationsArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.ParticipationScalarFieldEnum | Prisma.ParticipationScalarFieldEnum[]
+}
+
+/**
+ * Person.importedMembership
+ */
+export type Person$importedMembershipArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RosterMembership
+   */
+  select?: Prisma.RosterMembershipSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RosterMembership
+   */
+  omit?: Prisma.RosterMembershipOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RosterMembershipInclude<ExtArgs> | null
+  where?: Prisma.RosterMembershipWhereInput
+}
+
+/**
+ * Person.manualMembership
+ */
+export type Person$manualMembershipArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ManualRosterMembership
+   */
+  select?: Prisma.ManualRosterMembershipSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ManualRosterMembership
+   */
+  omit?: Prisma.ManualRosterMembershipOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ManualRosterMembershipInclude<ExtArgs> | null
+  where?: Prisma.ManualRosterMembershipWhereInput
+}
+
+/**
+ * Person.localGroupMembership
+ */
+export type Person$localGroupMembershipArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LocalGroupMembership
+   */
+  select?: Prisma.LocalGroupMembershipSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LocalGroupMembership
+   */
+  omit?: Prisma.LocalGroupMembershipOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LocalGroupMembershipInclude<ExtArgs> | null
+  where?: Prisma.LocalGroupMembershipWhereInput
+  orderBy?: Prisma.LocalGroupMembershipOrderByWithRelationInput | Prisma.LocalGroupMembershipOrderByWithRelationInput[]
+  cursor?: Prisma.LocalGroupMembershipWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LocalGroupMembershipScalarFieldEnum | Prisma.LocalGroupMembershipScalarFieldEnum[]
 }
 
 /**

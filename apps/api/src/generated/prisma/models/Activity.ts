@@ -70,6 +70,7 @@ export type ActivityMinAggregateOutputType = {
   updatedById: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  rosterGroupId: string | null
 }
 
 export type ActivityMaxAggregateOutputType = {
@@ -106,6 +107,7 @@ export type ActivityMaxAggregateOutputType = {
   updatedById: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  rosterGroupId: string | null
 }
 
 export type ActivityCountAggregateOutputType = {
@@ -143,6 +145,7 @@ export type ActivityCountAggregateOutputType = {
   updatedById: number
   createdAt: number
   updatedAt: number
+  rosterGroupId: number
   _all: number
 }
 
@@ -191,6 +194,7 @@ export type ActivityMinAggregateInputType = {
   updatedById?: true
   createdAt?: true
   updatedAt?: true
+  rosterGroupId?: true
 }
 
 export type ActivityMaxAggregateInputType = {
@@ -227,6 +231,7 @@ export type ActivityMaxAggregateInputType = {
   updatedById?: true
   createdAt?: true
   updatedAt?: true
+  rosterGroupId?: true
 }
 
 export type ActivityCountAggregateInputType = {
@@ -264,6 +269,7 @@ export type ActivityCountAggregateInputType = {
   updatedById?: true
   createdAt?: true
   updatedAt?: true
+  rosterGroupId?: true
   _all?: true
 }
 
@@ -388,6 +394,7 @@ export type ActivityGroupByOutputType = {
   updatedById: string | null
   createdAt: Date
   updatedAt: Date
+  rosterGroupId: string | null
   _count: ActivityCountAggregateOutputType | null
   _avg: ActivityAvgAggregateOutputType | null
   _sum: ActivitySumAggregateOutputType | null
@@ -448,6 +455,7 @@ export type ActivityWhereInput = {
   updatedById?: Prisma.UuidNullableFilter<"Activity"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Activity"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Activity"> | Date | string
+  rosterGroupId?: Prisma.UuidNullableFilter<"Activity"> | string | null
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
   type?: Prisma.XOR<Prisma.CatalogItemNullableScalarRelationFilter, Prisma.CatalogItemWhereInput> | null
   modality?: Prisma.XOR<Prisma.CatalogItemNullableScalarRelationFilter, Prisma.CatalogItemWhereInput> | null
@@ -455,6 +463,9 @@ export type ActivityWhereInput = {
   updatedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   assignments?: Prisma.ActivityAssignmentListRelationFilter
   participations?: Prisma.ParticipationListRelationFilter
+  rosterGroup?: Prisma.XOR<Prisma.RosterGroupNullableScalarRelationFilter, Prisma.RosterGroupWhereInput> | null
+  activityIndicators?: Prisma.ActivityIndicatorListRelationFilter
+  evidences?: Prisma.EvidenceListRelationFilter
 }
 
 export type ActivityOrderByWithRelationInput = {
@@ -492,6 +503,7 @@ export type ActivityOrderByWithRelationInput = {
   updatedById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  rosterGroupId?: Prisma.SortOrderInput | Prisma.SortOrder
   project?: Prisma.ProjectOrderByWithRelationInput
   type?: Prisma.CatalogItemOrderByWithRelationInput
   modality?: Prisma.CatalogItemOrderByWithRelationInput
@@ -499,6 +511,9 @@ export type ActivityOrderByWithRelationInput = {
   updatedBy?: Prisma.UserOrderByWithRelationInput
   assignments?: Prisma.ActivityAssignmentOrderByRelationAggregateInput
   participations?: Prisma.ParticipationOrderByRelationAggregateInput
+  rosterGroup?: Prisma.RosterGroupOrderByWithRelationInput
+  activityIndicators?: Prisma.ActivityIndicatorOrderByRelationAggregateInput
+  evidences?: Prisma.EvidenceOrderByRelationAggregateInput
 }
 
 export type ActivityWhereUniqueInput = Prisma.AtLeast<{
@@ -540,6 +555,7 @@ export type ActivityWhereUniqueInput = Prisma.AtLeast<{
   updatedById?: Prisma.UuidNullableFilter<"Activity"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Activity"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Activity"> | Date | string
+  rosterGroupId?: Prisma.UuidNullableFilter<"Activity"> | string | null
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
   type?: Prisma.XOR<Prisma.CatalogItemNullableScalarRelationFilter, Prisma.CatalogItemWhereInput> | null
   modality?: Prisma.XOR<Prisma.CatalogItemNullableScalarRelationFilter, Prisma.CatalogItemWhereInput> | null
@@ -547,6 +563,9 @@ export type ActivityWhereUniqueInput = Prisma.AtLeast<{
   updatedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   assignments?: Prisma.ActivityAssignmentListRelationFilter
   participations?: Prisma.ParticipationListRelationFilter
+  rosterGroup?: Prisma.XOR<Prisma.RosterGroupNullableScalarRelationFilter, Prisma.RosterGroupWhereInput> | null
+  activityIndicators?: Prisma.ActivityIndicatorListRelationFilter
+  evidences?: Prisma.EvidenceListRelationFilter
 }, "id" | "activityCode" | "id_area">
 
 export type ActivityOrderByWithAggregationInput = {
@@ -584,6 +603,7 @@ export type ActivityOrderByWithAggregationInput = {
   updatedById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  rosterGroupId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ActivityCountOrderByAggregateInput
   _avg?: Prisma.ActivityAvgOrderByAggregateInput
   _max?: Prisma.ActivityMaxOrderByAggregateInput
@@ -629,6 +649,7 @@ export type ActivityScalarWhereWithAggregatesInput = {
   updatedById?: Prisma.UuidNullableWithAggregatesFilter<"Activity"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Activity"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Activity"> | Date | string
+  rosterGroupId?: Prisma.UuidNullableWithAggregatesFilter<"Activity"> | string | null
 }
 
 export type ActivityCreateInput = {
@@ -667,6 +688,9 @@ export type ActivityCreateInput = {
   updatedBy?: Prisma.UserCreateNestedOneWithoutActivitiesUpdatedInput
   assignments?: Prisma.ActivityAssignmentCreateNestedManyWithoutActivityInput
   participations?: Prisma.ParticipationCreateNestedManyWithoutActivityInput
+  rosterGroup?: Prisma.RosterGroupCreateNestedOneWithoutActivitiesInput
+  activityIndicators?: Prisma.ActivityIndicatorCreateNestedManyWithoutActivityInput
+  evidences?: Prisma.EvidenceCreateNestedManyWithoutActivityInput
 }
 
 export type ActivityUncheckedCreateInput = {
@@ -704,8 +728,11 @@ export type ActivityUncheckedCreateInput = {
   updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  rosterGroupId?: string | null
   assignments?: Prisma.ActivityAssignmentUncheckedCreateNestedManyWithoutActivityInput
   participations?: Prisma.ParticipationUncheckedCreateNestedManyWithoutActivityInput
+  activityIndicators?: Prisma.ActivityIndicatorUncheckedCreateNestedManyWithoutActivityInput
+  evidences?: Prisma.EvidenceUncheckedCreateNestedManyWithoutActivityInput
 }
 
 export type ActivityUpdateInput = {
@@ -744,6 +771,9 @@ export type ActivityUpdateInput = {
   updatedBy?: Prisma.UserUpdateOneWithoutActivitiesUpdatedNestedInput
   assignments?: Prisma.ActivityAssignmentUpdateManyWithoutActivityNestedInput
   participations?: Prisma.ParticipationUpdateManyWithoutActivityNestedInput
+  rosterGroup?: Prisma.RosterGroupUpdateOneWithoutActivitiesNestedInput
+  activityIndicators?: Prisma.ActivityIndicatorUpdateManyWithoutActivityNestedInput
+  evidences?: Prisma.EvidenceUpdateManyWithoutActivityNestedInput
 }
 
 export type ActivityUncheckedUpdateInput = {
@@ -781,8 +811,11 @@ export type ActivityUncheckedUpdateInput = {
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rosterGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignments?: Prisma.ActivityAssignmentUncheckedUpdateManyWithoutActivityNestedInput
   participations?: Prisma.ParticipationUncheckedUpdateManyWithoutActivityNestedInput
+  activityIndicators?: Prisma.ActivityIndicatorUncheckedUpdateManyWithoutActivityNestedInput
+  evidences?: Prisma.EvidenceUncheckedUpdateManyWithoutActivityNestedInput
 }
 
 export type ActivityCreateManyInput = {
@@ -820,6 +853,7 @@ export type ActivityCreateManyInput = {
   updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  rosterGroupId?: string | null
 }
 
 export type ActivityUpdateManyMutationInput = {
@@ -888,6 +922,7 @@ export type ActivityUncheckedUpdateManyInput = {
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rosterGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ActivityListRelationFilter = {
@@ -948,6 +983,7 @@ export type ActivityCountOrderByAggregateInput = {
   updatedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  rosterGroupId?: Prisma.SortOrder
 }
 
 export type ActivityAvgOrderByAggregateInput = {
@@ -989,6 +1025,7 @@ export type ActivityMaxOrderByAggregateInput = {
   updatedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  rosterGroupId?: Prisma.SortOrder
 }
 
 export type ActivityMinOrderByAggregateInput = {
@@ -1025,6 +1062,7 @@ export type ActivityMinOrderByAggregateInput = {
   updatedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  rosterGroupId?: Prisma.SortOrder
 }
 
 export type ActivitySumOrderByAggregateInput = {
@@ -1296,6 +1334,76 @@ export type ActivityUpdateOneRequiredWithoutParticipationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ActivityUpdateToOneWithWhereWithoutParticipationsInput, Prisma.ActivityUpdateWithoutParticipationsInput>, Prisma.ActivityUncheckedUpdateWithoutParticipationsInput>
 }
 
+export type ActivityCreateNestedManyWithoutRosterGroupInput = {
+  create?: Prisma.XOR<Prisma.ActivityCreateWithoutRosterGroupInput, Prisma.ActivityUncheckedCreateWithoutRosterGroupInput> | Prisma.ActivityCreateWithoutRosterGroupInput[] | Prisma.ActivityUncheckedCreateWithoutRosterGroupInput[]
+  connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutRosterGroupInput | Prisma.ActivityCreateOrConnectWithoutRosterGroupInput[]
+  createMany?: Prisma.ActivityCreateManyRosterGroupInputEnvelope
+  connect?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+}
+
+export type ActivityUncheckedCreateNestedManyWithoutRosterGroupInput = {
+  create?: Prisma.XOR<Prisma.ActivityCreateWithoutRosterGroupInput, Prisma.ActivityUncheckedCreateWithoutRosterGroupInput> | Prisma.ActivityCreateWithoutRosterGroupInput[] | Prisma.ActivityUncheckedCreateWithoutRosterGroupInput[]
+  connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutRosterGroupInput | Prisma.ActivityCreateOrConnectWithoutRosterGroupInput[]
+  createMany?: Prisma.ActivityCreateManyRosterGroupInputEnvelope
+  connect?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+}
+
+export type ActivityUpdateManyWithoutRosterGroupNestedInput = {
+  create?: Prisma.XOR<Prisma.ActivityCreateWithoutRosterGroupInput, Prisma.ActivityUncheckedCreateWithoutRosterGroupInput> | Prisma.ActivityCreateWithoutRosterGroupInput[] | Prisma.ActivityUncheckedCreateWithoutRosterGroupInput[]
+  connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutRosterGroupInput | Prisma.ActivityCreateOrConnectWithoutRosterGroupInput[]
+  upsert?: Prisma.ActivityUpsertWithWhereUniqueWithoutRosterGroupInput | Prisma.ActivityUpsertWithWhereUniqueWithoutRosterGroupInput[]
+  createMany?: Prisma.ActivityCreateManyRosterGroupInputEnvelope
+  set?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+  disconnect?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+  delete?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+  connect?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+  update?: Prisma.ActivityUpdateWithWhereUniqueWithoutRosterGroupInput | Prisma.ActivityUpdateWithWhereUniqueWithoutRosterGroupInput[]
+  updateMany?: Prisma.ActivityUpdateManyWithWhereWithoutRosterGroupInput | Prisma.ActivityUpdateManyWithWhereWithoutRosterGroupInput[]
+  deleteMany?: Prisma.ActivityScalarWhereInput | Prisma.ActivityScalarWhereInput[]
+}
+
+export type ActivityUncheckedUpdateManyWithoutRosterGroupNestedInput = {
+  create?: Prisma.XOR<Prisma.ActivityCreateWithoutRosterGroupInput, Prisma.ActivityUncheckedCreateWithoutRosterGroupInput> | Prisma.ActivityCreateWithoutRosterGroupInput[] | Prisma.ActivityUncheckedCreateWithoutRosterGroupInput[]
+  connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutRosterGroupInput | Prisma.ActivityCreateOrConnectWithoutRosterGroupInput[]
+  upsert?: Prisma.ActivityUpsertWithWhereUniqueWithoutRosterGroupInput | Prisma.ActivityUpsertWithWhereUniqueWithoutRosterGroupInput[]
+  createMany?: Prisma.ActivityCreateManyRosterGroupInputEnvelope
+  set?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+  disconnect?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+  delete?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+  connect?: Prisma.ActivityWhereUniqueInput | Prisma.ActivityWhereUniqueInput[]
+  update?: Prisma.ActivityUpdateWithWhereUniqueWithoutRosterGroupInput | Prisma.ActivityUpdateWithWhereUniqueWithoutRosterGroupInput[]
+  updateMany?: Prisma.ActivityUpdateManyWithWhereWithoutRosterGroupInput | Prisma.ActivityUpdateManyWithWhereWithoutRosterGroupInput[]
+  deleteMany?: Prisma.ActivityScalarWhereInput | Prisma.ActivityScalarWhereInput[]
+}
+
+export type ActivityCreateNestedOneWithoutActivityIndicatorsInput = {
+  create?: Prisma.XOR<Prisma.ActivityCreateWithoutActivityIndicatorsInput, Prisma.ActivityUncheckedCreateWithoutActivityIndicatorsInput>
+  connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutActivityIndicatorsInput
+  connect?: Prisma.ActivityWhereUniqueInput
+}
+
+export type ActivityUpdateOneRequiredWithoutActivityIndicatorsNestedInput = {
+  create?: Prisma.XOR<Prisma.ActivityCreateWithoutActivityIndicatorsInput, Prisma.ActivityUncheckedCreateWithoutActivityIndicatorsInput>
+  connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutActivityIndicatorsInput
+  upsert?: Prisma.ActivityUpsertWithoutActivityIndicatorsInput
+  connect?: Prisma.ActivityWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ActivityUpdateToOneWithWhereWithoutActivityIndicatorsInput, Prisma.ActivityUpdateWithoutActivityIndicatorsInput>, Prisma.ActivityUncheckedUpdateWithoutActivityIndicatorsInput>
+}
+
+export type ActivityCreateNestedOneWithoutEvidencesInput = {
+  create?: Prisma.XOR<Prisma.ActivityCreateWithoutEvidencesInput, Prisma.ActivityUncheckedCreateWithoutEvidencesInput>
+  connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutEvidencesInput
+  connect?: Prisma.ActivityWhereUniqueInput
+}
+
+export type ActivityUpdateOneRequiredWithoutEvidencesNestedInput = {
+  create?: Prisma.XOR<Prisma.ActivityCreateWithoutEvidencesInput, Prisma.ActivityUncheckedCreateWithoutEvidencesInput>
+  connectOrCreate?: Prisma.ActivityCreateOrConnectWithoutEvidencesInput
+  upsert?: Prisma.ActivityUpsertWithoutEvidencesInput
+  connect?: Prisma.ActivityWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ActivityUpdateToOneWithWhereWithoutEvidencesInput, Prisma.ActivityUpdateWithoutEvidencesInput>, Prisma.ActivityUncheckedUpdateWithoutEvidencesInput>
+}
+
 export type ActivityCreateWithoutCreatedByInput = {
   id?: string
   activityCode: string
@@ -1331,6 +1439,9 @@ export type ActivityCreateWithoutCreatedByInput = {
   updatedBy?: Prisma.UserCreateNestedOneWithoutActivitiesUpdatedInput
   assignments?: Prisma.ActivityAssignmentCreateNestedManyWithoutActivityInput
   participations?: Prisma.ParticipationCreateNestedManyWithoutActivityInput
+  rosterGroup?: Prisma.RosterGroupCreateNestedOneWithoutActivitiesInput
+  activityIndicators?: Prisma.ActivityIndicatorCreateNestedManyWithoutActivityInput
+  evidences?: Prisma.EvidenceCreateNestedManyWithoutActivityInput
 }
 
 export type ActivityUncheckedCreateWithoutCreatedByInput = {
@@ -1366,8 +1477,11 @@ export type ActivityUncheckedCreateWithoutCreatedByInput = {
   updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  rosterGroupId?: string | null
   assignments?: Prisma.ActivityAssignmentUncheckedCreateNestedManyWithoutActivityInput
   participations?: Prisma.ParticipationUncheckedCreateNestedManyWithoutActivityInput
+  activityIndicators?: Prisma.ActivityIndicatorUncheckedCreateNestedManyWithoutActivityInput
+  evidences?: Prisma.EvidenceUncheckedCreateNestedManyWithoutActivityInput
 }
 
 export type ActivityCreateOrConnectWithoutCreatedByInput = {
@@ -1415,6 +1529,9 @@ export type ActivityCreateWithoutUpdatedByInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
   assignments?: Prisma.ActivityAssignmentCreateNestedManyWithoutActivityInput
   participations?: Prisma.ParticipationCreateNestedManyWithoutActivityInput
+  rosterGroup?: Prisma.RosterGroupCreateNestedOneWithoutActivitiesInput
+  activityIndicators?: Prisma.ActivityIndicatorCreateNestedManyWithoutActivityInput
+  evidences?: Prisma.EvidenceCreateNestedManyWithoutActivityInput
 }
 
 export type ActivityUncheckedCreateWithoutUpdatedByInput = {
@@ -1450,8 +1567,11 @@ export type ActivityUncheckedCreateWithoutUpdatedByInput = {
   createdById: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  rosterGroupId?: string | null
   assignments?: Prisma.ActivityAssignmentUncheckedCreateNestedManyWithoutActivityInput
   participations?: Prisma.ParticipationUncheckedCreateNestedManyWithoutActivityInput
+  activityIndicators?: Prisma.ActivityIndicatorUncheckedCreateNestedManyWithoutActivityInput
+  evidences?: Prisma.EvidenceUncheckedCreateNestedManyWithoutActivityInput
 }
 
 export type ActivityCreateOrConnectWithoutUpdatedByInput = {
@@ -1518,6 +1638,7 @@ export type ActivityScalarWhereInput = {
   updatedById?: Prisma.UuidNullableFilter<"Activity"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Activity"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Activity"> | Date | string
+  rosterGroupId?: Prisma.UuidNullableFilter<"Activity"> | string | null
 }
 
 export type ActivityUpsertWithWhereUniqueWithoutUpdatedByInput = {
@@ -1571,6 +1692,9 @@ export type ActivityCreateWithoutProjectInput = {
   updatedBy?: Prisma.UserCreateNestedOneWithoutActivitiesUpdatedInput
   assignments?: Prisma.ActivityAssignmentCreateNestedManyWithoutActivityInput
   participations?: Prisma.ParticipationCreateNestedManyWithoutActivityInput
+  rosterGroup?: Prisma.RosterGroupCreateNestedOneWithoutActivitiesInput
+  activityIndicators?: Prisma.ActivityIndicatorCreateNestedManyWithoutActivityInput
+  evidences?: Prisma.EvidenceCreateNestedManyWithoutActivityInput
 }
 
 export type ActivityUncheckedCreateWithoutProjectInput = {
@@ -1606,8 +1730,11 @@ export type ActivityUncheckedCreateWithoutProjectInput = {
   updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  rosterGroupId?: string | null
   assignments?: Prisma.ActivityAssignmentUncheckedCreateNestedManyWithoutActivityInput
   participations?: Prisma.ParticipationUncheckedCreateNestedManyWithoutActivityInput
+  activityIndicators?: Prisma.ActivityIndicatorUncheckedCreateNestedManyWithoutActivityInput
+  evidences?: Prisma.EvidenceUncheckedCreateNestedManyWithoutActivityInput
 }
 
 export type ActivityCreateOrConnectWithoutProjectInput = {
@@ -1671,6 +1798,9 @@ export type ActivityCreateWithoutTypeInput = {
   updatedBy?: Prisma.UserCreateNestedOneWithoutActivitiesUpdatedInput
   assignments?: Prisma.ActivityAssignmentCreateNestedManyWithoutActivityInput
   participations?: Prisma.ParticipationCreateNestedManyWithoutActivityInput
+  rosterGroup?: Prisma.RosterGroupCreateNestedOneWithoutActivitiesInput
+  activityIndicators?: Prisma.ActivityIndicatorCreateNestedManyWithoutActivityInput
+  evidences?: Prisma.EvidenceCreateNestedManyWithoutActivityInput
 }
 
 export type ActivityUncheckedCreateWithoutTypeInput = {
@@ -1706,8 +1836,11 @@ export type ActivityUncheckedCreateWithoutTypeInput = {
   updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  rosterGroupId?: string | null
   assignments?: Prisma.ActivityAssignmentUncheckedCreateNestedManyWithoutActivityInput
   participations?: Prisma.ParticipationUncheckedCreateNestedManyWithoutActivityInput
+  activityIndicators?: Prisma.ActivityIndicatorUncheckedCreateNestedManyWithoutActivityInput
+  evidences?: Prisma.EvidenceUncheckedCreateNestedManyWithoutActivityInput
 }
 
 export type ActivityCreateOrConnectWithoutTypeInput = {
@@ -1755,6 +1888,9 @@ export type ActivityCreateWithoutModalityInput = {
   updatedBy?: Prisma.UserCreateNestedOneWithoutActivitiesUpdatedInput
   assignments?: Prisma.ActivityAssignmentCreateNestedManyWithoutActivityInput
   participations?: Prisma.ParticipationCreateNestedManyWithoutActivityInput
+  rosterGroup?: Prisma.RosterGroupCreateNestedOneWithoutActivitiesInput
+  activityIndicators?: Prisma.ActivityIndicatorCreateNestedManyWithoutActivityInput
+  evidences?: Prisma.EvidenceCreateNestedManyWithoutActivityInput
 }
 
 export type ActivityUncheckedCreateWithoutModalityInput = {
@@ -1790,8 +1926,11 @@ export type ActivityUncheckedCreateWithoutModalityInput = {
   updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  rosterGroupId?: string | null
   assignments?: Prisma.ActivityAssignmentUncheckedCreateNestedManyWithoutActivityInput
   participations?: Prisma.ParticipationUncheckedCreateNestedManyWithoutActivityInput
+  activityIndicators?: Prisma.ActivityIndicatorUncheckedCreateNestedManyWithoutActivityInput
+  evidences?: Prisma.EvidenceUncheckedCreateNestedManyWithoutActivityInput
 }
 
 export type ActivityCreateOrConnectWithoutModalityInput = {
@@ -1871,6 +2010,9 @@ export type ActivityCreateWithoutAssignmentsInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
   updatedBy?: Prisma.UserCreateNestedOneWithoutActivitiesUpdatedInput
   participations?: Prisma.ParticipationCreateNestedManyWithoutActivityInput
+  rosterGroup?: Prisma.RosterGroupCreateNestedOneWithoutActivitiesInput
+  activityIndicators?: Prisma.ActivityIndicatorCreateNestedManyWithoutActivityInput
+  evidences?: Prisma.EvidenceCreateNestedManyWithoutActivityInput
 }
 
 export type ActivityUncheckedCreateWithoutAssignmentsInput = {
@@ -1908,7 +2050,10 @@ export type ActivityUncheckedCreateWithoutAssignmentsInput = {
   updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  rosterGroupId?: string | null
   participations?: Prisma.ParticipationUncheckedCreateNestedManyWithoutActivityInput
+  activityIndicators?: Prisma.ActivityIndicatorUncheckedCreateNestedManyWithoutActivityInput
+  evidences?: Prisma.EvidenceUncheckedCreateNestedManyWithoutActivityInput
 }
 
 export type ActivityCreateOrConnectWithoutAssignmentsInput = {
@@ -1962,6 +2107,9 @@ export type ActivityUpdateWithoutAssignmentsInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
   updatedBy?: Prisma.UserUpdateOneWithoutActivitiesUpdatedNestedInput
   participations?: Prisma.ParticipationUpdateManyWithoutActivityNestedInput
+  rosterGroup?: Prisma.RosterGroupUpdateOneWithoutActivitiesNestedInput
+  activityIndicators?: Prisma.ActivityIndicatorUpdateManyWithoutActivityNestedInput
+  evidences?: Prisma.EvidenceUpdateManyWithoutActivityNestedInput
 }
 
 export type ActivityUncheckedUpdateWithoutAssignmentsInput = {
@@ -1999,7 +2147,10 @@ export type ActivityUncheckedUpdateWithoutAssignmentsInput = {
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rosterGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   participations?: Prisma.ParticipationUncheckedUpdateManyWithoutActivityNestedInput
+  activityIndicators?: Prisma.ActivityIndicatorUncheckedUpdateManyWithoutActivityNestedInput
+  evidences?: Prisma.EvidenceUncheckedUpdateManyWithoutActivityNestedInput
 }
 
 export type ActivityCreateWithoutParticipationsInput = {
@@ -2037,6 +2188,9 @@ export type ActivityCreateWithoutParticipationsInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
   updatedBy?: Prisma.UserCreateNestedOneWithoutActivitiesUpdatedInput
   assignments?: Prisma.ActivityAssignmentCreateNestedManyWithoutActivityInput
+  rosterGroup?: Prisma.RosterGroupCreateNestedOneWithoutActivitiesInput
+  activityIndicators?: Prisma.ActivityIndicatorCreateNestedManyWithoutActivityInput
+  evidences?: Prisma.EvidenceCreateNestedManyWithoutActivityInput
 }
 
 export type ActivityUncheckedCreateWithoutParticipationsInput = {
@@ -2074,7 +2228,10 @@ export type ActivityUncheckedCreateWithoutParticipationsInput = {
   updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  rosterGroupId?: string | null
   assignments?: Prisma.ActivityAssignmentUncheckedCreateNestedManyWithoutActivityInput
+  activityIndicators?: Prisma.ActivityIndicatorUncheckedCreateNestedManyWithoutActivityInput
+  evidences?: Prisma.EvidenceUncheckedCreateNestedManyWithoutActivityInput
 }
 
 export type ActivityCreateOrConnectWithoutParticipationsInput = {
@@ -2128,6 +2285,9 @@ export type ActivityUpdateWithoutParticipationsInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
   updatedBy?: Prisma.UserUpdateOneWithoutActivitiesUpdatedNestedInput
   assignments?: Prisma.ActivityAssignmentUpdateManyWithoutActivityNestedInput
+  rosterGroup?: Prisma.RosterGroupUpdateOneWithoutActivitiesNestedInput
+  activityIndicators?: Prisma.ActivityIndicatorUpdateManyWithoutActivityNestedInput
+  evidences?: Prisma.EvidenceUpdateManyWithoutActivityNestedInput
 }
 
 export type ActivityUncheckedUpdateWithoutParticipationsInput = {
@@ -2165,7 +2325,472 @@ export type ActivityUncheckedUpdateWithoutParticipationsInput = {
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rosterGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignments?: Prisma.ActivityAssignmentUncheckedUpdateManyWithoutActivityNestedInput
+  activityIndicators?: Prisma.ActivityIndicatorUncheckedUpdateManyWithoutActivityNestedInput
+  evidences?: Prisma.EvidenceUncheckedUpdateManyWithoutActivityNestedInput
+}
+
+export type ActivityCreateWithoutRosterGroupInput = {
+  id?: string
+  activityCode: string
+  activityDate: Date | string
+  startTime?: string | null
+  endTime?: string | null
+  leadTechnician: string
+  fieldTechnicians?: Prisma.ActivityCreatefieldTechniciansInput | string[]
+  component?: string | null
+  result?: string | null
+  operationalPlanActivity?: string | null
+  thematicArea?: string | null
+  topic?: string | null
+  subtopic?: string | null
+  methodology?: string | null
+  department?: string | null
+  municipality?: string | null
+  village?: string | null
+  hamlet?: string | null
+  community?: string | null
+  microbasin?: string | null
+  latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  objective?: string | null
+  description?: string | null
+  observations?: string | null
+  status?: $Enums.ActivityStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  project: Prisma.ProjectCreateNestedOneWithoutActivitiesInput
+  type?: Prisma.CatalogItemCreateNestedOneWithoutActivityTypesInput
+  modality?: Prisma.CatalogItemCreateNestedOneWithoutModalitiesInput
+  createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
+  updatedBy?: Prisma.UserCreateNestedOneWithoutActivitiesUpdatedInput
+  assignments?: Prisma.ActivityAssignmentCreateNestedManyWithoutActivityInput
+  participations?: Prisma.ParticipationCreateNestedManyWithoutActivityInput
+  activityIndicators?: Prisma.ActivityIndicatorCreateNestedManyWithoutActivityInput
+  evidences?: Prisma.EvidenceCreateNestedManyWithoutActivityInput
+}
+
+export type ActivityUncheckedCreateWithoutRosterGroupInput = {
+  id?: string
+  activityCode: string
+  projectId: string
+  activityDate: Date | string
+  startTime?: string | null
+  endTime?: string | null
+  leadTechnician: string
+  fieldTechnicians?: Prisma.ActivityCreatefieldTechniciansInput | string[]
+  typeCatalogId?: string | null
+  component?: string | null
+  result?: string | null
+  operationalPlanActivity?: string | null
+  thematicArea?: string | null
+  topic?: string | null
+  subtopic?: string | null
+  modalityCatalogId?: string | null
+  methodology?: string | null
+  department?: string | null
+  municipality?: string | null
+  village?: string | null
+  hamlet?: string | null
+  community?: string | null
+  microbasin?: string | null
+  latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  objective?: string | null
+  description?: string | null
+  observations?: string | null
+  status?: $Enums.ActivityStatus
+  createdById: string
+  updatedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignments?: Prisma.ActivityAssignmentUncheckedCreateNestedManyWithoutActivityInput
+  participations?: Prisma.ParticipationUncheckedCreateNestedManyWithoutActivityInput
+  activityIndicators?: Prisma.ActivityIndicatorUncheckedCreateNestedManyWithoutActivityInput
+  evidences?: Prisma.EvidenceUncheckedCreateNestedManyWithoutActivityInput
+}
+
+export type ActivityCreateOrConnectWithoutRosterGroupInput = {
+  where: Prisma.ActivityWhereUniqueInput
+  create: Prisma.XOR<Prisma.ActivityCreateWithoutRosterGroupInput, Prisma.ActivityUncheckedCreateWithoutRosterGroupInput>
+}
+
+export type ActivityCreateManyRosterGroupInputEnvelope = {
+  data: Prisma.ActivityCreateManyRosterGroupInput | Prisma.ActivityCreateManyRosterGroupInput[]
+  skipDuplicates?: boolean
+}
+
+export type ActivityUpsertWithWhereUniqueWithoutRosterGroupInput = {
+  where: Prisma.ActivityWhereUniqueInput
+  update: Prisma.XOR<Prisma.ActivityUpdateWithoutRosterGroupInput, Prisma.ActivityUncheckedUpdateWithoutRosterGroupInput>
+  create: Prisma.XOR<Prisma.ActivityCreateWithoutRosterGroupInput, Prisma.ActivityUncheckedCreateWithoutRosterGroupInput>
+}
+
+export type ActivityUpdateWithWhereUniqueWithoutRosterGroupInput = {
+  where: Prisma.ActivityWhereUniqueInput
+  data: Prisma.XOR<Prisma.ActivityUpdateWithoutRosterGroupInput, Prisma.ActivityUncheckedUpdateWithoutRosterGroupInput>
+}
+
+export type ActivityUpdateManyWithWhereWithoutRosterGroupInput = {
+  where: Prisma.ActivityScalarWhereInput
+  data: Prisma.XOR<Prisma.ActivityUpdateManyMutationInput, Prisma.ActivityUncheckedUpdateManyWithoutRosterGroupInput>
+}
+
+export type ActivityCreateWithoutActivityIndicatorsInput = {
+  id?: string
+  activityCode: string
+  activityDate: Date | string
+  startTime?: string | null
+  endTime?: string | null
+  leadTechnician: string
+  fieldTechnicians?: Prisma.ActivityCreatefieldTechniciansInput | string[]
+  component?: string | null
+  result?: string | null
+  operationalPlanActivity?: string | null
+  thematicArea?: string | null
+  topic?: string | null
+  subtopic?: string | null
+  methodology?: string | null
+  department?: string | null
+  municipality?: string | null
+  village?: string | null
+  hamlet?: string | null
+  community?: string | null
+  microbasin?: string | null
+  latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  objective?: string | null
+  description?: string | null
+  observations?: string | null
+  status?: $Enums.ActivityStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  project: Prisma.ProjectCreateNestedOneWithoutActivitiesInput
+  type?: Prisma.CatalogItemCreateNestedOneWithoutActivityTypesInput
+  modality?: Prisma.CatalogItemCreateNestedOneWithoutModalitiesInput
+  createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
+  updatedBy?: Prisma.UserCreateNestedOneWithoutActivitiesUpdatedInput
+  assignments?: Prisma.ActivityAssignmentCreateNestedManyWithoutActivityInput
+  participations?: Prisma.ParticipationCreateNestedManyWithoutActivityInput
+  rosterGroup?: Prisma.RosterGroupCreateNestedOneWithoutActivitiesInput
+  evidences?: Prisma.EvidenceCreateNestedManyWithoutActivityInput
+}
+
+export type ActivityUncheckedCreateWithoutActivityIndicatorsInput = {
+  id?: string
+  area: $Enums.ProgramArea
+  activityCode: string
+  projectId: string
+  activityDate: Date | string
+  startTime?: string | null
+  endTime?: string | null
+  leadTechnician: string
+  fieldTechnicians?: Prisma.ActivityCreatefieldTechniciansInput | string[]
+  typeCatalogId?: string | null
+  component?: string | null
+  result?: string | null
+  operationalPlanActivity?: string | null
+  thematicArea?: string | null
+  topic?: string | null
+  subtopic?: string | null
+  modalityCatalogId?: string | null
+  methodology?: string | null
+  department?: string | null
+  municipality?: string | null
+  village?: string | null
+  hamlet?: string | null
+  community?: string | null
+  microbasin?: string | null
+  latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  objective?: string | null
+  description?: string | null
+  observations?: string | null
+  status?: $Enums.ActivityStatus
+  createdById: string
+  updatedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  rosterGroupId?: string | null
+  assignments?: Prisma.ActivityAssignmentUncheckedCreateNestedManyWithoutActivityInput
+  participations?: Prisma.ParticipationUncheckedCreateNestedManyWithoutActivityInput
+  evidences?: Prisma.EvidenceUncheckedCreateNestedManyWithoutActivityInput
+}
+
+export type ActivityCreateOrConnectWithoutActivityIndicatorsInput = {
+  where: Prisma.ActivityWhereUniqueInput
+  create: Prisma.XOR<Prisma.ActivityCreateWithoutActivityIndicatorsInput, Prisma.ActivityUncheckedCreateWithoutActivityIndicatorsInput>
+}
+
+export type ActivityUpsertWithoutActivityIndicatorsInput = {
+  update: Prisma.XOR<Prisma.ActivityUpdateWithoutActivityIndicatorsInput, Prisma.ActivityUncheckedUpdateWithoutActivityIndicatorsInput>
+  create: Prisma.XOR<Prisma.ActivityCreateWithoutActivityIndicatorsInput, Prisma.ActivityUncheckedCreateWithoutActivityIndicatorsInput>
+  where?: Prisma.ActivityWhereInput
+}
+
+export type ActivityUpdateToOneWithWhereWithoutActivityIndicatorsInput = {
+  where?: Prisma.ActivityWhereInput
+  data: Prisma.XOR<Prisma.ActivityUpdateWithoutActivityIndicatorsInput, Prisma.ActivityUncheckedUpdateWithoutActivityIndicatorsInput>
+}
+
+export type ActivityUpdateWithoutActivityIndicatorsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  activityCode?: Prisma.StringFieldUpdateOperationsInput | string
+  activityDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leadTechnician?: Prisma.StringFieldUpdateOperationsInput | string
+  fieldTechnicians?: Prisma.ActivityUpdatefieldTechniciansInput | string[]
+  component?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  operationalPlanActivity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thematicArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subtopic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  methodology?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  municipality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  village?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hamlet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  community?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  microbasin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  project?: Prisma.ProjectUpdateOneRequiredWithoutActivitiesNestedInput
+  type?: Prisma.CatalogItemUpdateOneWithoutActivityTypesNestedInput
+  modality?: Prisma.CatalogItemUpdateOneWithoutModalitiesNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
+  updatedBy?: Prisma.UserUpdateOneWithoutActivitiesUpdatedNestedInput
+  assignments?: Prisma.ActivityAssignmentUpdateManyWithoutActivityNestedInput
+  participations?: Prisma.ParticipationUpdateManyWithoutActivityNestedInput
+  rosterGroup?: Prisma.RosterGroupUpdateOneWithoutActivitiesNestedInput
+  evidences?: Prisma.EvidenceUpdateManyWithoutActivityNestedInput
+}
+
+export type ActivityUncheckedUpdateWithoutActivityIndicatorsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  activityCode?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  activityDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leadTechnician?: Prisma.StringFieldUpdateOperationsInput | string
+  fieldTechnicians?: Prisma.ActivityUpdatefieldTechniciansInput | string[]
+  typeCatalogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  component?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  operationalPlanActivity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thematicArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subtopic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modalityCatalogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  methodology?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  municipality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  village?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hamlet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  community?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  microbasin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rosterGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignments?: Prisma.ActivityAssignmentUncheckedUpdateManyWithoutActivityNestedInput
+  participations?: Prisma.ParticipationUncheckedUpdateManyWithoutActivityNestedInput
+  evidences?: Prisma.EvidenceUncheckedUpdateManyWithoutActivityNestedInput
+}
+
+export type ActivityCreateWithoutEvidencesInput = {
+  id?: string
+  activityCode: string
+  activityDate: Date | string
+  startTime?: string | null
+  endTime?: string | null
+  leadTechnician: string
+  fieldTechnicians?: Prisma.ActivityCreatefieldTechniciansInput | string[]
+  component?: string | null
+  result?: string | null
+  operationalPlanActivity?: string | null
+  thematicArea?: string | null
+  topic?: string | null
+  subtopic?: string | null
+  methodology?: string | null
+  department?: string | null
+  municipality?: string | null
+  village?: string | null
+  hamlet?: string | null
+  community?: string | null
+  microbasin?: string | null
+  latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  objective?: string | null
+  description?: string | null
+  observations?: string | null
+  status?: $Enums.ActivityStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  project: Prisma.ProjectCreateNestedOneWithoutActivitiesInput
+  type?: Prisma.CatalogItemCreateNestedOneWithoutActivityTypesInput
+  modality?: Prisma.CatalogItemCreateNestedOneWithoutModalitiesInput
+  createdBy: Prisma.UserCreateNestedOneWithoutActivitiesCreatedInput
+  updatedBy?: Prisma.UserCreateNestedOneWithoutActivitiesUpdatedInput
+  assignments?: Prisma.ActivityAssignmentCreateNestedManyWithoutActivityInput
+  participations?: Prisma.ParticipationCreateNestedManyWithoutActivityInput
+  rosterGroup?: Prisma.RosterGroupCreateNestedOneWithoutActivitiesInput
+  activityIndicators?: Prisma.ActivityIndicatorCreateNestedManyWithoutActivityInput
+}
+
+export type ActivityUncheckedCreateWithoutEvidencesInput = {
+  id?: string
+  area: $Enums.ProgramArea
+  activityCode: string
+  projectId: string
+  activityDate: Date | string
+  startTime?: string | null
+  endTime?: string | null
+  leadTechnician: string
+  fieldTechnicians?: Prisma.ActivityCreatefieldTechniciansInput | string[]
+  typeCatalogId?: string | null
+  component?: string | null
+  result?: string | null
+  operationalPlanActivity?: string | null
+  thematicArea?: string | null
+  topic?: string | null
+  subtopic?: string | null
+  modalityCatalogId?: string | null
+  methodology?: string | null
+  department?: string | null
+  municipality?: string | null
+  village?: string | null
+  hamlet?: string | null
+  community?: string | null
+  microbasin?: string | null
+  latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  objective?: string | null
+  description?: string | null
+  observations?: string | null
+  status?: $Enums.ActivityStatus
+  createdById: string
+  updatedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  rosterGroupId?: string | null
+  assignments?: Prisma.ActivityAssignmentUncheckedCreateNestedManyWithoutActivityInput
+  participations?: Prisma.ParticipationUncheckedCreateNestedManyWithoutActivityInput
+  activityIndicators?: Prisma.ActivityIndicatorUncheckedCreateNestedManyWithoutActivityInput
+}
+
+export type ActivityCreateOrConnectWithoutEvidencesInput = {
+  where: Prisma.ActivityWhereUniqueInput
+  create: Prisma.XOR<Prisma.ActivityCreateWithoutEvidencesInput, Prisma.ActivityUncheckedCreateWithoutEvidencesInput>
+}
+
+export type ActivityUpsertWithoutEvidencesInput = {
+  update: Prisma.XOR<Prisma.ActivityUpdateWithoutEvidencesInput, Prisma.ActivityUncheckedUpdateWithoutEvidencesInput>
+  create: Prisma.XOR<Prisma.ActivityCreateWithoutEvidencesInput, Prisma.ActivityUncheckedCreateWithoutEvidencesInput>
+  where?: Prisma.ActivityWhereInput
+}
+
+export type ActivityUpdateToOneWithWhereWithoutEvidencesInput = {
+  where?: Prisma.ActivityWhereInput
+  data: Prisma.XOR<Prisma.ActivityUpdateWithoutEvidencesInput, Prisma.ActivityUncheckedUpdateWithoutEvidencesInput>
+}
+
+export type ActivityUpdateWithoutEvidencesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  activityCode?: Prisma.StringFieldUpdateOperationsInput | string
+  activityDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leadTechnician?: Prisma.StringFieldUpdateOperationsInput | string
+  fieldTechnicians?: Prisma.ActivityUpdatefieldTechniciansInput | string[]
+  component?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  operationalPlanActivity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thematicArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subtopic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  methodology?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  municipality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  village?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hamlet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  community?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  microbasin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  project?: Prisma.ProjectUpdateOneRequiredWithoutActivitiesNestedInput
+  type?: Prisma.CatalogItemUpdateOneWithoutActivityTypesNestedInput
+  modality?: Prisma.CatalogItemUpdateOneWithoutModalitiesNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
+  updatedBy?: Prisma.UserUpdateOneWithoutActivitiesUpdatedNestedInput
+  assignments?: Prisma.ActivityAssignmentUpdateManyWithoutActivityNestedInput
+  participations?: Prisma.ParticipationUpdateManyWithoutActivityNestedInput
+  rosterGroup?: Prisma.RosterGroupUpdateOneWithoutActivitiesNestedInput
+  activityIndicators?: Prisma.ActivityIndicatorUpdateManyWithoutActivityNestedInput
+}
+
+export type ActivityUncheckedUpdateWithoutEvidencesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  activityCode?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  activityDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leadTechnician?: Prisma.StringFieldUpdateOperationsInput | string
+  fieldTechnicians?: Prisma.ActivityUpdatefieldTechniciansInput | string[]
+  typeCatalogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  component?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  operationalPlanActivity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thematicArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subtopic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modalityCatalogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  methodology?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  municipality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  village?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hamlet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  community?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  microbasin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rosterGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assignments?: Prisma.ActivityAssignmentUncheckedUpdateManyWithoutActivityNestedInput
+  participations?: Prisma.ParticipationUncheckedUpdateManyWithoutActivityNestedInput
+  activityIndicators?: Prisma.ActivityIndicatorUncheckedUpdateManyWithoutActivityNestedInput
 }
 
 export type ActivityCreateManyCreatedByInput = {
@@ -2201,6 +2826,7 @@ export type ActivityCreateManyCreatedByInput = {
   updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  rosterGroupId?: string | null
 }
 
 export type ActivityCreateManyUpdatedByInput = {
@@ -2236,6 +2862,7 @@ export type ActivityCreateManyUpdatedByInput = {
   createdById: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  rosterGroupId?: string | null
 }
 
 export type ActivityUpdateWithoutCreatedByInput = {
@@ -2273,6 +2900,9 @@ export type ActivityUpdateWithoutCreatedByInput = {
   updatedBy?: Prisma.UserUpdateOneWithoutActivitiesUpdatedNestedInput
   assignments?: Prisma.ActivityAssignmentUpdateManyWithoutActivityNestedInput
   participations?: Prisma.ParticipationUpdateManyWithoutActivityNestedInput
+  rosterGroup?: Prisma.RosterGroupUpdateOneWithoutActivitiesNestedInput
+  activityIndicators?: Prisma.ActivityIndicatorUpdateManyWithoutActivityNestedInput
+  evidences?: Prisma.EvidenceUpdateManyWithoutActivityNestedInput
 }
 
 export type ActivityUncheckedUpdateWithoutCreatedByInput = {
@@ -2308,8 +2938,11 @@ export type ActivityUncheckedUpdateWithoutCreatedByInput = {
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rosterGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignments?: Prisma.ActivityAssignmentUncheckedUpdateManyWithoutActivityNestedInput
   participations?: Prisma.ParticipationUncheckedUpdateManyWithoutActivityNestedInput
+  activityIndicators?: Prisma.ActivityIndicatorUncheckedUpdateManyWithoutActivityNestedInput
+  evidences?: Prisma.EvidenceUncheckedUpdateManyWithoutActivityNestedInput
 }
 
 export type ActivityUncheckedUpdateManyWithoutCreatedByInput = {
@@ -2345,6 +2978,7 @@ export type ActivityUncheckedUpdateManyWithoutCreatedByInput = {
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rosterGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ActivityUpdateWithoutUpdatedByInput = {
@@ -2382,6 +3016,9 @@ export type ActivityUpdateWithoutUpdatedByInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
   assignments?: Prisma.ActivityAssignmentUpdateManyWithoutActivityNestedInput
   participations?: Prisma.ParticipationUpdateManyWithoutActivityNestedInput
+  rosterGroup?: Prisma.RosterGroupUpdateOneWithoutActivitiesNestedInput
+  activityIndicators?: Prisma.ActivityIndicatorUpdateManyWithoutActivityNestedInput
+  evidences?: Prisma.EvidenceUpdateManyWithoutActivityNestedInput
 }
 
 export type ActivityUncheckedUpdateWithoutUpdatedByInput = {
@@ -2417,8 +3054,11 @@ export type ActivityUncheckedUpdateWithoutUpdatedByInput = {
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rosterGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignments?: Prisma.ActivityAssignmentUncheckedUpdateManyWithoutActivityNestedInput
   participations?: Prisma.ParticipationUncheckedUpdateManyWithoutActivityNestedInput
+  activityIndicators?: Prisma.ActivityIndicatorUncheckedUpdateManyWithoutActivityNestedInput
+  evidences?: Prisma.EvidenceUncheckedUpdateManyWithoutActivityNestedInput
 }
 
 export type ActivityUncheckedUpdateManyWithoutUpdatedByInput = {
@@ -2454,6 +3094,7 @@ export type ActivityUncheckedUpdateManyWithoutUpdatedByInput = {
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rosterGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ActivityCreateManyProjectInput = {
@@ -2489,6 +3130,7 @@ export type ActivityCreateManyProjectInput = {
   updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  rosterGroupId?: string | null
 }
 
 export type ActivityUpdateWithoutProjectInput = {
@@ -2526,6 +3168,9 @@ export type ActivityUpdateWithoutProjectInput = {
   updatedBy?: Prisma.UserUpdateOneWithoutActivitiesUpdatedNestedInput
   assignments?: Prisma.ActivityAssignmentUpdateManyWithoutActivityNestedInput
   participations?: Prisma.ParticipationUpdateManyWithoutActivityNestedInput
+  rosterGroup?: Prisma.RosterGroupUpdateOneWithoutActivitiesNestedInput
+  activityIndicators?: Prisma.ActivityIndicatorUpdateManyWithoutActivityNestedInput
+  evidences?: Prisma.EvidenceUpdateManyWithoutActivityNestedInput
 }
 
 export type ActivityUncheckedUpdateWithoutProjectInput = {
@@ -2561,8 +3206,11 @@ export type ActivityUncheckedUpdateWithoutProjectInput = {
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rosterGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignments?: Prisma.ActivityAssignmentUncheckedUpdateManyWithoutActivityNestedInput
   participations?: Prisma.ParticipationUncheckedUpdateManyWithoutActivityNestedInput
+  activityIndicators?: Prisma.ActivityIndicatorUncheckedUpdateManyWithoutActivityNestedInput
+  evidences?: Prisma.EvidenceUncheckedUpdateManyWithoutActivityNestedInput
 }
 
 export type ActivityUncheckedUpdateManyWithoutProjectInput = {
@@ -2598,6 +3246,7 @@ export type ActivityUncheckedUpdateManyWithoutProjectInput = {
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rosterGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ActivityCreateManyTypeInput = {
@@ -2633,6 +3282,7 @@ export type ActivityCreateManyTypeInput = {
   updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  rosterGroupId?: string | null
 }
 
 export type ActivityCreateManyModalityInput = {
@@ -2668,6 +3318,7 @@ export type ActivityCreateManyModalityInput = {
   updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  rosterGroupId?: string | null
 }
 
 export type ActivityUpdateWithoutTypeInput = {
@@ -2705,6 +3356,9 @@ export type ActivityUpdateWithoutTypeInput = {
   updatedBy?: Prisma.UserUpdateOneWithoutActivitiesUpdatedNestedInput
   assignments?: Prisma.ActivityAssignmentUpdateManyWithoutActivityNestedInput
   participations?: Prisma.ParticipationUpdateManyWithoutActivityNestedInput
+  rosterGroup?: Prisma.RosterGroupUpdateOneWithoutActivitiesNestedInput
+  activityIndicators?: Prisma.ActivityIndicatorUpdateManyWithoutActivityNestedInput
+  evidences?: Prisma.EvidenceUpdateManyWithoutActivityNestedInput
 }
 
 export type ActivityUncheckedUpdateWithoutTypeInput = {
@@ -2740,8 +3394,11 @@ export type ActivityUncheckedUpdateWithoutTypeInput = {
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rosterGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignments?: Prisma.ActivityAssignmentUncheckedUpdateManyWithoutActivityNestedInput
   participations?: Prisma.ParticipationUncheckedUpdateManyWithoutActivityNestedInput
+  activityIndicators?: Prisma.ActivityIndicatorUncheckedUpdateManyWithoutActivityNestedInput
+  evidences?: Prisma.EvidenceUncheckedUpdateManyWithoutActivityNestedInput
 }
 
 export type ActivityUncheckedUpdateManyWithoutTypeInput = {
@@ -2777,6 +3434,7 @@ export type ActivityUncheckedUpdateManyWithoutTypeInput = {
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rosterGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ActivityUpdateWithoutModalityInput = {
@@ -2814,6 +3472,9 @@ export type ActivityUpdateWithoutModalityInput = {
   updatedBy?: Prisma.UserUpdateOneWithoutActivitiesUpdatedNestedInput
   assignments?: Prisma.ActivityAssignmentUpdateManyWithoutActivityNestedInput
   participations?: Prisma.ParticipationUpdateManyWithoutActivityNestedInput
+  rosterGroup?: Prisma.RosterGroupUpdateOneWithoutActivitiesNestedInput
+  activityIndicators?: Prisma.ActivityIndicatorUpdateManyWithoutActivityNestedInput
+  evidences?: Prisma.EvidenceUpdateManyWithoutActivityNestedInput
 }
 
 export type ActivityUncheckedUpdateWithoutModalityInput = {
@@ -2849,8 +3510,11 @@ export type ActivityUncheckedUpdateWithoutModalityInput = {
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rosterGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   assignments?: Prisma.ActivityAssignmentUncheckedUpdateManyWithoutActivityNestedInput
   participations?: Prisma.ParticipationUncheckedUpdateManyWithoutActivityNestedInput
+  activityIndicators?: Prisma.ActivityIndicatorUncheckedUpdateManyWithoutActivityNestedInput
+  evidences?: Prisma.EvidenceUncheckedUpdateManyWithoutActivityNestedInput
 }
 
 export type ActivityUncheckedUpdateManyWithoutModalityInput = {
@@ -2886,6 +3550,159 @@ export type ActivityUncheckedUpdateManyWithoutModalityInput = {
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rosterGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type ActivityCreateManyRosterGroupInput = {
+  id?: string
+  activityCode: string
+  projectId: string
+  activityDate: Date | string
+  startTime?: string | null
+  endTime?: string | null
+  leadTechnician: string
+  fieldTechnicians?: Prisma.ActivityCreatefieldTechniciansInput | string[]
+  typeCatalogId?: string | null
+  component?: string | null
+  result?: string | null
+  operationalPlanActivity?: string | null
+  thematicArea?: string | null
+  topic?: string | null
+  subtopic?: string | null
+  modalityCatalogId?: string | null
+  methodology?: string | null
+  department?: string | null
+  municipality?: string | null
+  village?: string | null
+  hamlet?: string | null
+  community?: string | null
+  microbasin?: string | null
+  latitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  longitude?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  objective?: string | null
+  description?: string | null
+  observations?: string | null
+  status?: $Enums.ActivityStatus
+  createdById: string
+  updatedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ActivityUpdateWithoutRosterGroupInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  activityCode?: Prisma.StringFieldUpdateOperationsInput | string
+  activityDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leadTechnician?: Prisma.StringFieldUpdateOperationsInput | string
+  fieldTechnicians?: Prisma.ActivityUpdatefieldTechniciansInput | string[]
+  component?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  operationalPlanActivity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thematicArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subtopic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  methodology?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  municipality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  village?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hamlet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  community?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  microbasin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  project?: Prisma.ProjectUpdateOneRequiredWithoutActivitiesNestedInput
+  type?: Prisma.CatalogItemUpdateOneWithoutActivityTypesNestedInput
+  modality?: Prisma.CatalogItemUpdateOneWithoutModalitiesNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutActivitiesCreatedNestedInput
+  updatedBy?: Prisma.UserUpdateOneWithoutActivitiesUpdatedNestedInput
+  assignments?: Prisma.ActivityAssignmentUpdateManyWithoutActivityNestedInput
+  participations?: Prisma.ParticipationUpdateManyWithoutActivityNestedInput
+  activityIndicators?: Prisma.ActivityIndicatorUpdateManyWithoutActivityNestedInput
+  evidences?: Prisma.EvidenceUpdateManyWithoutActivityNestedInput
+}
+
+export type ActivityUncheckedUpdateWithoutRosterGroupInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  activityCode?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  activityDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leadTechnician?: Prisma.StringFieldUpdateOperationsInput | string
+  fieldTechnicians?: Prisma.ActivityUpdatefieldTechniciansInput | string[]
+  typeCatalogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  component?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  operationalPlanActivity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thematicArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subtopic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modalityCatalogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  methodology?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  municipality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  village?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hamlet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  community?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  microbasin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignments?: Prisma.ActivityAssignmentUncheckedUpdateManyWithoutActivityNestedInput
+  participations?: Prisma.ParticipationUncheckedUpdateManyWithoutActivityNestedInput
+  activityIndicators?: Prisma.ActivityIndicatorUncheckedUpdateManyWithoutActivityNestedInput
+  evidences?: Prisma.EvidenceUncheckedUpdateManyWithoutActivityNestedInput
+}
+
+export type ActivityUncheckedUpdateManyWithoutRosterGroupInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  activityCode?: Prisma.StringFieldUpdateOperationsInput | string
+  projectId?: Prisma.StringFieldUpdateOperationsInput | string
+  activityDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  endTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leadTechnician?: Prisma.StringFieldUpdateOperationsInput | string
+  fieldTechnicians?: Prisma.ActivityUpdatefieldTechniciansInput | string[]
+  typeCatalogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  component?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  result?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  operationalPlanActivity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thematicArea?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  topic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subtopic?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  modalityCatalogId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  methodology?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  municipality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  village?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hamlet?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  community?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  microbasin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  longitude?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  objective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumActivityStatusFieldUpdateOperationsInput | $Enums.ActivityStatus
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -2896,11 +3713,15 @@ export type ActivityUncheckedUpdateManyWithoutModalityInput = {
 export type ActivityCountOutputType = {
   assignments: number
   participations: number
+  activityIndicators: number
+  evidences: number
 }
 
 export type ActivityCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   assignments?: boolean | ActivityCountOutputTypeCountAssignmentsArgs
   participations?: boolean | ActivityCountOutputTypeCountParticipationsArgs
+  activityIndicators?: boolean | ActivityCountOutputTypeCountActivityIndicatorsArgs
+  evidences?: boolean | ActivityCountOutputTypeCountEvidencesArgs
 }
 
 /**
@@ -2925,6 +3746,20 @@ export type ActivityCountOutputTypeCountAssignmentsArgs<ExtArgs extends runtime.
  */
 export type ActivityCountOutputTypeCountParticipationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ParticipationWhereInput
+}
+
+/**
+ * ActivityCountOutputType without action
+ */
+export type ActivityCountOutputTypeCountActivityIndicatorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ActivityIndicatorWhereInput
+}
+
+/**
+ * ActivityCountOutputType without action
+ */
+export type ActivityCountOutputTypeCountEvidencesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EvidenceWhereInput
 }
 
 
@@ -2963,6 +3798,7 @@ export type ActivitySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   updatedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  rosterGroupId?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   type?: boolean | Prisma.Activity$typeArgs<ExtArgs>
   modality?: boolean | Prisma.Activity$modalityArgs<ExtArgs>
@@ -2970,6 +3806,9 @@ export type ActivitySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   updatedBy?: boolean | Prisma.Activity$updatedByArgs<ExtArgs>
   assignments?: boolean | Prisma.Activity$assignmentsArgs<ExtArgs>
   participations?: boolean | Prisma.Activity$participationsArgs<ExtArgs>
+  rosterGroup?: boolean | Prisma.Activity$rosterGroupArgs<ExtArgs>
+  activityIndicators?: boolean | Prisma.Activity$activityIndicatorsArgs<ExtArgs>
+  evidences?: boolean | Prisma.Activity$evidencesArgs<ExtArgs>
   _count?: boolean | Prisma.ActivityCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["activity"]>
 
@@ -3008,11 +3847,13 @@ export type ActivitySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   updatedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  rosterGroupId?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   type?: boolean | Prisma.Activity$typeArgs<ExtArgs>
   modality?: boolean | Prisma.Activity$modalityArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   updatedBy?: boolean | Prisma.Activity$updatedByArgs<ExtArgs>
+  rosterGroup?: boolean | Prisma.Activity$rosterGroupArgs<ExtArgs>
 }, ExtArgs["result"]["activity"]>
 
 export type ActivitySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -3050,11 +3891,13 @@ export type ActivitySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   updatedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  rosterGroupId?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   type?: boolean | Prisma.Activity$typeArgs<ExtArgs>
   modality?: boolean | Prisma.Activity$modalityArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   updatedBy?: boolean | Prisma.Activity$updatedByArgs<ExtArgs>
+  rosterGroup?: boolean | Prisma.Activity$rosterGroupArgs<ExtArgs>
 }, ExtArgs["result"]["activity"]>
 
 export type ActivitySelectScalar = {
@@ -3092,9 +3935,10 @@ export type ActivitySelectScalar = {
   updatedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  rosterGroupId?: boolean
 }
 
-export type ActivityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "area" | "activityCode" | "projectId" | "activityDate" | "startTime" | "endTime" | "leadTechnician" | "fieldTechnicians" | "typeCatalogId" | "component" | "result" | "operationalPlanActivity" | "thematicArea" | "topic" | "subtopic" | "modalityCatalogId" | "methodology" | "department" | "municipality" | "village" | "hamlet" | "community" | "microbasin" | "latitude" | "longitude" | "objective" | "description" | "observations" | "status" | "createdById" | "updatedById" | "createdAt" | "updatedAt", ExtArgs["result"]["activity"]>
+export type ActivityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "area" | "activityCode" | "projectId" | "activityDate" | "startTime" | "endTime" | "leadTechnician" | "fieldTechnicians" | "typeCatalogId" | "component" | "result" | "operationalPlanActivity" | "thematicArea" | "topic" | "subtopic" | "modalityCatalogId" | "methodology" | "department" | "municipality" | "village" | "hamlet" | "community" | "microbasin" | "latitude" | "longitude" | "objective" | "description" | "observations" | "status" | "createdById" | "updatedById" | "createdAt" | "updatedAt" | "rosterGroupId", ExtArgs["result"]["activity"]>
 export type ActivityInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   type?: boolean | Prisma.Activity$typeArgs<ExtArgs>
@@ -3103,6 +3947,9 @@ export type ActivityInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   updatedBy?: boolean | Prisma.Activity$updatedByArgs<ExtArgs>
   assignments?: boolean | Prisma.Activity$assignmentsArgs<ExtArgs>
   participations?: boolean | Prisma.Activity$participationsArgs<ExtArgs>
+  rosterGroup?: boolean | Prisma.Activity$rosterGroupArgs<ExtArgs>
+  activityIndicators?: boolean | Prisma.Activity$activityIndicatorsArgs<ExtArgs>
+  evidences?: boolean | Prisma.Activity$evidencesArgs<ExtArgs>
   _count?: boolean | Prisma.ActivityCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ActivityIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3111,6 +3958,7 @@ export type ActivityIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   modality?: boolean | Prisma.Activity$modalityArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   updatedBy?: boolean | Prisma.Activity$updatedByArgs<ExtArgs>
+  rosterGroup?: boolean | Prisma.Activity$rosterGroupArgs<ExtArgs>
 }
 export type ActivityIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
@@ -3118,6 +3966,7 @@ export type ActivityIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   modality?: boolean | Prisma.Activity$modalityArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   updatedBy?: boolean | Prisma.Activity$updatedByArgs<ExtArgs>
+  rosterGroup?: boolean | Prisma.Activity$rosterGroupArgs<ExtArgs>
 }
 
 export type $ActivityPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3130,6 +3979,9 @@ export type $ActivityPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     updatedBy: Prisma.$UserPayload<ExtArgs> | null
     assignments: Prisma.$ActivityAssignmentPayload<ExtArgs>[]
     participations: Prisma.$ParticipationPayload<ExtArgs>[]
+    rosterGroup: Prisma.$RosterGroupPayload<ExtArgs> | null
+    activityIndicators: Prisma.$ActivityIndicatorPayload<ExtArgs>[]
+    evidences: Prisma.$EvidencePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3166,6 +4018,7 @@ export type $ActivityPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     updatedById: string | null
     createdAt: Date
     updatedAt: Date
+    rosterGroupId: string | null
   }, ExtArgs["result"]["activity"]>
   composites: {}
 }
@@ -3567,6 +4420,9 @@ export interface Prisma__ActivityClient<T, Null = never, ExtArgs extends runtime
   updatedBy<T extends Prisma.Activity$updatedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Activity$updatedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   assignments<T extends Prisma.Activity$assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Activity$assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   participations<T extends Prisma.Activity$participationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Activity$participationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ParticipationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  rosterGroup<T extends Prisma.Activity$rosterGroupArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Activity$rosterGroupArgs<ExtArgs>>): Prisma.Prisma__RosterGroupClient<runtime.Types.Result.GetResult<Prisma.$RosterGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  activityIndicators<T extends Prisma.Activity$activityIndicatorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Activity$activityIndicatorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityIndicatorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  evidences<T extends Prisma.Activity$evidencesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Activity$evidencesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EvidencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3630,6 +4486,7 @@ export interface ActivityFieldRefs {
   readonly updatedById: Prisma.FieldRef<"Activity", 'String'>
   readonly createdAt: Prisma.FieldRef<"Activity", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Activity", 'DateTime'>
+  readonly rosterGroupId: Prisma.FieldRef<"Activity", 'String'>
 }
 
 
@@ -4133,6 +4990,73 @@ export type Activity$participationsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.ParticipationScalarFieldEnum | Prisma.ParticipationScalarFieldEnum[]
+}
+
+/**
+ * Activity.rosterGroup
+ */
+export type Activity$rosterGroupArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RosterGroup
+   */
+  select?: Prisma.RosterGroupSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RosterGroup
+   */
+  omit?: Prisma.RosterGroupOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RosterGroupInclude<ExtArgs> | null
+  where?: Prisma.RosterGroupWhereInput
+}
+
+/**
+ * Activity.activityIndicators
+ */
+export type Activity$activityIndicatorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ActivityIndicator
+   */
+  select?: Prisma.ActivityIndicatorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ActivityIndicator
+   */
+  omit?: Prisma.ActivityIndicatorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ActivityIndicatorInclude<ExtArgs> | null
+  where?: Prisma.ActivityIndicatorWhereInput
+  orderBy?: Prisma.ActivityIndicatorOrderByWithRelationInput | Prisma.ActivityIndicatorOrderByWithRelationInput[]
+  cursor?: Prisma.ActivityIndicatorWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ActivityIndicatorScalarFieldEnum | Prisma.ActivityIndicatorScalarFieldEnum[]
+}
+
+/**
+ * Activity.evidences
+ */
+export type Activity$evidencesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Evidence
+   */
+  select?: Prisma.EvidenceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Evidence
+   */
+  omit?: Prisma.EvidenceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EvidenceInclude<ExtArgs> | null
+  where?: Prisma.EvidenceWhereInput
+  orderBy?: Prisma.EvidenceOrderByWithRelationInput | Prisma.EvidenceOrderByWithRelationInput[]
+  cursor?: Prisma.EvidenceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EvidenceScalarFieldEnum | Prisma.EvidenceScalarFieldEnum[]
 }
 
 /**

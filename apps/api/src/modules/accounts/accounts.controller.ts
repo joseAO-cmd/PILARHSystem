@@ -1,12 +1,14 @@
-import { Body, Controller, Get, Header, Param, ParseUUIDPipe, Patch, Post, Query } from "@nestjs/common";
+import { Body, Controller, Get, Header, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from "@nestjs/common";
 import { CurrentUser, Roles } from "../auth/auth.decorators.js";
 import type { AuthenticatedPrincipal } from "../auth/auth.types.js";
 import { UserRole } from "../../generated/prisma/client.js";
 import { AccountsService } from "./accounts.service.js";
 import { CreateAccountDto, ListAccountsQueryDto, UpdateAccountDto } from "./accounts.dto.js";
+import { CadeModulesGuard } from "../auth/cade-modules.guard.js";
 
 @Controller("admin/accounts")
 @Roles(UserRole.administrador)
+@UseGuards(new CadeModulesGuard())
 export class AccountsController {
   constructor(private readonly accounts: AccountsService) {}
 

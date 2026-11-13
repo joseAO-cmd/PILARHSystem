@@ -289,6 +289,8 @@ export type ProjectWhereInput = {
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   updatedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   activities?: Prisma.ActivityListRelationFilter
+  indicators?: Prisma.IndicatorListRelationFilter
+  groups?: Prisma.LocalGroupListRelationFilter
 }
 
 export type ProjectOrderByWithRelationInput = {
@@ -313,6 +315,8 @@ export type ProjectOrderByWithRelationInput = {
   createdBy?: Prisma.UserOrderByWithRelationInput
   updatedBy?: Prisma.UserOrderByWithRelationInput
   activities?: Prisma.ActivityOrderByRelationAggregateInput
+  indicators?: Prisma.IndicatorOrderByRelationAggregateInput
+  groups?: Prisma.LocalGroupOrderByRelationAggregateInput
 }
 
 export type ProjectWhereUniqueInput = Prisma.AtLeast<{
@@ -342,6 +346,8 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   updatedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   activities?: Prisma.ActivityListRelationFilter
+  indicators?: Prisma.IndicatorListRelationFilter
+  groups?: Prisma.LocalGroupListRelationFilter
 }, "id" | "id_area" | "area_code">
 
 export type ProjectOrderByWithAggregationInput = {
@@ -411,6 +417,8 @@ export type ProjectCreateInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutProjectsCreatedInput
   updatedBy?: Prisma.UserCreateNestedOneWithoutProjectsUpdatedInput
   activities?: Prisma.ActivityCreateNestedManyWithoutProjectInput
+  indicators?: Prisma.IndicatorCreateNestedManyWithoutProjectInput
+  groups?: Prisma.LocalGroupCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateInput = {
@@ -433,6 +441,8 @@ export type ProjectUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutProjectInput
+  indicators?: Prisma.IndicatorUncheckedCreateNestedManyWithoutProjectInput
+  groups?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUpdateInput = {
@@ -454,6 +464,8 @@ export type ProjectUpdateInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutProjectsCreatedNestedInput
   updatedBy?: Prisma.UserUpdateOneWithoutProjectsUpdatedNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutProjectNestedInput
+  indicators?: Prisma.IndicatorUpdateManyWithoutProjectNestedInput
+  groups?: Prisma.LocalGroupUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateInput = {
@@ -476,6 +488,8 @@ export type ProjectUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutProjectNestedInput
+  indicators?: Prisma.IndicatorUncheckedUpdateManyWithoutProjectNestedInput
+  groups?: Prisma.LocalGroupUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateManyInput = {
@@ -626,6 +640,11 @@ export type ProjectScalarRelationFilter = {
   isNot?: Prisma.ProjectWhereInput
 }
 
+export type ProjectNullableScalarRelationFilter = {
+  is?: Prisma.ProjectWhereInput | null
+  isNot?: Prisma.ProjectWhereInput | null
+}
+
 export type ProjectCreateNestedManyWithoutCreatedByInput = {
   create?: Prisma.XOR<Prisma.ProjectCreateWithoutCreatedByInput, Prisma.ProjectUncheckedCreateWithoutCreatedByInput> | Prisma.ProjectCreateWithoutCreatedByInput[] | Prisma.ProjectUncheckedCreateWithoutCreatedByInput[]
   connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutCreatedByInput | Prisma.ProjectCreateOrConnectWithoutCreatedByInput[]
@@ -732,6 +751,38 @@ export type ProjectUpdateOneRequiredWithoutActivitiesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutActivitiesInput, Prisma.ProjectUpdateWithoutActivitiesInput>, Prisma.ProjectUncheckedUpdateWithoutActivitiesInput>
 }
 
+export type ProjectCreateNestedOneWithoutGroupsInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutGroupsInput, Prisma.ProjectUncheckedCreateWithoutGroupsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutGroupsInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneWithoutGroupsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutGroupsInput, Prisma.ProjectUncheckedCreateWithoutGroupsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutGroupsInput
+  upsert?: Prisma.ProjectUpsertWithoutGroupsInput
+  disconnect?: Prisma.ProjectWhereInput | boolean
+  delete?: Prisma.ProjectWhereInput | boolean
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutGroupsInput, Prisma.ProjectUpdateWithoutGroupsInput>, Prisma.ProjectUncheckedUpdateWithoutGroupsInput>
+}
+
+export type ProjectCreateNestedOneWithoutIndicatorsInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutIndicatorsInput, Prisma.ProjectUncheckedCreateWithoutIndicatorsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutIndicatorsInput
+  connect?: Prisma.ProjectWhereUniqueInput
+}
+
+export type ProjectUpdateOneWithoutIndicatorsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProjectCreateWithoutIndicatorsInput, Prisma.ProjectUncheckedCreateWithoutIndicatorsInput>
+  connectOrCreate?: Prisma.ProjectCreateOrConnectWithoutIndicatorsInput
+  upsert?: Prisma.ProjectUpsertWithoutIndicatorsInput
+  disconnect?: Prisma.ProjectWhereInput | boolean
+  delete?: Prisma.ProjectWhereInput | boolean
+  connect?: Prisma.ProjectWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProjectUpdateToOneWithWhereWithoutIndicatorsInput, Prisma.ProjectUpdateWithoutIndicatorsInput>, Prisma.ProjectUncheckedUpdateWithoutIndicatorsInput>
+}
+
 export type ProjectCreateWithoutCreatedByInput = {
   id?: string
   name: string
@@ -750,6 +801,8 @@ export type ProjectCreateWithoutCreatedByInput = {
   updatedAt?: Date | string
   updatedBy?: Prisma.UserCreateNestedOneWithoutProjectsUpdatedInput
   activities?: Prisma.ActivityCreateNestedManyWithoutProjectInput
+  indicators?: Prisma.IndicatorCreateNestedManyWithoutProjectInput
+  groups?: Prisma.LocalGroupCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutCreatedByInput = {
@@ -770,6 +823,8 @@ export type ProjectUncheckedCreateWithoutCreatedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutProjectInput
+  indicators?: Prisma.IndicatorUncheckedCreateNestedManyWithoutProjectInput
+  groups?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutCreatedByInput = {
@@ -800,6 +855,8 @@ export type ProjectCreateWithoutUpdatedByInput = {
   updatedAt?: Date | string
   createdBy: Prisma.UserCreateNestedOneWithoutProjectsCreatedInput
   activities?: Prisma.ActivityCreateNestedManyWithoutProjectInput
+  indicators?: Prisma.IndicatorCreateNestedManyWithoutProjectInput
+  groups?: Prisma.LocalGroupCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutUpdatedByInput = {
@@ -820,6 +877,8 @@ export type ProjectUncheckedCreateWithoutUpdatedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutProjectInput
+  indicators?: Prisma.IndicatorUncheckedCreateNestedManyWithoutProjectInput
+  groups?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutUpdatedByInput = {
@@ -906,6 +965,8 @@ export type ProjectCreateWithoutActivitiesInput = {
   updatedAt?: Date | string
   createdBy: Prisma.UserCreateNestedOneWithoutProjectsCreatedInput
   updatedBy?: Prisma.UserCreateNestedOneWithoutProjectsUpdatedInput
+  indicators?: Prisma.IndicatorCreateNestedManyWithoutProjectInput
+  groups?: Prisma.LocalGroupCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectUncheckedCreateWithoutActivitiesInput = {
@@ -927,6 +988,8 @@ export type ProjectUncheckedCreateWithoutActivitiesInput = {
   updatedById?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  indicators?: Prisma.IndicatorUncheckedCreateNestedManyWithoutProjectInput
+  groups?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutProjectInput
 }
 
 export type ProjectCreateOrConnectWithoutActivitiesInput = {
@@ -963,6 +1026,8 @@ export type ProjectUpdateWithoutActivitiesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneRequiredWithoutProjectsCreatedNestedInput
   updatedBy?: Prisma.UserUpdateOneWithoutProjectsUpdatedNestedInput
+  indicators?: Prisma.IndicatorUpdateManyWithoutProjectNestedInput
+  groups?: Prisma.LocalGroupUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutActivitiesInput = {
@@ -984,6 +1049,220 @@ export type ProjectUncheckedUpdateWithoutActivitiesInput = {
   updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  indicators?: Prisma.IndicatorUncheckedUpdateManyWithoutProjectNestedInput
+  groups?: Prisma.LocalGroupUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectCreateWithoutGroupsInput = {
+  id?: string
+  name: string
+  code?: string | null
+  implementingOrganization: string
+  donor?: string | null
+  startDate: Date | string
+  endDate?: Date | string | null
+  generalObjective?: string | null
+  targetPopulation?: string | null
+  geographicCoverage?: string | null
+  monitoringLead?: string | null
+  status?: $Enums.ProjectStatus
+  closedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdBy: Prisma.UserCreateNestedOneWithoutProjectsCreatedInput
+  updatedBy?: Prisma.UserCreateNestedOneWithoutProjectsUpdatedInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutProjectInput
+  indicators?: Prisma.IndicatorCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutGroupsInput = {
+  id?: string
+  area: $Enums.ProgramArea
+  name: string
+  code?: string | null
+  implementingOrganization: string
+  donor?: string | null
+  startDate: Date | string
+  endDate?: Date | string | null
+  generalObjective?: string | null
+  targetPopulation?: string | null
+  geographicCoverage?: string | null
+  monitoringLead?: string | null
+  status?: $Enums.ProjectStatus
+  closedAt?: Date | string | null
+  createdById: string
+  updatedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutProjectInput
+  indicators?: Prisma.IndicatorUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutGroupsInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutGroupsInput, Prisma.ProjectUncheckedCreateWithoutGroupsInput>
+}
+
+export type ProjectUpsertWithoutGroupsInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutGroupsInput, Prisma.ProjectUncheckedUpdateWithoutGroupsInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutGroupsInput, Prisma.ProjectUncheckedCreateWithoutGroupsInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutGroupsInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutGroupsInput, Prisma.ProjectUncheckedUpdateWithoutGroupsInput>
+}
+
+export type ProjectUpdateWithoutGroupsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  implementingOrganization?: Prisma.StringFieldUpdateOperationsInput | string
+  donor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generalObjective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetPopulation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geographicCoverage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  monitoringLead?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutProjectsCreatedNestedInput
+  updatedBy?: Prisma.UserUpdateOneWithoutProjectsUpdatedNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutProjectNestedInput
+  indicators?: Prisma.IndicatorUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutGroupsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  implementingOrganization?: Prisma.StringFieldUpdateOperationsInput | string
+  donor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generalObjective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetPopulation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geographicCoverage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  monitoringLead?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutProjectNestedInput
+  indicators?: Prisma.IndicatorUncheckedUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectCreateWithoutIndicatorsInput = {
+  id?: string
+  name: string
+  code?: string | null
+  implementingOrganization: string
+  donor?: string | null
+  startDate: Date | string
+  endDate?: Date | string | null
+  generalObjective?: string | null
+  targetPopulation?: string | null
+  geographicCoverage?: string | null
+  monitoringLead?: string | null
+  status?: $Enums.ProjectStatus
+  closedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdBy: Prisma.UserCreateNestedOneWithoutProjectsCreatedInput
+  updatedBy?: Prisma.UserCreateNestedOneWithoutProjectsUpdatedInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutProjectInput
+  groups?: Prisma.LocalGroupCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectUncheckedCreateWithoutIndicatorsInput = {
+  id?: string
+  area: $Enums.ProgramArea
+  name: string
+  code?: string | null
+  implementingOrganization: string
+  donor?: string | null
+  startDate: Date | string
+  endDate?: Date | string | null
+  generalObjective?: string | null
+  targetPopulation?: string | null
+  geographicCoverage?: string | null
+  monitoringLead?: string | null
+  status?: $Enums.ProjectStatus
+  closedAt?: Date | string | null
+  createdById: string
+  updatedById?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutProjectInput
+  groups?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutProjectInput
+}
+
+export type ProjectCreateOrConnectWithoutIndicatorsInput = {
+  where: Prisma.ProjectWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutIndicatorsInput, Prisma.ProjectUncheckedCreateWithoutIndicatorsInput>
+}
+
+export type ProjectUpsertWithoutIndicatorsInput = {
+  update: Prisma.XOR<Prisma.ProjectUpdateWithoutIndicatorsInput, Prisma.ProjectUncheckedUpdateWithoutIndicatorsInput>
+  create: Prisma.XOR<Prisma.ProjectCreateWithoutIndicatorsInput, Prisma.ProjectUncheckedCreateWithoutIndicatorsInput>
+  where?: Prisma.ProjectWhereInput
+}
+
+export type ProjectUpdateToOneWithWhereWithoutIndicatorsInput = {
+  where?: Prisma.ProjectWhereInput
+  data: Prisma.XOR<Prisma.ProjectUpdateWithoutIndicatorsInput, Prisma.ProjectUncheckedUpdateWithoutIndicatorsInput>
+}
+
+export type ProjectUpdateWithoutIndicatorsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  implementingOrganization?: Prisma.StringFieldUpdateOperationsInput | string
+  donor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generalObjective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetPopulation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geographicCoverage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  monitoringLead?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutProjectsCreatedNestedInput
+  updatedBy?: Prisma.UserUpdateOneWithoutProjectsUpdatedNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutProjectNestedInput
+  groups?: Prisma.LocalGroupUpdateManyWithoutProjectNestedInput
+}
+
+export type ProjectUncheckedUpdateWithoutIndicatorsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  implementingOrganization?: Prisma.StringFieldUpdateOperationsInput | string
+  donor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generalObjective?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetPopulation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geographicCoverage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  monitoringLead?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  updatedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutProjectNestedInput
+  groups?: Prisma.LocalGroupUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectCreateManyCreatedByInput = {
@@ -1042,6 +1321,8 @@ export type ProjectUpdateWithoutCreatedByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedBy?: Prisma.UserUpdateOneWithoutProjectsUpdatedNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutProjectNestedInput
+  indicators?: Prisma.IndicatorUpdateManyWithoutProjectNestedInput
+  groups?: Prisma.LocalGroupUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutCreatedByInput = {
@@ -1062,6 +1343,8 @@ export type ProjectUncheckedUpdateWithoutCreatedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutProjectNestedInput
+  indicators?: Prisma.IndicatorUncheckedUpdateManyWithoutProjectNestedInput
+  groups?: Prisma.LocalGroupUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateManyWithoutCreatedByInput = {
@@ -1101,6 +1384,8 @@ export type ProjectUpdateWithoutUpdatedByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneRequiredWithoutProjectsCreatedNestedInput
   activities?: Prisma.ActivityUpdateManyWithoutProjectNestedInput
+  indicators?: Prisma.IndicatorUpdateManyWithoutProjectNestedInput
+  groups?: Prisma.LocalGroupUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateWithoutUpdatedByInput = {
@@ -1121,6 +1406,8 @@ export type ProjectUncheckedUpdateWithoutUpdatedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activities?: Prisma.ActivityUncheckedUpdateManyWithoutProjectNestedInput
+  indicators?: Prisma.IndicatorUncheckedUpdateManyWithoutProjectNestedInput
+  groups?: Prisma.LocalGroupUncheckedUpdateManyWithoutProjectNestedInput
 }
 
 export type ProjectUncheckedUpdateManyWithoutUpdatedByInput = {
@@ -1149,10 +1436,14 @@ export type ProjectUncheckedUpdateManyWithoutUpdatedByInput = {
 
 export type ProjectCountOutputType = {
   activities: number
+  indicators: number
+  groups: number
 }
 
 export type ProjectCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   activities?: boolean | ProjectCountOutputTypeCountActivitiesArgs
+  indicators?: boolean | ProjectCountOutputTypeCountIndicatorsArgs
+  groups?: boolean | ProjectCountOutputTypeCountGroupsArgs
 }
 
 /**
@@ -1170,6 +1461,20 @@ export type ProjectCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Exte
  */
 export type ProjectCountOutputTypeCountActivitiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ActivityWhereInput
+}
+
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountIndicatorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.IndicatorWhereInput
+}
+
+/**
+ * ProjectCountOutputType without action
+ */
+export type ProjectCountOutputTypeCountGroupsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LocalGroupWhereInput
 }
 
 
@@ -1195,6 +1500,8 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   updatedBy?: boolean | Prisma.Project$updatedByArgs<ExtArgs>
   activities?: boolean | Prisma.Project$activitiesArgs<ExtArgs>
+  indicators?: boolean | Prisma.Project$indicatorsArgs<ExtArgs>
+  groups?: boolean | Prisma.Project$groupsArgs<ExtArgs>
   _count?: boolean | Prisma.ProjectCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["project"]>
 
@@ -1270,6 +1577,8 @@ export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   updatedBy?: boolean | Prisma.Project$updatedByArgs<ExtArgs>
   activities?: boolean | Prisma.Project$activitiesArgs<ExtArgs>
+  indicators?: boolean | Prisma.Project$indicatorsArgs<ExtArgs>
+  groups?: boolean | Prisma.Project$groupsArgs<ExtArgs>
   _count?: boolean | Prisma.ProjectCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProjectIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1287,6 +1596,8 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     createdBy: Prisma.$UserPayload<ExtArgs>
     updatedBy: Prisma.$UserPayload<ExtArgs> | null
     activities: Prisma.$ActivityPayload<ExtArgs>[]
+    indicators: Prisma.$IndicatorPayload<ExtArgs>[]
+    groups: Prisma.$LocalGroupPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1704,6 +2015,8 @@ export interface Prisma__ProjectClient<T, Null = never, ExtArgs extends runtime.
   createdBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   updatedBy<T extends Prisma.Project$updatedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$updatedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   activities<T extends Prisma.Project$activitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$activitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  indicators<T extends Prisma.Project$indicatorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$indicatorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IndicatorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  groups<T extends Prisma.Project$groupsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Project$groupsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LocalGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2192,6 +2505,54 @@ export type Project$activitiesArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.ActivityScalarFieldEnum | Prisma.ActivityScalarFieldEnum[]
+}
+
+/**
+ * Project.indicators
+ */
+export type Project$indicatorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Indicator
+   */
+  select?: Prisma.IndicatorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Indicator
+   */
+  omit?: Prisma.IndicatorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.IndicatorInclude<ExtArgs> | null
+  where?: Prisma.IndicatorWhereInput
+  orderBy?: Prisma.IndicatorOrderByWithRelationInput | Prisma.IndicatorOrderByWithRelationInput[]
+  cursor?: Prisma.IndicatorWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.IndicatorScalarFieldEnum | Prisma.IndicatorScalarFieldEnum[]
+}
+
+/**
+ * Project.groups
+ */
+export type Project$groupsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LocalGroup
+   */
+  select?: Prisma.LocalGroupSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LocalGroup
+   */
+  omit?: Prisma.LocalGroupOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LocalGroupInclude<ExtArgs> | null
+  where?: Prisma.LocalGroupWhereInput
+  orderBy?: Prisma.LocalGroupOrderByWithRelationInput | Prisma.LocalGroupOrderByWithRelationInput[]
+  cursor?: Prisma.LocalGroupWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LocalGroupScalarFieldEnum | Prisma.LocalGroupScalarFieldEnum[]
 }
 
 /**

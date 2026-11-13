@@ -60,6 +60,17 @@ export const ModelName = {
   ActivityAssignment: 'ActivityAssignment',
   Participation: 'Participation',
   AuditLog: 'AuditLog',
+  GroupOpinion: 'GroupOpinion',
+  LocalGroup: 'LocalGroup',
+  LocalGroupMembership: 'LocalGroupMembership',
+  LocalGroupAssignment: 'LocalGroupAssignment',
+  RosterImport: 'RosterImport',
+  RosterGroup: 'RosterGroup',
+  RosterMembership: 'RosterMembership',
+  ManualRosterMembership: 'ManualRosterMembership',
+  Indicator: 'Indicator',
+  ActivityIndicator: 'ActivityIndicator',
+  Evidence: 'Evidence',
   UserSession: 'UserSession',
   PasswordResetToken: 'PasswordResetToken',
   SecurityEvent: 'SecurityEvent'
@@ -215,7 +226,8 @@ export const ActivityScalarFieldEnum = {
   createdById: 'createdById',
   updatedById: 'updatedById',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  rosterGroupId: 'rosterGroupId'
 } as const
 
 export type ActivityScalarFieldEnum = (typeof ActivityScalarFieldEnum)[keyof typeof ActivityScalarFieldEnum]
@@ -267,6 +279,193 @@ export const AuditLogScalarFieldEnum = {
 } as const
 
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
+
+
+export const GroupOpinionScalarFieldEnum = {
+  id: 'id',
+  area: 'area',
+  name: 'name',
+  department: 'department',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type GroupOpinionScalarFieldEnum = (typeof GroupOpinionScalarFieldEnum)[keyof typeof GroupOpinionScalarFieldEnum]
+
+
+export const LocalGroupScalarFieldEnum = {
+  id: 'id',
+  area: 'area',
+  name: 'name',
+  projectId: 'projectId',
+  opinionId: 'opinionId',
+  department: 'department',
+  municipality: 'municipality',
+  village: 'village',
+  hamlet: 'hamlet',
+  community: 'community',
+  observations: 'observations',
+  status: 'status',
+  createdById: 'createdById',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LocalGroupScalarFieldEnum = (typeof LocalGroupScalarFieldEnum)[keyof typeof LocalGroupScalarFieldEnum]
+
+
+export const LocalGroupMembershipScalarFieldEnum = {
+  id: 'id',
+  area: 'area',
+  groupId: 'groupId',
+  personId: 'personId',
+  nameInGroup: 'nameInGroup',
+  status: 'status',
+  createdAt: 'createdAt'
+} as const
+
+export type LocalGroupMembershipScalarFieldEnum = (typeof LocalGroupMembershipScalarFieldEnum)[keyof typeof LocalGroupMembershipScalarFieldEnum]
+
+
+export const LocalGroupAssignmentScalarFieldEnum = {
+  id: 'id',
+  area: 'area',
+  groupId: 'groupId',
+  userId: 'userId',
+  createdAt: 'createdAt'
+} as const
+
+export type LocalGroupAssignmentScalarFieldEnum = (typeof LocalGroupAssignmentScalarFieldEnum)[keyof typeof LocalGroupAssignmentScalarFieldEnum]
+
+
+export const RosterImportScalarFieldEnum = {
+  id: 'id',
+  area: 'area',
+  contentHash: 'contentHash',
+  fileName: 'fileName',
+  totalRows: 'totalRows',
+  importedRows: 'importedRows',
+  skippedRows: 'skippedRows',
+  importedById: 'importedById',
+  createdAt: 'createdAt'
+} as const
+
+export type RosterImportScalarFieldEnum = (typeof RosterImportScalarFieldEnum)[keyof typeof RosterImportScalarFieldEnum]
+
+
+export const RosterGroupScalarFieldEnum = {
+  id: 'id',
+  area: 'area',
+  recordId: 'recordId',
+  profileType: 'profileType',
+  organizationType: 'organizationType',
+  adjustedDepartment: 'adjustedDepartment',
+  department: 'department',
+  technician: 'technician',
+  municipality: 'municipality',
+  village: 'village',
+  hamlet: 'hamlet',
+  representative: 'representative',
+  representativeNationalId: 'representativeNationalId',
+  representativePhone: 'representativePhone',
+  opinionName: 'opinionName',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RosterGroupScalarFieldEnum = (typeof RosterGroupScalarFieldEnum)[keyof typeof RosterGroupScalarFieldEnum]
+
+
+export const RosterMembershipScalarFieldEnum = {
+  id: 'id',
+  area: 'area',
+  personId: 'personId',
+  rosterGroupId: 'rosterGroupId',
+  importId: 'importId',
+  sourceRow: 'sourceRow',
+  memberName: 'memberName',
+  organizationType: 'organizationType',
+  capturedName: 'capturedName',
+  reportedAge: 'reportedAge',
+  reportedAgeGroup: 'reportedAgeGroup',
+  socialGroup: 'socialGroup',
+  beneficiaryCategory: 'beneficiaryCategory',
+  createdAt: 'createdAt'
+} as const
+
+export type RosterMembershipScalarFieldEnum = (typeof RosterMembershipScalarFieldEnum)[keyof typeof RosterMembershipScalarFieldEnum]
+
+
+export const ManualRosterMembershipScalarFieldEnum = {
+  id: 'id',
+  area: 'area',
+  personId: 'personId',
+  rosterGroupId: 'rosterGroupId',
+  memberName: 'memberName',
+  status: 'status',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ManualRosterMembershipScalarFieldEnum = (typeof ManualRosterMembershipScalarFieldEnum)[keyof typeof ManualRosterMembershipScalarFieldEnum]
+
+
+export const IndicatorScalarFieldEnum = {
+  id: 'id',
+  area: 'area',
+  name: 'name',
+  unit: 'unit',
+  target: 'target',
+  description: 'description',
+  measurement: 'measurement',
+  sexCatalogId: 'sexCatalogId',
+  projectId: 'projectId',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive',
+  createdById: 'createdById',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type IndicatorScalarFieldEnum = (typeof IndicatorScalarFieldEnum)[keyof typeof IndicatorScalarFieldEnum]
+
+
+export const ActivityIndicatorScalarFieldEnum = {
+  id: 'id',
+  area: 'area',
+  activityId: 'activityId',
+  indicatorId: 'indicatorId',
+  createdAt: 'createdAt'
+} as const
+
+export type ActivityIndicatorScalarFieldEnum = (typeof ActivityIndicatorScalarFieldEnum)[keyof typeof ActivityIndicatorScalarFieldEnum]
+
+
+export const EvidenceScalarFieldEnum = {
+  id: 'id',
+  area: 'area',
+  activityId: 'activityId',
+  name: 'name',
+  type: 'type',
+  reviewStatus: 'reviewStatus',
+  storageKey: 'storageKey',
+  originalName: 'originalName',
+  mimeType: 'mimeType',
+  fileSize: 'fileSize',
+  externalUrl: 'externalUrl',
+  observations: 'observations',
+  isVoided: 'isVoided',
+  createdById: 'createdById',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EvidenceScalarFieldEnum = (typeof EvidenceScalarFieldEnum)[keyof typeof EvidenceScalarFieldEnum]
 
 
 export const UserSessionScalarFieldEnum = {

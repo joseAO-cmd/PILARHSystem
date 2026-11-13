@@ -14,6 +14,8 @@ const types: { value: CatalogType; label: string }[] = [
   { value: "sex", label: "Sexo" },
   { value: "modality", label: "Modalidad" },
   { value: "age_range", label: "Rango de edad" },
+  { value: "evidence_type", label: "Tipo de evidencia" },
+  { value: "evidence_status", label: "Estado de evidencia" },
 ];
 type Form = { type: CatalogType; name: string; value: string; sortOrder: number };
 const blank: Form = { type: "activity_type", name: "", value: "", sortOrder: 0 };

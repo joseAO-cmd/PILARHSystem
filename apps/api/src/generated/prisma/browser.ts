@@ -63,6 +63,61 @@ export type Participation = Prisma.ParticipationModel
  */
 export type AuditLog = Prisma.AuditLogModel
 /**
+ * Model GroupOpinion
+ *
+ */
+export type GroupOpinion = Prisma.GroupOpinionModel
+/**
+ * Model LocalGroup
+ *
+ */
+export type LocalGroup = Prisma.LocalGroupModel
+/**
+ * Model LocalGroupMembership
+ *
+ */
+export type LocalGroupMembership = Prisma.LocalGroupMembershipModel
+/**
+ * Model LocalGroupAssignment
+ *
+ */
+export type LocalGroupAssignment = Prisma.LocalGroupAssignmentModel
+/**
+ * Model RosterImport
+ *
+ */
+export type RosterImport = Prisma.RosterImportModel
+/**
+ * Model RosterGroup
+ *
+ */
+export type RosterGroup = Prisma.RosterGroupModel
+/**
+ * Model RosterMembership
+ *
+ */
+export type RosterMembership = Prisma.RosterMembershipModel
+/**
+ * Model ManualRosterMembership
+ *
+ */
+export type ManualRosterMembership = Prisma.ManualRosterMembershipModel
+/**
+ * Model Indicator
+ *
+ */
+export type Indicator = Prisma.IndicatorModel
+/**
+ * Model ActivityIndicator
+ *
+ */
+export type ActivityIndicator = Prisma.ActivityIndicatorModel
+/**
+ * Model Evidence
+ *
+ */
+export type Evidence = Prisma.EvidenceModel
+/**
  * Model UserSession
  *
  */

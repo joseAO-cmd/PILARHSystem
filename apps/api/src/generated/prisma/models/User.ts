@@ -291,6 +291,16 @@ export type UserWhereInput = {
   personAssignments?: Prisma.PersonAssignmentListRelationFilter
   participationsCreated?: Prisma.ParticipationListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
+  groupsCreated?: Prisma.LocalGroupListRelationFilter
+  groupsUpdated?: Prisma.LocalGroupListRelationFilter
+  groupAssignments?: Prisma.LocalGroupAssignmentListRelationFilter
+  groupOpinionsCreated?: Prisma.GroupOpinionListRelationFilter
+  rosterImports?: Prisma.RosterImportListRelationFilter
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipListRelationFilter
+  indicatorsCreated?: Prisma.IndicatorListRelationFilter
+  indicatorsUpdated?: Prisma.IndicatorListRelationFilter
+  evidencesCreated?: Prisma.EvidenceListRelationFilter
+  evidencesUpdated?: Prisma.EvidenceListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -321,6 +331,16 @@ export type UserOrderByWithRelationInput = {
   personAssignments?: Prisma.PersonAssignmentOrderByRelationAggregateInput
   participationsCreated?: Prisma.ParticipationOrderByRelationAggregateInput
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
+  groupsCreated?: Prisma.LocalGroupOrderByRelationAggregateInput
+  groupsUpdated?: Prisma.LocalGroupOrderByRelationAggregateInput
+  groupAssignments?: Prisma.LocalGroupAssignmentOrderByRelationAggregateInput
+  groupOpinionsCreated?: Prisma.GroupOpinionOrderByRelationAggregateInput
+  rosterImports?: Prisma.RosterImportOrderByRelationAggregateInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipOrderByRelationAggregateInput
+  indicatorsCreated?: Prisma.IndicatorOrderByRelationAggregateInput
+  indicatorsUpdated?: Prisma.IndicatorOrderByRelationAggregateInput
+  evidencesCreated?: Prisma.EvidenceOrderByRelationAggregateInput
+  evidencesUpdated?: Prisma.EvidenceOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -355,6 +375,16 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   personAssignments?: Prisma.PersonAssignmentListRelationFilter
   participationsCreated?: Prisma.ParticipationListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
+  groupsCreated?: Prisma.LocalGroupListRelationFilter
+  groupsUpdated?: Prisma.LocalGroupListRelationFilter
+  groupAssignments?: Prisma.LocalGroupAssignmentListRelationFilter
+  groupOpinionsCreated?: Prisma.GroupOpinionListRelationFilter
+  rosterImports?: Prisma.RosterImportListRelationFilter
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipListRelationFilter
+  indicatorsCreated?: Prisma.IndicatorListRelationFilter
+  indicatorsUpdated?: Prisma.IndicatorListRelationFilter
+  evidencesCreated?: Prisma.EvidenceListRelationFilter
+  evidencesUpdated?: Prisma.EvidenceListRelationFilter
 }, "id" | "email" | "id_area">
 
 export type UserOrderByWithAggregationInput = {
@@ -423,6 +453,16 @@ export type UserCreateInput = {
   personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -453,6 +493,16 @@ export type UserUncheckedCreateInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUpdateInput = {
@@ -483,6 +533,16 @@ export type UserUpdateInput = {
   personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -513,6 +573,16 @@ export type UserUncheckedUpdateInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -822,6 +892,152 @@ export type UserUpdateOneRequiredWithoutAuditLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.UserUpdateWithoutAuditLogsInput>, Prisma.UserUncheckedUpdateWithoutAuditLogsInput>
 }
 
+export type UserCreateNestedOneWithoutGroupOpinionsCreatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGroupOpinionsCreatedInput, Prisma.UserUncheckedCreateWithoutGroupOpinionsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGroupOpinionsCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutGroupOpinionsCreatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGroupOpinionsCreatedInput, Prisma.UserUncheckedCreateWithoutGroupOpinionsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGroupOpinionsCreatedInput
+  upsert?: Prisma.UserUpsertWithoutGroupOpinionsCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutGroupOpinionsCreatedInput, Prisma.UserUpdateWithoutGroupOpinionsCreatedInput>, Prisma.UserUncheckedUpdateWithoutGroupOpinionsCreatedInput>
+}
+
+export type UserCreateNestedOneWithoutGroupsCreatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGroupsCreatedInput, Prisma.UserUncheckedCreateWithoutGroupsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGroupsCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutGroupsUpdatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGroupsUpdatedInput, Prisma.UserUncheckedCreateWithoutGroupsUpdatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGroupsUpdatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutGroupsCreatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGroupsCreatedInput, Prisma.UserUncheckedCreateWithoutGroupsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGroupsCreatedInput
+  upsert?: Prisma.UserUpsertWithoutGroupsCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutGroupsCreatedInput, Prisma.UserUpdateWithoutGroupsCreatedInput>, Prisma.UserUncheckedUpdateWithoutGroupsCreatedInput>
+}
+
+export type UserUpdateOneWithoutGroupsUpdatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGroupsUpdatedInput, Prisma.UserUncheckedCreateWithoutGroupsUpdatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGroupsUpdatedInput
+  upsert?: Prisma.UserUpsertWithoutGroupsUpdatedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutGroupsUpdatedInput, Prisma.UserUpdateWithoutGroupsUpdatedInput>, Prisma.UserUncheckedUpdateWithoutGroupsUpdatedInput>
+}
+
+export type UserCreateNestedOneWithoutGroupAssignmentsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGroupAssignmentsInput, Prisma.UserUncheckedCreateWithoutGroupAssignmentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGroupAssignmentsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutGroupAssignmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGroupAssignmentsInput, Prisma.UserUncheckedCreateWithoutGroupAssignmentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGroupAssignmentsInput
+  upsert?: Prisma.UserUpsertWithoutGroupAssignmentsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutGroupAssignmentsInput, Prisma.UserUpdateWithoutGroupAssignmentsInput>, Prisma.UserUncheckedUpdateWithoutGroupAssignmentsInput>
+}
+
+export type UserCreateNestedOneWithoutRosterImportsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRosterImportsInput, Prisma.UserUncheckedCreateWithoutRosterImportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRosterImportsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutRosterImportsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRosterImportsInput, Prisma.UserUncheckedCreateWithoutRosterImportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRosterImportsInput
+  upsert?: Prisma.UserUpsertWithoutRosterImportsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRosterImportsInput, Prisma.UserUpdateWithoutRosterImportsInput>, Prisma.UserUncheckedUpdateWithoutRosterImportsInput>
+}
+
+export type UserCreateNestedOneWithoutManualMembershipsCreatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutManualMembershipsCreatedInput, Prisma.UserUncheckedCreateWithoutManualMembershipsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutManualMembershipsCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutManualMembershipsCreatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutManualMembershipsCreatedInput, Prisma.UserUncheckedCreateWithoutManualMembershipsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutManualMembershipsCreatedInput
+  upsert?: Prisma.UserUpsertWithoutManualMembershipsCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutManualMembershipsCreatedInput, Prisma.UserUpdateWithoutManualMembershipsCreatedInput>, Prisma.UserUncheckedUpdateWithoutManualMembershipsCreatedInput>
+}
+
+export type UserCreateNestedOneWithoutIndicatorsCreatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutIndicatorsCreatedInput, Prisma.UserUncheckedCreateWithoutIndicatorsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutIndicatorsCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutIndicatorsUpdatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutIndicatorsUpdatedInput, Prisma.UserUncheckedCreateWithoutIndicatorsUpdatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutIndicatorsUpdatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutIndicatorsCreatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutIndicatorsCreatedInput, Prisma.UserUncheckedCreateWithoutIndicatorsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutIndicatorsCreatedInput
+  upsert?: Prisma.UserUpsertWithoutIndicatorsCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutIndicatorsCreatedInput, Prisma.UserUpdateWithoutIndicatorsCreatedInput>, Prisma.UserUncheckedUpdateWithoutIndicatorsCreatedInput>
+}
+
+export type UserUpdateOneWithoutIndicatorsUpdatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutIndicatorsUpdatedInput, Prisma.UserUncheckedCreateWithoutIndicatorsUpdatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutIndicatorsUpdatedInput
+  upsert?: Prisma.UserUpsertWithoutIndicatorsUpdatedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutIndicatorsUpdatedInput, Prisma.UserUpdateWithoutIndicatorsUpdatedInput>, Prisma.UserUncheckedUpdateWithoutIndicatorsUpdatedInput>
+}
+
+export type UserCreateNestedOneWithoutEvidencesCreatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEvidencesCreatedInput, Prisma.UserUncheckedCreateWithoutEvidencesCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEvidencesCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutEvidencesUpdatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEvidencesUpdatedInput, Prisma.UserUncheckedCreateWithoutEvidencesUpdatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEvidencesUpdatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutEvidencesCreatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEvidencesCreatedInput, Prisma.UserUncheckedCreateWithoutEvidencesCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEvidencesCreatedInput
+  upsert?: Prisma.UserUpsertWithoutEvidencesCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutEvidencesCreatedInput, Prisma.UserUpdateWithoutEvidencesCreatedInput>, Prisma.UserUncheckedUpdateWithoutEvidencesCreatedInput>
+}
+
+export type UserUpdateOneWithoutEvidencesUpdatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEvidencesUpdatedInput, Prisma.UserUncheckedCreateWithoutEvidencesUpdatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEvidencesUpdatedInput
+  upsert?: Prisma.UserUpsertWithoutEvidencesUpdatedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutEvidencesUpdatedInput, Prisma.UserUpdateWithoutEvidencesUpdatedInput>, Prisma.UserUncheckedUpdateWithoutEvidencesUpdatedInput>
+}
+
 export type UserCreateNestedOneWithoutSessionsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutSessionsInput, Prisma.UserUncheckedCreateWithoutSessionsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutSessionsInput
@@ -909,6 +1125,16 @@ export type UserCreateWithoutProjectsCreatedInput = {
   personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUncheckedCreateWithoutProjectsCreatedInput = {
@@ -938,6 +1164,16 @@ export type UserUncheckedCreateWithoutProjectsCreatedInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserCreateOrConnectWithoutProjectsCreatedInput = {
@@ -972,6 +1208,16 @@ export type UserCreateWithoutProjectsUpdatedInput = {
   personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUncheckedCreateWithoutProjectsUpdatedInput = {
@@ -1001,6 +1247,16 @@ export type UserUncheckedCreateWithoutProjectsUpdatedInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserCreateOrConnectWithoutProjectsUpdatedInput = {
@@ -1046,6 +1302,16 @@ export type UserUpdateWithoutProjectsCreatedInput = {
   personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProjectsCreatedInput = {
@@ -1075,6 +1341,16 @@ export type UserUncheckedUpdateWithoutProjectsCreatedInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUpsertWithoutProjectsUpdatedInput = {
@@ -1115,6 +1391,16 @@ export type UserUpdateWithoutProjectsUpdatedInput = {
   personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProjectsUpdatedInput = {
@@ -1144,6 +1430,16 @@ export type UserUncheckedUpdateWithoutProjectsUpdatedInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserCreateWithoutCatalogsCreatedInput = {
@@ -1173,6 +1469,16 @@ export type UserCreateWithoutCatalogsCreatedInput = {
   personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUncheckedCreateWithoutCatalogsCreatedInput = {
@@ -1202,6 +1508,16 @@ export type UserUncheckedCreateWithoutCatalogsCreatedInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserCreateOrConnectWithoutCatalogsCreatedInput = {
@@ -1247,6 +1563,16 @@ export type UserUpdateWithoutCatalogsCreatedInput = {
   personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCatalogsCreatedInput = {
@@ -1276,6 +1602,16 @@ export type UserUncheckedUpdateWithoutCatalogsCreatedInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserCreateWithoutPeopleCreatedInput = {
@@ -1305,6 +1641,16 @@ export type UserCreateWithoutPeopleCreatedInput = {
   personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUncheckedCreateWithoutPeopleCreatedInput = {
@@ -1334,6 +1680,16 @@ export type UserUncheckedCreateWithoutPeopleCreatedInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserCreateOrConnectWithoutPeopleCreatedInput = {
@@ -1368,6 +1724,16 @@ export type UserCreateWithoutPeopleUpdatedInput = {
   personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUncheckedCreateWithoutPeopleUpdatedInput = {
@@ -1397,6 +1763,16 @@ export type UserUncheckedCreateWithoutPeopleUpdatedInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserCreateOrConnectWithoutPeopleUpdatedInput = {
@@ -1442,6 +1818,16 @@ export type UserUpdateWithoutPeopleCreatedInput = {
   personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPeopleCreatedInput = {
@@ -1471,6 +1857,16 @@ export type UserUncheckedUpdateWithoutPeopleCreatedInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUpsertWithoutPeopleUpdatedInput = {
@@ -1511,6 +1907,16 @@ export type UserUpdateWithoutPeopleUpdatedInput = {
   personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPeopleUpdatedInput = {
@@ -1540,6 +1946,16 @@ export type UserUncheckedUpdateWithoutPeopleUpdatedInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserCreateWithoutPersonAssignmentsInput = {
@@ -1569,6 +1985,16 @@ export type UserCreateWithoutPersonAssignmentsInput = {
   peopleUpdated?: Prisma.PersonCreateNestedManyWithoutUpdatedByInput
   participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUncheckedCreateWithoutPersonAssignmentsInput = {
@@ -1598,6 +2024,16 @@ export type UserUncheckedCreateWithoutPersonAssignmentsInput = {
   peopleUpdated?: Prisma.PersonUncheckedCreateNestedManyWithoutUpdatedByInput
   participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserCreateOrConnectWithoutPersonAssignmentsInput = {
@@ -1643,6 +2079,16 @@ export type UserUpdateWithoutPersonAssignmentsInput = {
   peopleUpdated?: Prisma.PersonUpdateManyWithoutUpdatedByNestedInput
   participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPersonAssignmentsInput = {
@@ -1672,6 +2118,16 @@ export type UserUncheckedUpdateWithoutPersonAssignmentsInput = {
   peopleUpdated?: Prisma.PersonUncheckedUpdateManyWithoutUpdatedByNestedInput
   participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserCreateWithoutActivitiesCreatedInput = {
@@ -1701,6 +2157,16 @@ export type UserCreateWithoutActivitiesCreatedInput = {
   personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUncheckedCreateWithoutActivitiesCreatedInput = {
@@ -1730,6 +2196,16 @@ export type UserUncheckedCreateWithoutActivitiesCreatedInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserCreateOrConnectWithoutActivitiesCreatedInput = {
@@ -1764,6 +2240,16 @@ export type UserCreateWithoutActivitiesUpdatedInput = {
   personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUncheckedCreateWithoutActivitiesUpdatedInput = {
@@ -1793,6 +2279,16 @@ export type UserUncheckedCreateWithoutActivitiesUpdatedInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserCreateOrConnectWithoutActivitiesUpdatedInput = {
@@ -1838,6 +2334,16 @@ export type UserUpdateWithoutActivitiesCreatedInput = {
   personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutActivitiesCreatedInput = {
@@ -1867,6 +2373,16 @@ export type UserUncheckedUpdateWithoutActivitiesCreatedInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUpsertWithoutActivitiesUpdatedInput = {
@@ -1907,6 +2423,16 @@ export type UserUpdateWithoutActivitiesUpdatedInput = {
   personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutActivitiesUpdatedInput = {
@@ -1936,6 +2462,16 @@ export type UserUncheckedUpdateWithoutActivitiesUpdatedInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserCreateWithoutActivityAssignmentsInput = {
@@ -1965,6 +2501,16 @@ export type UserCreateWithoutActivityAssignmentsInput = {
   personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUncheckedCreateWithoutActivityAssignmentsInput = {
@@ -1994,6 +2540,16 @@ export type UserUncheckedCreateWithoutActivityAssignmentsInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserCreateOrConnectWithoutActivityAssignmentsInput = {
@@ -2039,6 +2595,16 @@ export type UserUpdateWithoutActivityAssignmentsInput = {
   personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutActivityAssignmentsInput = {
@@ -2068,6 +2634,16 @@ export type UserUncheckedUpdateWithoutActivityAssignmentsInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserCreateWithoutParticipationsCreatedInput = {
@@ -2097,6 +2673,16 @@ export type UserCreateWithoutParticipationsCreatedInput = {
   peopleUpdated?: Prisma.PersonCreateNestedManyWithoutUpdatedByInput
   personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUncheckedCreateWithoutParticipationsCreatedInput = {
@@ -2126,6 +2712,16 @@ export type UserUncheckedCreateWithoutParticipationsCreatedInput = {
   peopleUpdated?: Prisma.PersonUncheckedCreateNestedManyWithoutUpdatedByInput
   personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserCreateOrConnectWithoutParticipationsCreatedInput = {
@@ -2171,6 +2767,16 @@ export type UserUpdateWithoutParticipationsCreatedInput = {
   peopleUpdated?: Prisma.PersonUpdateManyWithoutUpdatedByNestedInput
   personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutParticipationsCreatedInput = {
@@ -2200,6 +2806,16 @@ export type UserUncheckedUpdateWithoutParticipationsCreatedInput = {
   peopleUpdated?: Prisma.PersonUncheckedUpdateManyWithoutUpdatedByNestedInput
   personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserCreateWithoutAuditLogsInput = {
@@ -2229,6 +2845,16 @@ export type UserCreateWithoutAuditLogsInput = {
   peopleUpdated?: Prisma.PersonCreateNestedManyWithoutUpdatedByInput
   personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -2258,6 +2884,16 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   peopleUpdated?: Prisma.PersonUncheckedCreateNestedManyWithoutUpdatedByInput
   personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -2303,6 +2939,16 @@ export type UserUpdateWithoutAuditLogsInput = {
   peopleUpdated?: Prisma.PersonUpdateManyWithoutUpdatedByNestedInput
   personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -2332,6 +2978,1736 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   peopleUpdated?: Prisma.PersonUncheckedUpdateManyWithoutUpdatedByNestedInput
   personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserCreateWithoutGroupOpinionsCreatedInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventCreateNestedManyWithoutUserInput
+  securityEventsAsActor?: Prisma.SecurityEventCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
+  projectsUpdated?: Prisma.ProjectCreateNestedManyWithoutUpdatedByInput
+  catalogsCreated?: Prisma.CatalogItemCreateNestedManyWithoutCreatedByInput
+  activitiesCreated?: Prisma.ActivityCreateNestedManyWithoutCreatedByInput
+  activitiesUpdated?: Prisma.ActivityCreateNestedManyWithoutUpdatedByInput
+  activityAssignments?: Prisma.ActivityAssignmentCreateNestedManyWithoutUserInput
+  peopleCreated?: Prisma.PersonCreateNestedManyWithoutCreatedByInput
+  peopleUpdated?: Prisma.PersonCreateNestedManyWithoutUpdatedByInput
+  personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
+  participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
+}
+
+export type UserUncheckedCreateWithoutGroupOpinionsCreatedInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutUserInput
+  securityEventsAsActor?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  projectsUpdated?: Prisma.ProjectUncheckedCreateNestedManyWithoutUpdatedByInput
+  catalogsCreated?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutCreatedByInput
+  activitiesCreated?: Prisma.ActivityUncheckedCreateNestedManyWithoutCreatedByInput
+  activitiesUpdated?: Prisma.ActivityUncheckedCreateNestedManyWithoutUpdatedByInput
+  activityAssignments?: Prisma.ActivityAssignmentUncheckedCreateNestedManyWithoutUserInput
+  peopleCreated?: Prisma.PersonUncheckedCreateNestedManyWithoutCreatedByInput
+  peopleUpdated?: Prisma.PersonUncheckedCreateNestedManyWithoutUpdatedByInput
+  personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
+  participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
+}
+
+export type UserCreateOrConnectWithoutGroupOpinionsCreatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutGroupOpinionsCreatedInput, Prisma.UserUncheckedCreateWithoutGroupOpinionsCreatedInput>
+}
+
+export type UserUpsertWithoutGroupOpinionsCreatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutGroupOpinionsCreatedInput, Prisma.UserUncheckedUpdateWithoutGroupOpinionsCreatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutGroupOpinionsCreatedInput, Prisma.UserUncheckedCreateWithoutGroupOpinionsCreatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutGroupOpinionsCreatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutGroupOpinionsCreatedInput, Prisma.UserUncheckedUpdateWithoutGroupOpinionsCreatedInput>
+}
+
+export type UserUpdateWithoutGroupOpinionsCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUpdateManyWithoutUserNestedInput
+  securityEventsAsActor?: Prisma.SecurityEventUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
+  projectsUpdated?: Prisma.ProjectUpdateManyWithoutUpdatedByNestedInput
+  catalogsCreated?: Prisma.CatalogItemUpdateManyWithoutCreatedByNestedInput
+  activitiesCreated?: Prisma.ActivityUpdateManyWithoutCreatedByNestedInput
+  activitiesUpdated?: Prisma.ActivityUpdateManyWithoutUpdatedByNestedInput
+  activityAssignments?: Prisma.ActivityAssignmentUpdateManyWithoutUserNestedInput
+  peopleCreated?: Prisma.PersonUpdateManyWithoutCreatedByNestedInput
+  peopleUpdated?: Prisma.PersonUpdateManyWithoutUpdatedByNestedInput
+  personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
+  participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutGroupOpinionsCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutUserNestedInput
+  securityEventsAsActor?: Prisma.SecurityEventUncheckedUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectsUpdated?: Prisma.ProjectUncheckedUpdateManyWithoutUpdatedByNestedInput
+  catalogsCreated?: Prisma.CatalogItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  activitiesCreated?: Prisma.ActivityUncheckedUpdateManyWithoutCreatedByNestedInput
+  activitiesUpdated?: Prisma.ActivityUncheckedUpdateManyWithoutUpdatedByNestedInput
+  activityAssignments?: Prisma.ActivityAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  peopleCreated?: Prisma.PersonUncheckedUpdateManyWithoutCreatedByNestedInput
+  peopleUpdated?: Prisma.PersonUncheckedUpdateManyWithoutUpdatedByNestedInput
+  personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserCreateWithoutGroupsCreatedInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventCreateNestedManyWithoutUserInput
+  securityEventsAsActor?: Prisma.SecurityEventCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
+  projectsUpdated?: Prisma.ProjectCreateNestedManyWithoutUpdatedByInput
+  catalogsCreated?: Prisma.CatalogItemCreateNestedManyWithoutCreatedByInput
+  activitiesCreated?: Prisma.ActivityCreateNestedManyWithoutCreatedByInput
+  activitiesUpdated?: Prisma.ActivityCreateNestedManyWithoutUpdatedByInput
+  activityAssignments?: Prisma.ActivityAssignmentCreateNestedManyWithoutUserInput
+  peopleCreated?: Prisma.PersonCreateNestedManyWithoutCreatedByInput
+  peopleUpdated?: Prisma.PersonCreateNestedManyWithoutUpdatedByInput
+  personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
+  participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
+}
+
+export type UserUncheckedCreateWithoutGroupsCreatedInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutUserInput
+  securityEventsAsActor?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  projectsUpdated?: Prisma.ProjectUncheckedCreateNestedManyWithoutUpdatedByInput
+  catalogsCreated?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutCreatedByInput
+  activitiesCreated?: Prisma.ActivityUncheckedCreateNestedManyWithoutCreatedByInput
+  activitiesUpdated?: Prisma.ActivityUncheckedCreateNestedManyWithoutUpdatedByInput
+  activityAssignments?: Prisma.ActivityAssignmentUncheckedCreateNestedManyWithoutUserInput
+  peopleCreated?: Prisma.PersonUncheckedCreateNestedManyWithoutCreatedByInput
+  peopleUpdated?: Prisma.PersonUncheckedCreateNestedManyWithoutUpdatedByInput
+  personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
+  participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
+}
+
+export type UserCreateOrConnectWithoutGroupsCreatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutGroupsCreatedInput, Prisma.UserUncheckedCreateWithoutGroupsCreatedInput>
+}
+
+export type UserCreateWithoutGroupsUpdatedInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventCreateNestedManyWithoutUserInput
+  securityEventsAsActor?: Prisma.SecurityEventCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
+  projectsUpdated?: Prisma.ProjectCreateNestedManyWithoutUpdatedByInput
+  catalogsCreated?: Prisma.CatalogItemCreateNestedManyWithoutCreatedByInput
+  activitiesCreated?: Prisma.ActivityCreateNestedManyWithoutCreatedByInput
+  activitiesUpdated?: Prisma.ActivityCreateNestedManyWithoutUpdatedByInput
+  activityAssignments?: Prisma.ActivityAssignmentCreateNestedManyWithoutUserInput
+  peopleCreated?: Prisma.PersonCreateNestedManyWithoutCreatedByInput
+  peopleUpdated?: Prisma.PersonCreateNestedManyWithoutUpdatedByInput
+  personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
+  participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
+}
+
+export type UserUncheckedCreateWithoutGroupsUpdatedInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutUserInput
+  securityEventsAsActor?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  projectsUpdated?: Prisma.ProjectUncheckedCreateNestedManyWithoutUpdatedByInput
+  catalogsCreated?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutCreatedByInput
+  activitiesCreated?: Prisma.ActivityUncheckedCreateNestedManyWithoutCreatedByInput
+  activitiesUpdated?: Prisma.ActivityUncheckedCreateNestedManyWithoutUpdatedByInput
+  activityAssignments?: Prisma.ActivityAssignmentUncheckedCreateNestedManyWithoutUserInput
+  peopleCreated?: Prisma.PersonUncheckedCreateNestedManyWithoutCreatedByInput
+  peopleUpdated?: Prisma.PersonUncheckedCreateNestedManyWithoutUpdatedByInput
+  personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
+  participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
+}
+
+export type UserCreateOrConnectWithoutGroupsUpdatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutGroupsUpdatedInput, Prisma.UserUncheckedCreateWithoutGroupsUpdatedInput>
+}
+
+export type UserUpsertWithoutGroupsCreatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutGroupsCreatedInput, Prisma.UserUncheckedUpdateWithoutGroupsCreatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutGroupsCreatedInput, Prisma.UserUncheckedCreateWithoutGroupsCreatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutGroupsCreatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutGroupsCreatedInput, Prisma.UserUncheckedUpdateWithoutGroupsCreatedInput>
+}
+
+export type UserUpdateWithoutGroupsCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUpdateManyWithoutUserNestedInput
+  securityEventsAsActor?: Prisma.SecurityEventUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
+  projectsUpdated?: Prisma.ProjectUpdateManyWithoutUpdatedByNestedInput
+  catalogsCreated?: Prisma.CatalogItemUpdateManyWithoutCreatedByNestedInput
+  activitiesCreated?: Prisma.ActivityUpdateManyWithoutCreatedByNestedInput
+  activitiesUpdated?: Prisma.ActivityUpdateManyWithoutUpdatedByNestedInput
+  activityAssignments?: Prisma.ActivityAssignmentUpdateManyWithoutUserNestedInput
+  peopleCreated?: Prisma.PersonUpdateManyWithoutCreatedByNestedInput
+  peopleUpdated?: Prisma.PersonUpdateManyWithoutUpdatedByNestedInput
+  personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
+  participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutGroupsCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutUserNestedInput
+  securityEventsAsActor?: Prisma.SecurityEventUncheckedUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectsUpdated?: Prisma.ProjectUncheckedUpdateManyWithoutUpdatedByNestedInput
+  catalogsCreated?: Prisma.CatalogItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  activitiesCreated?: Prisma.ActivityUncheckedUpdateManyWithoutCreatedByNestedInput
+  activitiesUpdated?: Prisma.ActivityUncheckedUpdateManyWithoutUpdatedByNestedInput
+  activityAssignments?: Prisma.ActivityAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  peopleCreated?: Prisma.PersonUncheckedUpdateManyWithoutCreatedByNestedInput
+  peopleUpdated?: Prisma.PersonUncheckedUpdateManyWithoutUpdatedByNestedInput
+  personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserUpsertWithoutGroupsUpdatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutGroupsUpdatedInput, Prisma.UserUncheckedUpdateWithoutGroupsUpdatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutGroupsUpdatedInput, Prisma.UserUncheckedCreateWithoutGroupsUpdatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutGroupsUpdatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutGroupsUpdatedInput, Prisma.UserUncheckedUpdateWithoutGroupsUpdatedInput>
+}
+
+export type UserUpdateWithoutGroupsUpdatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUpdateManyWithoutUserNestedInput
+  securityEventsAsActor?: Prisma.SecurityEventUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
+  projectsUpdated?: Prisma.ProjectUpdateManyWithoutUpdatedByNestedInput
+  catalogsCreated?: Prisma.CatalogItemUpdateManyWithoutCreatedByNestedInput
+  activitiesCreated?: Prisma.ActivityUpdateManyWithoutCreatedByNestedInput
+  activitiesUpdated?: Prisma.ActivityUpdateManyWithoutUpdatedByNestedInput
+  activityAssignments?: Prisma.ActivityAssignmentUpdateManyWithoutUserNestedInput
+  peopleCreated?: Prisma.PersonUpdateManyWithoutCreatedByNestedInput
+  peopleUpdated?: Prisma.PersonUpdateManyWithoutUpdatedByNestedInput
+  personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
+  participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutGroupsUpdatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutUserNestedInput
+  securityEventsAsActor?: Prisma.SecurityEventUncheckedUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectsUpdated?: Prisma.ProjectUncheckedUpdateManyWithoutUpdatedByNestedInput
+  catalogsCreated?: Prisma.CatalogItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  activitiesCreated?: Prisma.ActivityUncheckedUpdateManyWithoutCreatedByNestedInput
+  activitiesUpdated?: Prisma.ActivityUncheckedUpdateManyWithoutUpdatedByNestedInput
+  activityAssignments?: Prisma.ActivityAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  peopleCreated?: Prisma.PersonUncheckedUpdateManyWithoutCreatedByNestedInput
+  peopleUpdated?: Prisma.PersonUncheckedUpdateManyWithoutUpdatedByNestedInput
+  personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserCreateWithoutGroupAssignmentsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventCreateNestedManyWithoutUserInput
+  securityEventsAsActor?: Prisma.SecurityEventCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
+  projectsUpdated?: Prisma.ProjectCreateNestedManyWithoutUpdatedByInput
+  catalogsCreated?: Prisma.CatalogItemCreateNestedManyWithoutCreatedByInput
+  activitiesCreated?: Prisma.ActivityCreateNestedManyWithoutCreatedByInput
+  activitiesUpdated?: Prisma.ActivityCreateNestedManyWithoutUpdatedByInput
+  activityAssignments?: Prisma.ActivityAssignmentCreateNestedManyWithoutUserInput
+  peopleCreated?: Prisma.PersonCreateNestedManyWithoutCreatedByInput
+  peopleUpdated?: Prisma.PersonCreateNestedManyWithoutUpdatedByInput
+  personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
+  participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
+}
+
+export type UserUncheckedCreateWithoutGroupAssignmentsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutUserInput
+  securityEventsAsActor?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  projectsUpdated?: Prisma.ProjectUncheckedCreateNestedManyWithoutUpdatedByInput
+  catalogsCreated?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutCreatedByInput
+  activitiesCreated?: Prisma.ActivityUncheckedCreateNestedManyWithoutCreatedByInput
+  activitiesUpdated?: Prisma.ActivityUncheckedCreateNestedManyWithoutUpdatedByInput
+  activityAssignments?: Prisma.ActivityAssignmentUncheckedCreateNestedManyWithoutUserInput
+  peopleCreated?: Prisma.PersonUncheckedCreateNestedManyWithoutCreatedByInput
+  peopleUpdated?: Prisma.PersonUncheckedCreateNestedManyWithoutUpdatedByInput
+  personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
+  participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
+}
+
+export type UserCreateOrConnectWithoutGroupAssignmentsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutGroupAssignmentsInput, Prisma.UserUncheckedCreateWithoutGroupAssignmentsInput>
+}
+
+export type UserUpsertWithoutGroupAssignmentsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutGroupAssignmentsInput, Prisma.UserUncheckedUpdateWithoutGroupAssignmentsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutGroupAssignmentsInput, Prisma.UserUncheckedCreateWithoutGroupAssignmentsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutGroupAssignmentsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutGroupAssignmentsInput, Prisma.UserUncheckedUpdateWithoutGroupAssignmentsInput>
+}
+
+export type UserUpdateWithoutGroupAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUpdateManyWithoutUserNestedInput
+  securityEventsAsActor?: Prisma.SecurityEventUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
+  projectsUpdated?: Prisma.ProjectUpdateManyWithoutUpdatedByNestedInput
+  catalogsCreated?: Prisma.CatalogItemUpdateManyWithoutCreatedByNestedInput
+  activitiesCreated?: Prisma.ActivityUpdateManyWithoutCreatedByNestedInput
+  activitiesUpdated?: Prisma.ActivityUpdateManyWithoutUpdatedByNestedInput
+  activityAssignments?: Prisma.ActivityAssignmentUpdateManyWithoutUserNestedInput
+  peopleCreated?: Prisma.PersonUpdateManyWithoutCreatedByNestedInput
+  peopleUpdated?: Prisma.PersonUpdateManyWithoutUpdatedByNestedInput
+  personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
+  participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutGroupAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutUserNestedInput
+  securityEventsAsActor?: Prisma.SecurityEventUncheckedUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectsUpdated?: Prisma.ProjectUncheckedUpdateManyWithoutUpdatedByNestedInput
+  catalogsCreated?: Prisma.CatalogItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  activitiesCreated?: Prisma.ActivityUncheckedUpdateManyWithoutCreatedByNestedInput
+  activitiesUpdated?: Prisma.ActivityUncheckedUpdateManyWithoutUpdatedByNestedInput
+  activityAssignments?: Prisma.ActivityAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  peopleCreated?: Prisma.PersonUncheckedUpdateManyWithoutCreatedByNestedInput
+  peopleUpdated?: Prisma.PersonUncheckedUpdateManyWithoutUpdatedByNestedInput
+  personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserCreateWithoutRosterImportsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventCreateNestedManyWithoutUserInput
+  securityEventsAsActor?: Prisma.SecurityEventCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
+  projectsUpdated?: Prisma.ProjectCreateNestedManyWithoutUpdatedByInput
+  catalogsCreated?: Prisma.CatalogItemCreateNestedManyWithoutCreatedByInput
+  activitiesCreated?: Prisma.ActivityCreateNestedManyWithoutCreatedByInput
+  activitiesUpdated?: Prisma.ActivityCreateNestedManyWithoutUpdatedByInput
+  activityAssignments?: Prisma.ActivityAssignmentCreateNestedManyWithoutUserInput
+  peopleCreated?: Prisma.PersonCreateNestedManyWithoutCreatedByInput
+  peopleUpdated?: Prisma.PersonCreateNestedManyWithoutUpdatedByInput
+  personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
+  participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
+}
+
+export type UserUncheckedCreateWithoutRosterImportsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutUserInput
+  securityEventsAsActor?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  projectsUpdated?: Prisma.ProjectUncheckedCreateNestedManyWithoutUpdatedByInput
+  catalogsCreated?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutCreatedByInput
+  activitiesCreated?: Prisma.ActivityUncheckedCreateNestedManyWithoutCreatedByInput
+  activitiesUpdated?: Prisma.ActivityUncheckedCreateNestedManyWithoutUpdatedByInput
+  activityAssignments?: Prisma.ActivityAssignmentUncheckedCreateNestedManyWithoutUserInput
+  peopleCreated?: Prisma.PersonUncheckedCreateNestedManyWithoutCreatedByInput
+  peopleUpdated?: Prisma.PersonUncheckedCreateNestedManyWithoutUpdatedByInput
+  personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
+  participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
+}
+
+export type UserCreateOrConnectWithoutRosterImportsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutRosterImportsInput, Prisma.UserUncheckedCreateWithoutRosterImportsInput>
+}
+
+export type UserUpsertWithoutRosterImportsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutRosterImportsInput, Prisma.UserUncheckedUpdateWithoutRosterImportsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutRosterImportsInput, Prisma.UserUncheckedCreateWithoutRosterImportsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutRosterImportsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutRosterImportsInput, Prisma.UserUncheckedUpdateWithoutRosterImportsInput>
+}
+
+export type UserUpdateWithoutRosterImportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUpdateManyWithoutUserNestedInput
+  securityEventsAsActor?: Prisma.SecurityEventUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
+  projectsUpdated?: Prisma.ProjectUpdateManyWithoutUpdatedByNestedInput
+  catalogsCreated?: Prisma.CatalogItemUpdateManyWithoutCreatedByNestedInput
+  activitiesCreated?: Prisma.ActivityUpdateManyWithoutCreatedByNestedInput
+  activitiesUpdated?: Prisma.ActivityUpdateManyWithoutUpdatedByNestedInput
+  activityAssignments?: Prisma.ActivityAssignmentUpdateManyWithoutUserNestedInput
+  peopleCreated?: Prisma.PersonUpdateManyWithoutCreatedByNestedInput
+  peopleUpdated?: Prisma.PersonUpdateManyWithoutUpdatedByNestedInput
+  personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
+  participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutRosterImportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutUserNestedInput
+  securityEventsAsActor?: Prisma.SecurityEventUncheckedUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectsUpdated?: Prisma.ProjectUncheckedUpdateManyWithoutUpdatedByNestedInput
+  catalogsCreated?: Prisma.CatalogItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  activitiesCreated?: Prisma.ActivityUncheckedUpdateManyWithoutCreatedByNestedInput
+  activitiesUpdated?: Prisma.ActivityUncheckedUpdateManyWithoutUpdatedByNestedInput
+  activityAssignments?: Prisma.ActivityAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  peopleCreated?: Prisma.PersonUncheckedUpdateManyWithoutCreatedByNestedInput
+  peopleUpdated?: Prisma.PersonUncheckedUpdateManyWithoutUpdatedByNestedInput
+  personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserCreateWithoutManualMembershipsCreatedInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventCreateNestedManyWithoutUserInput
+  securityEventsAsActor?: Prisma.SecurityEventCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
+  projectsUpdated?: Prisma.ProjectCreateNestedManyWithoutUpdatedByInput
+  catalogsCreated?: Prisma.CatalogItemCreateNestedManyWithoutCreatedByInput
+  activitiesCreated?: Prisma.ActivityCreateNestedManyWithoutCreatedByInput
+  activitiesUpdated?: Prisma.ActivityCreateNestedManyWithoutUpdatedByInput
+  activityAssignments?: Prisma.ActivityAssignmentCreateNestedManyWithoutUserInput
+  peopleCreated?: Prisma.PersonCreateNestedManyWithoutCreatedByInput
+  peopleUpdated?: Prisma.PersonCreateNestedManyWithoutUpdatedByInput
+  personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
+  participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
+}
+
+export type UserUncheckedCreateWithoutManualMembershipsCreatedInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutUserInput
+  securityEventsAsActor?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  projectsUpdated?: Prisma.ProjectUncheckedCreateNestedManyWithoutUpdatedByInput
+  catalogsCreated?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutCreatedByInput
+  activitiesCreated?: Prisma.ActivityUncheckedCreateNestedManyWithoutCreatedByInput
+  activitiesUpdated?: Prisma.ActivityUncheckedCreateNestedManyWithoutUpdatedByInput
+  activityAssignments?: Prisma.ActivityAssignmentUncheckedCreateNestedManyWithoutUserInput
+  peopleCreated?: Prisma.PersonUncheckedCreateNestedManyWithoutCreatedByInput
+  peopleUpdated?: Prisma.PersonUncheckedCreateNestedManyWithoutUpdatedByInput
+  personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
+  participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
+}
+
+export type UserCreateOrConnectWithoutManualMembershipsCreatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutManualMembershipsCreatedInput, Prisma.UserUncheckedCreateWithoutManualMembershipsCreatedInput>
+}
+
+export type UserUpsertWithoutManualMembershipsCreatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutManualMembershipsCreatedInput, Prisma.UserUncheckedUpdateWithoutManualMembershipsCreatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutManualMembershipsCreatedInput, Prisma.UserUncheckedCreateWithoutManualMembershipsCreatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutManualMembershipsCreatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutManualMembershipsCreatedInput, Prisma.UserUncheckedUpdateWithoutManualMembershipsCreatedInput>
+}
+
+export type UserUpdateWithoutManualMembershipsCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUpdateManyWithoutUserNestedInput
+  securityEventsAsActor?: Prisma.SecurityEventUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
+  projectsUpdated?: Prisma.ProjectUpdateManyWithoutUpdatedByNestedInput
+  catalogsCreated?: Prisma.CatalogItemUpdateManyWithoutCreatedByNestedInput
+  activitiesCreated?: Prisma.ActivityUpdateManyWithoutCreatedByNestedInput
+  activitiesUpdated?: Prisma.ActivityUpdateManyWithoutUpdatedByNestedInput
+  activityAssignments?: Prisma.ActivityAssignmentUpdateManyWithoutUserNestedInput
+  peopleCreated?: Prisma.PersonUpdateManyWithoutCreatedByNestedInput
+  peopleUpdated?: Prisma.PersonUpdateManyWithoutUpdatedByNestedInput
+  personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
+  participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutManualMembershipsCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutUserNestedInput
+  securityEventsAsActor?: Prisma.SecurityEventUncheckedUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectsUpdated?: Prisma.ProjectUncheckedUpdateManyWithoutUpdatedByNestedInput
+  catalogsCreated?: Prisma.CatalogItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  activitiesCreated?: Prisma.ActivityUncheckedUpdateManyWithoutCreatedByNestedInput
+  activitiesUpdated?: Prisma.ActivityUncheckedUpdateManyWithoutUpdatedByNestedInput
+  activityAssignments?: Prisma.ActivityAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  peopleCreated?: Prisma.PersonUncheckedUpdateManyWithoutCreatedByNestedInput
+  peopleUpdated?: Prisma.PersonUncheckedUpdateManyWithoutUpdatedByNestedInput
+  personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserCreateWithoutIndicatorsCreatedInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventCreateNestedManyWithoutUserInput
+  securityEventsAsActor?: Prisma.SecurityEventCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
+  projectsUpdated?: Prisma.ProjectCreateNestedManyWithoutUpdatedByInput
+  catalogsCreated?: Prisma.CatalogItemCreateNestedManyWithoutCreatedByInput
+  activitiesCreated?: Prisma.ActivityCreateNestedManyWithoutCreatedByInput
+  activitiesUpdated?: Prisma.ActivityCreateNestedManyWithoutUpdatedByInput
+  activityAssignments?: Prisma.ActivityAssignmentCreateNestedManyWithoutUserInput
+  peopleCreated?: Prisma.PersonCreateNestedManyWithoutCreatedByInput
+  peopleUpdated?: Prisma.PersonCreateNestedManyWithoutUpdatedByInput
+  personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
+  participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
+}
+
+export type UserUncheckedCreateWithoutIndicatorsCreatedInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutUserInput
+  securityEventsAsActor?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  projectsUpdated?: Prisma.ProjectUncheckedCreateNestedManyWithoutUpdatedByInput
+  catalogsCreated?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutCreatedByInput
+  activitiesCreated?: Prisma.ActivityUncheckedCreateNestedManyWithoutCreatedByInput
+  activitiesUpdated?: Prisma.ActivityUncheckedCreateNestedManyWithoutUpdatedByInput
+  activityAssignments?: Prisma.ActivityAssignmentUncheckedCreateNestedManyWithoutUserInput
+  peopleCreated?: Prisma.PersonUncheckedCreateNestedManyWithoutCreatedByInput
+  peopleUpdated?: Prisma.PersonUncheckedCreateNestedManyWithoutUpdatedByInput
+  personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
+  participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
+}
+
+export type UserCreateOrConnectWithoutIndicatorsCreatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutIndicatorsCreatedInput, Prisma.UserUncheckedCreateWithoutIndicatorsCreatedInput>
+}
+
+export type UserCreateWithoutIndicatorsUpdatedInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventCreateNestedManyWithoutUserInput
+  securityEventsAsActor?: Prisma.SecurityEventCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
+  projectsUpdated?: Prisma.ProjectCreateNestedManyWithoutUpdatedByInput
+  catalogsCreated?: Prisma.CatalogItemCreateNestedManyWithoutCreatedByInput
+  activitiesCreated?: Prisma.ActivityCreateNestedManyWithoutCreatedByInput
+  activitiesUpdated?: Prisma.ActivityCreateNestedManyWithoutUpdatedByInput
+  activityAssignments?: Prisma.ActivityAssignmentCreateNestedManyWithoutUserInput
+  peopleCreated?: Prisma.PersonCreateNestedManyWithoutCreatedByInput
+  peopleUpdated?: Prisma.PersonCreateNestedManyWithoutUpdatedByInput
+  personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
+  participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
+}
+
+export type UserUncheckedCreateWithoutIndicatorsUpdatedInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutUserInput
+  securityEventsAsActor?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  projectsUpdated?: Prisma.ProjectUncheckedCreateNestedManyWithoutUpdatedByInput
+  catalogsCreated?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutCreatedByInput
+  activitiesCreated?: Prisma.ActivityUncheckedCreateNestedManyWithoutCreatedByInput
+  activitiesUpdated?: Prisma.ActivityUncheckedCreateNestedManyWithoutUpdatedByInput
+  activityAssignments?: Prisma.ActivityAssignmentUncheckedCreateNestedManyWithoutUserInput
+  peopleCreated?: Prisma.PersonUncheckedCreateNestedManyWithoutCreatedByInput
+  peopleUpdated?: Prisma.PersonUncheckedCreateNestedManyWithoutUpdatedByInput
+  personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
+  participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
+}
+
+export type UserCreateOrConnectWithoutIndicatorsUpdatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutIndicatorsUpdatedInput, Prisma.UserUncheckedCreateWithoutIndicatorsUpdatedInput>
+}
+
+export type UserUpsertWithoutIndicatorsCreatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutIndicatorsCreatedInput, Prisma.UserUncheckedUpdateWithoutIndicatorsCreatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutIndicatorsCreatedInput, Prisma.UserUncheckedCreateWithoutIndicatorsCreatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutIndicatorsCreatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutIndicatorsCreatedInput, Prisma.UserUncheckedUpdateWithoutIndicatorsCreatedInput>
+}
+
+export type UserUpdateWithoutIndicatorsCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUpdateManyWithoutUserNestedInput
+  securityEventsAsActor?: Prisma.SecurityEventUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
+  projectsUpdated?: Prisma.ProjectUpdateManyWithoutUpdatedByNestedInput
+  catalogsCreated?: Prisma.CatalogItemUpdateManyWithoutCreatedByNestedInput
+  activitiesCreated?: Prisma.ActivityUpdateManyWithoutCreatedByNestedInput
+  activitiesUpdated?: Prisma.ActivityUpdateManyWithoutUpdatedByNestedInput
+  activityAssignments?: Prisma.ActivityAssignmentUpdateManyWithoutUserNestedInput
+  peopleCreated?: Prisma.PersonUpdateManyWithoutCreatedByNestedInput
+  peopleUpdated?: Prisma.PersonUpdateManyWithoutUpdatedByNestedInput
+  personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
+  participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutIndicatorsCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutUserNestedInput
+  securityEventsAsActor?: Prisma.SecurityEventUncheckedUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectsUpdated?: Prisma.ProjectUncheckedUpdateManyWithoutUpdatedByNestedInput
+  catalogsCreated?: Prisma.CatalogItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  activitiesCreated?: Prisma.ActivityUncheckedUpdateManyWithoutCreatedByNestedInput
+  activitiesUpdated?: Prisma.ActivityUncheckedUpdateManyWithoutUpdatedByNestedInput
+  activityAssignments?: Prisma.ActivityAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  peopleCreated?: Prisma.PersonUncheckedUpdateManyWithoutCreatedByNestedInput
+  peopleUpdated?: Prisma.PersonUncheckedUpdateManyWithoutUpdatedByNestedInput
+  personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserUpsertWithoutIndicatorsUpdatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutIndicatorsUpdatedInput, Prisma.UserUncheckedUpdateWithoutIndicatorsUpdatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutIndicatorsUpdatedInput, Prisma.UserUncheckedCreateWithoutIndicatorsUpdatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutIndicatorsUpdatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutIndicatorsUpdatedInput, Prisma.UserUncheckedUpdateWithoutIndicatorsUpdatedInput>
+}
+
+export type UserUpdateWithoutIndicatorsUpdatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUpdateManyWithoutUserNestedInput
+  securityEventsAsActor?: Prisma.SecurityEventUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
+  projectsUpdated?: Prisma.ProjectUpdateManyWithoutUpdatedByNestedInput
+  catalogsCreated?: Prisma.CatalogItemUpdateManyWithoutCreatedByNestedInput
+  activitiesCreated?: Prisma.ActivityUpdateManyWithoutCreatedByNestedInput
+  activitiesUpdated?: Prisma.ActivityUpdateManyWithoutUpdatedByNestedInput
+  activityAssignments?: Prisma.ActivityAssignmentUpdateManyWithoutUserNestedInput
+  peopleCreated?: Prisma.PersonUpdateManyWithoutCreatedByNestedInput
+  peopleUpdated?: Prisma.PersonUpdateManyWithoutUpdatedByNestedInput
+  personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
+  participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutIndicatorsUpdatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutUserNestedInput
+  securityEventsAsActor?: Prisma.SecurityEventUncheckedUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectsUpdated?: Prisma.ProjectUncheckedUpdateManyWithoutUpdatedByNestedInput
+  catalogsCreated?: Prisma.CatalogItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  activitiesCreated?: Prisma.ActivityUncheckedUpdateManyWithoutCreatedByNestedInput
+  activitiesUpdated?: Prisma.ActivityUncheckedUpdateManyWithoutUpdatedByNestedInput
+  activityAssignments?: Prisma.ActivityAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  peopleCreated?: Prisma.PersonUncheckedUpdateManyWithoutCreatedByNestedInput
+  peopleUpdated?: Prisma.PersonUncheckedUpdateManyWithoutUpdatedByNestedInput
+  personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserCreateWithoutEvidencesCreatedInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventCreateNestedManyWithoutUserInput
+  securityEventsAsActor?: Prisma.SecurityEventCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
+  projectsUpdated?: Prisma.ProjectCreateNestedManyWithoutUpdatedByInput
+  catalogsCreated?: Prisma.CatalogItemCreateNestedManyWithoutCreatedByInput
+  activitiesCreated?: Prisma.ActivityCreateNestedManyWithoutCreatedByInput
+  activitiesUpdated?: Prisma.ActivityCreateNestedManyWithoutUpdatedByInput
+  activityAssignments?: Prisma.ActivityAssignmentCreateNestedManyWithoutUserInput
+  peopleCreated?: Prisma.PersonCreateNestedManyWithoutCreatedByInput
+  peopleUpdated?: Prisma.PersonCreateNestedManyWithoutUpdatedByInput
+  personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
+  participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
+}
+
+export type UserUncheckedCreateWithoutEvidencesCreatedInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutUserInput
+  securityEventsAsActor?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  projectsUpdated?: Prisma.ProjectUncheckedCreateNestedManyWithoutUpdatedByInput
+  catalogsCreated?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutCreatedByInput
+  activitiesCreated?: Prisma.ActivityUncheckedCreateNestedManyWithoutCreatedByInput
+  activitiesUpdated?: Prisma.ActivityUncheckedCreateNestedManyWithoutUpdatedByInput
+  activityAssignments?: Prisma.ActivityAssignmentUncheckedCreateNestedManyWithoutUserInput
+  peopleCreated?: Prisma.PersonUncheckedCreateNestedManyWithoutCreatedByInput
+  peopleUpdated?: Prisma.PersonUncheckedCreateNestedManyWithoutUpdatedByInput
+  personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
+  participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
+}
+
+export type UserCreateOrConnectWithoutEvidencesCreatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutEvidencesCreatedInput, Prisma.UserUncheckedCreateWithoutEvidencesCreatedInput>
+}
+
+export type UserCreateWithoutEvidencesUpdatedInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventCreateNestedManyWithoutUserInput
+  securityEventsAsActor?: Prisma.SecurityEventCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
+  projectsUpdated?: Prisma.ProjectCreateNestedManyWithoutUpdatedByInput
+  catalogsCreated?: Prisma.CatalogItemCreateNestedManyWithoutCreatedByInput
+  activitiesCreated?: Prisma.ActivityCreateNestedManyWithoutCreatedByInput
+  activitiesUpdated?: Prisma.ActivityCreateNestedManyWithoutUpdatedByInput
+  activityAssignments?: Prisma.ActivityAssignmentCreateNestedManyWithoutUserInput
+  peopleCreated?: Prisma.PersonCreateNestedManyWithoutCreatedByInput
+  peopleUpdated?: Prisma.PersonCreateNestedManyWithoutUpdatedByInput
+  personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
+  participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutEvidencesUpdatedInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutUserInput
+  securityEventsAsActor?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutActorInput
+  projectsCreated?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  projectsUpdated?: Prisma.ProjectUncheckedCreateNestedManyWithoutUpdatedByInput
+  catalogsCreated?: Prisma.CatalogItemUncheckedCreateNestedManyWithoutCreatedByInput
+  activitiesCreated?: Prisma.ActivityUncheckedCreateNestedManyWithoutCreatedByInput
+  activitiesUpdated?: Prisma.ActivityUncheckedCreateNestedManyWithoutUpdatedByInput
+  activityAssignments?: Prisma.ActivityAssignmentUncheckedCreateNestedManyWithoutUserInput
+  peopleCreated?: Prisma.PersonUncheckedCreateNestedManyWithoutCreatedByInput
+  peopleUpdated?: Prisma.PersonUncheckedCreateNestedManyWithoutUpdatedByInput
+  personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
+  participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutEvidencesUpdatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutEvidencesUpdatedInput, Prisma.UserUncheckedCreateWithoutEvidencesUpdatedInput>
+}
+
+export type UserUpsertWithoutEvidencesCreatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutEvidencesCreatedInput, Prisma.UserUncheckedUpdateWithoutEvidencesCreatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutEvidencesCreatedInput, Prisma.UserUncheckedCreateWithoutEvidencesCreatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutEvidencesCreatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutEvidencesCreatedInput, Prisma.UserUncheckedUpdateWithoutEvidencesCreatedInput>
+}
+
+export type UserUpdateWithoutEvidencesCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUpdateManyWithoutUserNestedInput
+  securityEventsAsActor?: Prisma.SecurityEventUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
+  projectsUpdated?: Prisma.ProjectUpdateManyWithoutUpdatedByNestedInput
+  catalogsCreated?: Prisma.CatalogItemUpdateManyWithoutCreatedByNestedInput
+  activitiesCreated?: Prisma.ActivityUpdateManyWithoutCreatedByNestedInput
+  activitiesUpdated?: Prisma.ActivityUpdateManyWithoutUpdatedByNestedInput
+  activityAssignments?: Prisma.ActivityAssignmentUpdateManyWithoutUserNestedInput
+  peopleCreated?: Prisma.PersonUpdateManyWithoutCreatedByNestedInput
+  peopleUpdated?: Prisma.PersonUpdateManyWithoutUpdatedByNestedInput
+  personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
+  participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutEvidencesCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutUserNestedInput
+  securityEventsAsActor?: Prisma.SecurityEventUncheckedUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectsUpdated?: Prisma.ProjectUncheckedUpdateManyWithoutUpdatedByNestedInput
+  catalogsCreated?: Prisma.CatalogItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  activitiesCreated?: Prisma.ActivityUncheckedUpdateManyWithoutCreatedByNestedInput
+  activitiesUpdated?: Prisma.ActivityUncheckedUpdateManyWithoutUpdatedByNestedInput
+  activityAssignments?: Prisma.ActivityAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  peopleCreated?: Prisma.PersonUncheckedUpdateManyWithoutCreatedByNestedInput
+  peopleUpdated?: Prisma.PersonUncheckedUpdateManyWithoutUpdatedByNestedInput
+  personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type UserUpsertWithoutEvidencesUpdatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutEvidencesUpdatedInput, Prisma.UserUncheckedUpdateWithoutEvidencesUpdatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutEvidencesUpdatedInput, Prisma.UserUncheckedCreateWithoutEvidencesUpdatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutEvidencesUpdatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutEvidencesUpdatedInput, Prisma.UserUncheckedUpdateWithoutEvidencesUpdatedInput>
+}
+
+export type UserUpdateWithoutEvidencesUpdatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUpdateManyWithoutUserNestedInput
+  securityEventsAsActor?: Prisma.SecurityEventUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
+  projectsUpdated?: Prisma.ProjectUpdateManyWithoutUpdatedByNestedInput
+  catalogsCreated?: Prisma.CatalogItemUpdateManyWithoutCreatedByNestedInput
+  activitiesCreated?: Prisma.ActivityUpdateManyWithoutCreatedByNestedInput
+  activitiesUpdated?: Prisma.ActivityUpdateManyWithoutUpdatedByNestedInput
+  activityAssignments?: Prisma.ActivityAssignmentUpdateManyWithoutUserNestedInput
+  peopleCreated?: Prisma.PersonUpdateManyWithoutCreatedByNestedInput
+  peopleUpdated?: Prisma.PersonUpdateManyWithoutUpdatedByNestedInput
+  personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
+  participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutEvidencesUpdatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutUserNestedInput
+  securityEventsAsActor?: Prisma.SecurityEventUncheckedUpdateManyWithoutActorNestedInput
+  projectsCreated?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectsUpdated?: Prisma.ProjectUncheckedUpdateManyWithoutUpdatedByNestedInput
+  catalogsCreated?: Prisma.CatalogItemUncheckedUpdateManyWithoutCreatedByNestedInput
+  activitiesCreated?: Prisma.ActivityUncheckedUpdateManyWithoutCreatedByNestedInput
+  activitiesUpdated?: Prisma.ActivityUncheckedUpdateManyWithoutUpdatedByNestedInput
+  activityAssignments?: Prisma.ActivityAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  peopleCreated?: Prisma.PersonUncheckedUpdateManyWithoutCreatedByNestedInput
+  peopleUpdated?: Prisma.PersonUncheckedUpdateManyWithoutUpdatedByNestedInput
+  personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -2361,6 +4737,16 @@ export type UserCreateWithoutSessionsInput = {
   personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -2390,6 +4776,16 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -2435,6 +4831,16 @@ export type UserUpdateWithoutSessionsInput = {
   personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -2464,6 +4870,16 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserCreateWithoutPasswordResetTokensInput = {
@@ -2493,6 +4909,16 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
@@ -2522,6 +4948,16 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserCreateOrConnectWithoutPasswordResetTokensInput = {
@@ -2567,6 +5003,16 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
@@ -2596,6 +5042,16 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserCreateWithoutSecurityEventsInput = {
@@ -2625,6 +5081,16 @@ export type UserCreateWithoutSecurityEventsInput = {
   personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUncheckedCreateWithoutSecurityEventsInput = {
@@ -2654,6 +5120,16 @@ export type UserUncheckedCreateWithoutSecurityEventsInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserCreateOrConnectWithoutSecurityEventsInput = {
@@ -2688,6 +5164,16 @@ export type UserCreateWithoutSecurityEventsAsActorInput = {
   personAssignments?: Prisma.PersonAssignmentCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserUncheckedCreateWithoutSecurityEventsAsActorInput = {
@@ -2717,6 +5203,16 @@ export type UserUncheckedCreateWithoutSecurityEventsAsActorInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedCreateNestedManyWithoutUserInput
   participationsCreated?: Prisma.ParticipationUncheckedCreateNestedManyWithoutCreatedByInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  groupsCreated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutCreatedByInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedCreateNestedManyWithoutUpdatedByInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedCreateNestedManyWithoutUserInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedCreateNestedManyWithoutCreatedByInput
+  rosterImports?: Prisma.RosterImportUncheckedCreateNestedManyWithoutImportedByInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutCreatedByInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedCreateNestedManyWithoutUpdatedByInput
+  evidencesCreated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutCreatedByInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type UserCreateOrConnectWithoutSecurityEventsAsActorInput = {
@@ -2762,6 +5258,16 @@ export type UserUpdateWithoutSecurityEventsInput = {
   personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSecurityEventsInput = {
@@ -2791,6 +5297,16 @@ export type UserUncheckedUpdateWithoutSecurityEventsInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUpsertWithoutSecurityEventsAsActorInput = {
@@ -2831,6 +5347,16 @@ export type UserUpdateWithoutSecurityEventsAsActorInput = {
   personAssignments?: Prisma.PersonAssignmentUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSecurityEventsAsActorInput = {
@@ -2860,6 +5386,16 @@ export type UserUncheckedUpdateWithoutSecurityEventsAsActorInput = {
   personAssignments?: Prisma.PersonAssignmentUncheckedUpdateManyWithoutUserNestedInput
   participationsCreated?: Prisma.ParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  groupsCreated?: Prisma.LocalGroupUncheckedUpdateManyWithoutCreatedByNestedInput
+  groupsUpdated?: Prisma.LocalGroupUncheckedUpdateManyWithoutUpdatedByNestedInput
+  groupAssignments?: Prisma.LocalGroupAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  groupOpinionsCreated?: Prisma.GroupOpinionUncheckedUpdateManyWithoutCreatedByNestedInput
+  rosterImports?: Prisma.RosterImportUncheckedUpdateManyWithoutImportedByNestedInput
+  manualMembershipsCreated?: Prisma.ManualRosterMembershipUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsCreated?: Prisma.IndicatorUncheckedUpdateManyWithoutCreatedByNestedInput
+  indicatorsUpdated?: Prisma.IndicatorUncheckedUpdateManyWithoutUpdatedByNestedInput
+  evidencesCreated?: Prisma.EvidenceUncheckedUpdateManyWithoutCreatedByNestedInput
+  evidencesUpdated?: Prisma.EvidenceUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 
@@ -2883,6 +5419,16 @@ export type UserCountOutputType = {
   personAssignments: number
   participationsCreated: number
   auditLogs: number
+  groupsCreated: number
+  groupsUpdated: number
+  groupAssignments: number
+  groupOpinionsCreated: number
+  rosterImports: number
+  manualMembershipsCreated: number
+  indicatorsCreated: number
+  indicatorsUpdated: number
+  evidencesCreated: number
+  evidencesUpdated: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2901,6 +5447,16 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   personAssignments?: boolean | UserCountOutputTypeCountPersonAssignmentsArgs
   participationsCreated?: boolean | UserCountOutputTypeCountParticipationsCreatedArgs
   auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
+  groupsCreated?: boolean | UserCountOutputTypeCountGroupsCreatedArgs
+  groupsUpdated?: boolean | UserCountOutputTypeCountGroupsUpdatedArgs
+  groupAssignments?: boolean | UserCountOutputTypeCountGroupAssignmentsArgs
+  groupOpinionsCreated?: boolean | UserCountOutputTypeCountGroupOpinionsCreatedArgs
+  rosterImports?: boolean | UserCountOutputTypeCountRosterImportsArgs
+  manualMembershipsCreated?: boolean | UserCountOutputTypeCountManualMembershipsCreatedArgs
+  indicatorsCreated?: boolean | UserCountOutputTypeCountIndicatorsCreatedArgs
+  indicatorsUpdated?: boolean | UserCountOutputTypeCountIndicatorsUpdatedArgs
+  evidencesCreated?: boolean | UserCountOutputTypeCountEvidencesCreatedArgs
+  evidencesUpdated?: boolean | UserCountOutputTypeCountEvidencesUpdatedArgs
 }
 
 /**
@@ -3018,6 +5574,76 @@ export type UserCountOutputTypeCountAuditLogsArgs<ExtArgs extends runtime.Types.
   where?: Prisma.AuditLogWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountGroupsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LocalGroupWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountGroupsUpdatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LocalGroupWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountGroupAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LocalGroupAssignmentWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountGroupOpinionsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GroupOpinionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountRosterImportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RosterImportWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountManualMembershipsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ManualRosterMembershipWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountIndicatorsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.IndicatorWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountIndicatorsUpdatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.IndicatorWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountEvidencesCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EvidenceWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountEvidencesUpdatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EvidenceWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3047,6 +5673,16 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   personAssignments?: boolean | Prisma.User$personAssignmentsArgs<ExtArgs>
   participationsCreated?: boolean | Prisma.User$participationsCreatedArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
+  groupsCreated?: boolean | Prisma.User$groupsCreatedArgs<ExtArgs>
+  groupsUpdated?: boolean | Prisma.User$groupsUpdatedArgs<ExtArgs>
+  groupAssignments?: boolean | Prisma.User$groupAssignmentsArgs<ExtArgs>
+  groupOpinionsCreated?: boolean | Prisma.User$groupOpinionsCreatedArgs<ExtArgs>
+  rosterImports?: boolean | Prisma.User$rosterImportsArgs<ExtArgs>
+  manualMembershipsCreated?: boolean | Prisma.User$manualMembershipsCreatedArgs<ExtArgs>
+  indicatorsCreated?: boolean | Prisma.User$indicatorsCreatedArgs<ExtArgs>
+  indicatorsUpdated?: boolean | Prisma.User$indicatorsUpdatedArgs<ExtArgs>
+  evidencesCreated?: boolean | Prisma.User$evidencesCreatedArgs<ExtArgs>
+  evidencesUpdated?: boolean | Prisma.User$evidencesUpdatedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -3112,6 +5748,16 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   personAssignments?: boolean | Prisma.User$personAssignmentsArgs<ExtArgs>
   participationsCreated?: boolean | Prisma.User$participationsCreatedArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
+  groupsCreated?: boolean | Prisma.User$groupsCreatedArgs<ExtArgs>
+  groupsUpdated?: boolean | Prisma.User$groupsUpdatedArgs<ExtArgs>
+  groupAssignments?: boolean | Prisma.User$groupAssignmentsArgs<ExtArgs>
+  groupOpinionsCreated?: boolean | Prisma.User$groupOpinionsCreatedArgs<ExtArgs>
+  rosterImports?: boolean | Prisma.User$rosterImportsArgs<ExtArgs>
+  manualMembershipsCreated?: boolean | Prisma.User$manualMembershipsCreatedArgs<ExtArgs>
+  indicatorsCreated?: boolean | Prisma.User$indicatorsCreatedArgs<ExtArgs>
+  indicatorsUpdated?: boolean | Prisma.User$indicatorsUpdatedArgs<ExtArgs>
+  evidencesCreated?: boolean | Prisma.User$evidencesCreatedArgs<ExtArgs>
+  evidencesUpdated?: boolean | Prisma.User$evidencesUpdatedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -3135,6 +5781,16 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     personAssignments: Prisma.$PersonAssignmentPayload<ExtArgs>[]
     participationsCreated: Prisma.$ParticipationPayload<ExtArgs>[]
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
+    groupsCreated: Prisma.$LocalGroupPayload<ExtArgs>[]
+    groupsUpdated: Prisma.$LocalGroupPayload<ExtArgs>[]
+    groupAssignments: Prisma.$LocalGroupAssignmentPayload<ExtArgs>[]
+    groupOpinionsCreated: Prisma.$GroupOpinionPayload<ExtArgs>[]
+    rosterImports: Prisma.$RosterImportPayload<ExtArgs>[]
+    manualMembershipsCreated: Prisma.$ManualRosterMembershipPayload<ExtArgs>[]
+    indicatorsCreated: Prisma.$IndicatorPayload<ExtArgs>[]
+    indicatorsUpdated: Prisma.$IndicatorPayload<ExtArgs>[]
+    evidencesCreated: Prisma.$EvidencePayload<ExtArgs>[]
+    evidencesUpdated: Prisma.$EvidencePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3558,6 +6214,16 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   personAssignments<T extends Prisma.User$personAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$personAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PersonAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   participationsCreated<T extends Prisma.User$participationsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$participationsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ParticipationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.User$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  groupsCreated<T extends Prisma.User$groupsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$groupsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LocalGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  groupsUpdated<T extends Prisma.User$groupsUpdatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$groupsUpdatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LocalGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  groupAssignments<T extends Prisma.User$groupAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$groupAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LocalGroupAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  groupOpinionsCreated<T extends Prisma.User$groupOpinionsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$groupOpinionsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GroupOpinionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  rosterImports<T extends Prisma.User$rosterImportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$rosterImportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RosterImportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  manualMembershipsCreated<T extends Prisma.User$manualMembershipsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$manualMembershipsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ManualRosterMembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  indicatorsCreated<T extends Prisma.User$indicatorsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$indicatorsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IndicatorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  indicatorsUpdated<T extends Prisma.User$indicatorsUpdatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$indicatorsUpdatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IndicatorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  evidencesCreated<T extends Prisma.User$evidencesCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$evidencesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EvidencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  evidencesUpdated<T extends Prisma.User$evidencesUpdatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$evidencesUpdatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EvidencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4349,6 +7015,246 @@ export type User$auditLogsArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.AuditLogScalarFieldEnum | Prisma.AuditLogScalarFieldEnum[]
+}
+
+/**
+ * User.groupsCreated
+ */
+export type User$groupsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LocalGroup
+   */
+  select?: Prisma.LocalGroupSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LocalGroup
+   */
+  omit?: Prisma.LocalGroupOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LocalGroupInclude<ExtArgs> | null
+  where?: Prisma.LocalGroupWhereInput
+  orderBy?: Prisma.LocalGroupOrderByWithRelationInput | Prisma.LocalGroupOrderByWithRelationInput[]
+  cursor?: Prisma.LocalGroupWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LocalGroupScalarFieldEnum | Prisma.LocalGroupScalarFieldEnum[]
+}
+
+/**
+ * User.groupsUpdated
+ */
+export type User$groupsUpdatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LocalGroup
+   */
+  select?: Prisma.LocalGroupSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LocalGroup
+   */
+  omit?: Prisma.LocalGroupOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LocalGroupInclude<ExtArgs> | null
+  where?: Prisma.LocalGroupWhereInput
+  orderBy?: Prisma.LocalGroupOrderByWithRelationInput | Prisma.LocalGroupOrderByWithRelationInput[]
+  cursor?: Prisma.LocalGroupWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LocalGroupScalarFieldEnum | Prisma.LocalGroupScalarFieldEnum[]
+}
+
+/**
+ * User.groupAssignments
+ */
+export type User$groupAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LocalGroupAssignment
+   */
+  select?: Prisma.LocalGroupAssignmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LocalGroupAssignment
+   */
+  omit?: Prisma.LocalGroupAssignmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LocalGroupAssignmentInclude<ExtArgs> | null
+  where?: Prisma.LocalGroupAssignmentWhereInput
+  orderBy?: Prisma.LocalGroupAssignmentOrderByWithRelationInput | Prisma.LocalGroupAssignmentOrderByWithRelationInput[]
+  cursor?: Prisma.LocalGroupAssignmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LocalGroupAssignmentScalarFieldEnum | Prisma.LocalGroupAssignmentScalarFieldEnum[]
+}
+
+/**
+ * User.groupOpinionsCreated
+ */
+export type User$groupOpinionsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GroupOpinion
+   */
+  select?: Prisma.GroupOpinionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GroupOpinion
+   */
+  omit?: Prisma.GroupOpinionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GroupOpinionInclude<ExtArgs> | null
+  where?: Prisma.GroupOpinionWhereInput
+  orderBy?: Prisma.GroupOpinionOrderByWithRelationInput | Prisma.GroupOpinionOrderByWithRelationInput[]
+  cursor?: Prisma.GroupOpinionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.GroupOpinionScalarFieldEnum | Prisma.GroupOpinionScalarFieldEnum[]
+}
+
+/**
+ * User.rosterImports
+ */
+export type User$rosterImportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RosterImport
+   */
+  select?: Prisma.RosterImportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RosterImport
+   */
+  omit?: Prisma.RosterImportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RosterImportInclude<ExtArgs> | null
+  where?: Prisma.RosterImportWhereInput
+  orderBy?: Prisma.RosterImportOrderByWithRelationInput | Prisma.RosterImportOrderByWithRelationInput[]
+  cursor?: Prisma.RosterImportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RosterImportScalarFieldEnum | Prisma.RosterImportScalarFieldEnum[]
+}
+
+/**
+ * User.manualMembershipsCreated
+ */
+export type User$manualMembershipsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ManualRosterMembership
+   */
+  select?: Prisma.ManualRosterMembershipSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ManualRosterMembership
+   */
+  omit?: Prisma.ManualRosterMembershipOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ManualRosterMembershipInclude<ExtArgs> | null
+  where?: Prisma.ManualRosterMembershipWhereInput
+  orderBy?: Prisma.ManualRosterMembershipOrderByWithRelationInput | Prisma.ManualRosterMembershipOrderByWithRelationInput[]
+  cursor?: Prisma.ManualRosterMembershipWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ManualRosterMembershipScalarFieldEnum | Prisma.ManualRosterMembershipScalarFieldEnum[]
+}
+
+/**
+ * User.indicatorsCreated
+ */
+export type User$indicatorsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Indicator
+   */
+  select?: Prisma.IndicatorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Indicator
+   */
+  omit?: Prisma.IndicatorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.IndicatorInclude<ExtArgs> | null
+  where?: Prisma.IndicatorWhereInput
+  orderBy?: Prisma.IndicatorOrderByWithRelationInput | Prisma.IndicatorOrderByWithRelationInput[]
+  cursor?: Prisma.IndicatorWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.IndicatorScalarFieldEnum | Prisma.IndicatorScalarFieldEnum[]
+}
+
+/**
+ * User.indicatorsUpdated
+ */
+export type User$indicatorsUpdatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Indicator
+   */
+  select?: Prisma.IndicatorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Indicator
+   */
+  omit?: Prisma.IndicatorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.IndicatorInclude<ExtArgs> | null
+  where?: Prisma.IndicatorWhereInput
+  orderBy?: Prisma.IndicatorOrderByWithRelationInput | Prisma.IndicatorOrderByWithRelationInput[]
+  cursor?: Prisma.IndicatorWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.IndicatorScalarFieldEnum | Prisma.IndicatorScalarFieldEnum[]
+}
+
+/**
+ * User.evidencesCreated
+ */
+export type User$evidencesCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Evidence
+   */
+  select?: Prisma.EvidenceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Evidence
+   */
+  omit?: Prisma.EvidenceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EvidenceInclude<ExtArgs> | null
+  where?: Prisma.EvidenceWhereInput
+  orderBy?: Prisma.EvidenceOrderByWithRelationInput | Prisma.EvidenceOrderByWithRelationInput[]
+  cursor?: Prisma.EvidenceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EvidenceScalarFieldEnum | Prisma.EvidenceScalarFieldEnum[]
+}
+
+/**
+ * User.evidencesUpdated
+ */
+export type User$evidencesUpdatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Evidence
+   */
+  select?: Prisma.EvidenceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Evidence
+   */
+  omit?: Prisma.EvidenceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EvidenceInclude<ExtArgs> | null
+  where?: Prisma.EvidenceWhereInput
+  orderBy?: Prisma.EvidenceOrderByWithRelationInput | Prisma.EvidenceOrderByWithRelationInput[]
+  cursor?: Prisma.EvidenceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EvidenceScalarFieldEnum | Prisma.EvidenceScalarFieldEnum[]
 }
 
 /**

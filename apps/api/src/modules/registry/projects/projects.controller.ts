@@ -1,11 +1,13 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from "@nestjs/common";
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from "@nestjs/common";
 import { CurrentUser, Roles } from "../../auth/auth.decorators.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { UserRole } from "../../../generated/prisma/client.js";
 import { ProjectWriteDto, RegistryListQueryDto } from "../registry.dto.js";
 import { ProjectsService } from "./projects.service.js";
+import { CadeModulesGuard } from "../../auth/cade-modules.guard.js";
 
 @Controller("projects")
+@UseGuards(new CadeModulesGuard())
 export class ProjectsController {
   constructor(private readonly projects: ProjectsService) {}
 

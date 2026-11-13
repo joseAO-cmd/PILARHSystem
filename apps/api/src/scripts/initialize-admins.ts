@@ -5,9 +5,11 @@ import { PasswordHasherService } from "../modules/auth/password-hasher.service.j
 
 type InitialAdmin = { area: ProgramArea; email: string; password: string };
 
-function readAccount(area: ProgramArea, emailKey: string, passwordKey: string): InitialAdmin {
-  const email = process.env[emailKey]?.trim().normalize("NFC").toLowerCase();
-  const password = process.env[passwordKey];
+function readAccount(area: ProgramArea, emailKey: string, passwordKey: string): InitialAdmin | null {
+  const rawEmail = process.env[emailKey]?.trim() ?? "";
+  const password = process.env[passwordKey] ?? "";
+  if (!rawEmail && !password) return null;
+  const email = rawEmail.normalize("NFC").toLowerCase();
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new Error(`Configura un correo válido en ${emailKey}.`);
   }
@@ -24,8 +26,9 @@ async function main(): Promise<void> {
   const accounts = [
     readAccount(ProgramArea.CADE, "INITIAL_ADMIN_CADE_EMAIL", "INITIAL_ADMIN_CADE_PASSWORD"),
     readAccount(ProgramArea.PSDEL, "INITIAL_ADMIN_PSDEL_EMAIL", "INITIAL_ADMIN_PSDEL_PASSWORD"),
-  ];
-  if (accounts[0].email === accounts[1].email) throw new Error("Las cuentas iniciales de CADE y PSDEL deben usar correos distintos.");
+  ].filter((account): account is InitialAdmin => account !== null);
+  if (!accounts.length) throw new Error("Configura las credenciales iniciales del ámbito que vas a habilitar.");
+  if (new Set(accounts.map((account) => account.email)).size !== accounts.length) throw new Error("Las cuentas iniciales de cada ámbito deben usar correos distintos.");
 
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
   try {
@@ -56,7 +59,7 @@ async function main(): Promise<void> {
       const allConfigured = accounts.every((expected) => verified.some((actual) => actual.email === expected.email && actual.role === UserRole.administrador && actual.area === expected.area));
       if (!allConfigured) throw new Error("La inicialización no pudo verificar las cuentas de área.");
     });
-    console.info("Las cuentas administradoras CADE y PSDEL están verificadas. Las cuentas nuevas requerirán cambio de contraseña al iniciar sesión.");
+    console.info(`Las cuentas administradoras configuradas (${accounts.map((account) => account.area).join(", ")}) están verificadas. Las cuentas nuevas requerirán cambio de contraseña al iniciar sesión.`);
   } finally {
     await prisma.$disconnect();
   }

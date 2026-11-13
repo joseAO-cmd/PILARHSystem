@@ -260,6 +260,7 @@ export type CatalogItemWhereInput = {
   peopleSex?: Prisma.PersonListRelationFilter
   activityTypes?: Prisma.ActivityListRelationFilter
   modalities?: Prisma.ActivityListRelationFilter
+  indicatorsSex?: Prisma.IndicatorListRelationFilter
 }
 
 export type CatalogItemOrderByWithRelationInput = {
@@ -277,6 +278,7 @@ export type CatalogItemOrderByWithRelationInput = {
   peopleSex?: Prisma.PersonOrderByRelationAggregateInput
   activityTypes?: Prisma.ActivityOrderByRelationAggregateInput
   modalities?: Prisma.ActivityOrderByRelationAggregateInput
+  indicatorsSex?: Prisma.IndicatorOrderByRelationAggregateInput
 }
 
 export type CatalogItemWhereUniqueInput = Prisma.AtLeast<{
@@ -299,6 +301,7 @@ export type CatalogItemWhereUniqueInput = Prisma.AtLeast<{
   peopleSex?: Prisma.PersonListRelationFilter
   activityTypes?: Prisma.ActivityListRelationFilter
   modalities?: Prisma.ActivityListRelationFilter
+  indicatorsSex?: Prisma.IndicatorListRelationFilter
 }, "id" | "id_area" | "area_type_name">
 
 export type CatalogItemOrderByWithAggregationInput = {
@@ -348,6 +351,7 @@ export type CatalogItemCreateInput = {
   peopleSex?: Prisma.PersonCreateNestedManyWithoutSexInput
   activityTypes?: Prisma.ActivityCreateNestedManyWithoutTypeInput
   modalities?: Prisma.ActivityCreateNestedManyWithoutModalityInput
+  indicatorsSex?: Prisma.IndicatorCreateNestedManyWithoutSexInput
 }
 
 export type CatalogItemUncheckedCreateInput = {
@@ -364,6 +368,7 @@ export type CatalogItemUncheckedCreateInput = {
   peopleSex?: Prisma.PersonUncheckedCreateNestedManyWithoutSexInput
   activityTypes?: Prisma.ActivityUncheckedCreateNestedManyWithoutTypeInput
   modalities?: Prisma.ActivityUncheckedCreateNestedManyWithoutModalityInput
+  indicatorsSex?: Prisma.IndicatorUncheckedCreateNestedManyWithoutSexInput
 }
 
 export type CatalogItemUpdateInput = {
@@ -379,6 +384,7 @@ export type CatalogItemUpdateInput = {
   peopleSex?: Prisma.PersonUpdateManyWithoutSexNestedInput
   activityTypes?: Prisma.ActivityUpdateManyWithoutTypeNestedInput
   modalities?: Prisma.ActivityUpdateManyWithoutModalityNestedInput
+  indicatorsSex?: Prisma.IndicatorUpdateManyWithoutSexNestedInput
 }
 
 export type CatalogItemUncheckedUpdateInput = {
@@ -395,6 +401,7 @@ export type CatalogItemUncheckedUpdateInput = {
   peopleSex?: Prisma.PersonUncheckedUpdateManyWithoutSexNestedInput
   activityTypes?: Prisma.ActivityUncheckedUpdateManyWithoutTypeNestedInput
   modalities?: Prisma.ActivityUncheckedUpdateManyWithoutModalityNestedInput
+  indicatorsSex?: Prisma.IndicatorUncheckedUpdateManyWithoutSexNestedInput
 }
 
 export type CatalogItemCreateManyInput = {
@@ -601,6 +608,22 @@ export type CatalogItemUpdateOneWithoutModalitiesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CatalogItemUpdateToOneWithWhereWithoutModalitiesInput, Prisma.CatalogItemUpdateWithoutModalitiesInput>, Prisma.CatalogItemUncheckedUpdateWithoutModalitiesInput>
 }
 
+export type CatalogItemCreateNestedOneWithoutIndicatorsSexInput = {
+  create?: Prisma.XOR<Prisma.CatalogItemCreateWithoutIndicatorsSexInput, Prisma.CatalogItemUncheckedCreateWithoutIndicatorsSexInput>
+  connectOrCreate?: Prisma.CatalogItemCreateOrConnectWithoutIndicatorsSexInput
+  connect?: Prisma.CatalogItemWhereUniqueInput
+}
+
+export type CatalogItemUpdateOneWithoutIndicatorsSexNestedInput = {
+  create?: Prisma.XOR<Prisma.CatalogItemCreateWithoutIndicatorsSexInput, Prisma.CatalogItemUncheckedCreateWithoutIndicatorsSexInput>
+  connectOrCreate?: Prisma.CatalogItemCreateOrConnectWithoutIndicatorsSexInput
+  upsert?: Prisma.CatalogItemUpsertWithoutIndicatorsSexInput
+  disconnect?: Prisma.CatalogItemWhereInput | boolean
+  delete?: Prisma.CatalogItemWhereInput | boolean
+  connect?: Prisma.CatalogItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CatalogItemUpdateToOneWithWhereWithoutIndicatorsSexInput, Prisma.CatalogItemUpdateWithoutIndicatorsSexInput>, Prisma.CatalogItemUncheckedUpdateWithoutIndicatorsSexInput>
+}
+
 export type CatalogItemCreateWithoutCreatedByInput = {
   id?: string
   type: $Enums.CatalogType
@@ -613,6 +636,7 @@ export type CatalogItemCreateWithoutCreatedByInput = {
   peopleSex?: Prisma.PersonCreateNestedManyWithoutSexInput
   activityTypes?: Prisma.ActivityCreateNestedManyWithoutTypeInput
   modalities?: Prisma.ActivityCreateNestedManyWithoutModalityInput
+  indicatorsSex?: Prisma.IndicatorCreateNestedManyWithoutSexInput
 }
 
 export type CatalogItemUncheckedCreateWithoutCreatedByInput = {
@@ -627,6 +651,7 @@ export type CatalogItemUncheckedCreateWithoutCreatedByInput = {
   peopleSex?: Prisma.PersonUncheckedCreateNestedManyWithoutSexInput
   activityTypes?: Prisma.ActivityUncheckedCreateNestedManyWithoutTypeInput
   modalities?: Prisma.ActivityUncheckedCreateNestedManyWithoutModalityInput
+  indicatorsSex?: Prisma.IndicatorUncheckedCreateNestedManyWithoutSexInput
 }
 
 export type CatalogItemCreateOrConnectWithoutCreatedByInput = {
@@ -683,6 +708,7 @@ export type CatalogItemCreateWithoutPeopleSexInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutCatalogsCreatedInput
   activityTypes?: Prisma.ActivityCreateNestedManyWithoutTypeInput
   modalities?: Prisma.ActivityCreateNestedManyWithoutModalityInput
+  indicatorsSex?: Prisma.IndicatorCreateNestedManyWithoutSexInput
 }
 
 export type CatalogItemUncheckedCreateWithoutPeopleSexInput = {
@@ -698,6 +724,7 @@ export type CatalogItemUncheckedCreateWithoutPeopleSexInput = {
   updatedAt?: Date | string
   activityTypes?: Prisma.ActivityUncheckedCreateNestedManyWithoutTypeInput
   modalities?: Prisma.ActivityUncheckedCreateNestedManyWithoutModalityInput
+  indicatorsSex?: Prisma.IndicatorUncheckedCreateNestedManyWithoutSexInput
 }
 
 export type CatalogItemCreateOrConnectWithoutPeopleSexInput = {
@@ -728,6 +755,7 @@ export type CatalogItemUpdateWithoutPeopleSexInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCatalogsCreatedNestedInput
   activityTypes?: Prisma.ActivityUpdateManyWithoutTypeNestedInput
   modalities?: Prisma.ActivityUpdateManyWithoutModalityNestedInput
+  indicatorsSex?: Prisma.IndicatorUpdateManyWithoutSexNestedInput
 }
 
 export type CatalogItemUncheckedUpdateWithoutPeopleSexInput = {
@@ -743,6 +771,7 @@ export type CatalogItemUncheckedUpdateWithoutPeopleSexInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activityTypes?: Prisma.ActivityUncheckedUpdateManyWithoutTypeNestedInput
   modalities?: Prisma.ActivityUncheckedUpdateManyWithoutModalityNestedInput
+  indicatorsSex?: Prisma.IndicatorUncheckedUpdateManyWithoutSexNestedInput
 }
 
 export type CatalogItemCreateWithoutActivityTypesInput = {
@@ -757,6 +786,7 @@ export type CatalogItemCreateWithoutActivityTypesInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutCatalogsCreatedInput
   peopleSex?: Prisma.PersonCreateNestedManyWithoutSexInput
   modalities?: Prisma.ActivityCreateNestedManyWithoutModalityInput
+  indicatorsSex?: Prisma.IndicatorCreateNestedManyWithoutSexInput
 }
 
 export type CatalogItemUncheckedCreateWithoutActivityTypesInput = {
@@ -772,6 +802,7 @@ export type CatalogItemUncheckedCreateWithoutActivityTypesInput = {
   updatedAt?: Date | string
   peopleSex?: Prisma.PersonUncheckedCreateNestedManyWithoutSexInput
   modalities?: Prisma.ActivityUncheckedCreateNestedManyWithoutModalityInput
+  indicatorsSex?: Prisma.IndicatorUncheckedCreateNestedManyWithoutSexInput
 }
 
 export type CatalogItemCreateOrConnectWithoutActivityTypesInput = {
@@ -791,6 +822,7 @@ export type CatalogItemCreateWithoutModalitiesInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutCatalogsCreatedInput
   peopleSex?: Prisma.PersonCreateNestedManyWithoutSexInput
   activityTypes?: Prisma.ActivityCreateNestedManyWithoutTypeInput
+  indicatorsSex?: Prisma.IndicatorCreateNestedManyWithoutSexInput
 }
 
 export type CatalogItemUncheckedCreateWithoutModalitiesInput = {
@@ -806,6 +838,7 @@ export type CatalogItemUncheckedCreateWithoutModalitiesInput = {
   updatedAt?: Date | string
   peopleSex?: Prisma.PersonUncheckedCreateNestedManyWithoutSexInput
   activityTypes?: Prisma.ActivityUncheckedCreateNestedManyWithoutTypeInput
+  indicatorsSex?: Prisma.IndicatorUncheckedCreateNestedManyWithoutSexInput
 }
 
 export type CatalogItemCreateOrConnectWithoutModalitiesInput = {
@@ -836,6 +869,7 @@ export type CatalogItemUpdateWithoutActivityTypesInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCatalogsCreatedNestedInput
   peopleSex?: Prisma.PersonUpdateManyWithoutSexNestedInput
   modalities?: Prisma.ActivityUpdateManyWithoutModalityNestedInput
+  indicatorsSex?: Prisma.IndicatorUpdateManyWithoutSexNestedInput
 }
 
 export type CatalogItemUncheckedUpdateWithoutActivityTypesInput = {
@@ -851,6 +885,7 @@ export type CatalogItemUncheckedUpdateWithoutActivityTypesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   peopleSex?: Prisma.PersonUncheckedUpdateManyWithoutSexNestedInput
   modalities?: Prisma.ActivityUncheckedUpdateManyWithoutModalityNestedInput
+  indicatorsSex?: Prisma.IndicatorUncheckedUpdateManyWithoutSexNestedInput
 }
 
 export type CatalogItemUpsertWithoutModalitiesInput = {
@@ -876,6 +911,7 @@ export type CatalogItemUpdateWithoutModalitiesInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCatalogsCreatedNestedInput
   peopleSex?: Prisma.PersonUpdateManyWithoutSexNestedInput
   activityTypes?: Prisma.ActivityUpdateManyWithoutTypeNestedInput
+  indicatorsSex?: Prisma.IndicatorUpdateManyWithoutSexNestedInput
 }
 
 export type CatalogItemUncheckedUpdateWithoutModalitiesInput = {
@@ -891,6 +927,85 @@ export type CatalogItemUncheckedUpdateWithoutModalitiesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   peopleSex?: Prisma.PersonUncheckedUpdateManyWithoutSexNestedInput
   activityTypes?: Prisma.ActivityUncheckedUpdateManyWithoutTypeNestedInput
+  indicatorsSex?: Prisma.IndicatorUncheckedUpdateManyWithoutSexNestedInput
+}
+
+export type CatalogItemCreateWithoutIndicatorsSexInput = {
+  id?: string
+  type: $Enums.CatalogType
+  name: string
+  value?: string | null
+  sortOrder?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdBy: Prisma.UserCreateNestedOneWithoutCatalogsCreatedInput
+  peopleSex?: Prisma.PersonCreateNestedManyWithoutSexInput
+  activityTypes?: Prisma.ActivityCreateNestedManyWithoutTypeInput
+  modalities?: Prisma.ActivityCreateNestedManyWithoutModalityInput
+}
+
+export type CatalogItemUncheckedCreateWithoutIndicatorsSexInput = {
+  id?: string
+  area: $Enums.ProgramArea
+  type: $Enums.CatalogType
+  name: string
+  value?: string | null
+  sortOrder?: number
+  isActive?: boolean
+  createdById: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  peopleSex?: Prisma.PersonUncheckedCreateNestedManyWithoutSexInput
+  activityTypes?: Prisma.ActivityUncheckedCreateNestedManyWithoutTypeInput
+  modalities?: Prisma.ActivityUncheckedCreateNestedManyWithoutModalityInput
+}
+
+export type CatalogItemCreateOrConnectWithoutIndicatorsSexInput = {
+  where: Prisma.CatalogItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.CatalogItemCreateWithoutIndicatorsSexInput, Prisma.CatalogItemUncheckedCreateWithoutIndicatorsSexInput>
+}
+
+export type CatalogItemUpsertWithoutIndicatorsSexInput = {
+  update: Prisma.XOR<Prisma.CatalogItemUpdateWithoutIndicatorsSexInput, Prisma.CatalogItemUncheckedUpdateWithoutIndicatorsSexInput>
+  create: Prisma.XOR<Prisma.CatalogItemCreateWithoutIndicatorsSexInput, Prisma.CatalogItemUncheckedCreateWithoutIndicatorsSexInput>
+  where?: Prisma.CatalogItemWhereInput
+}
+
+export type CatalogItemUpdateToOneWithWhereWithoutIndicatorsSexInput = {
+  where?: Prisma.CatalogItemWhereInput
+  data: Prisma.XOR<Prisma.CatalogItemUpdateWithoutIndicatorsSexInput, Prisma.CatalogItemUncheckedUpdateWithoutIndicatorsSexInput>
+}
+
+export type CatalogItemUpdateWithoutIndicatorsSexInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumCatalogTypeFieldUpdateOperationsInput | $Enums.CatalogType
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  value?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutCatalogsCreatedNestedInput
+  peopleSex?: Prisma.PersonUpdateManyWithoutSexNestedInput
+  activityTypes?: Prisma.ActivityUpdateManyWithoutTypeNestedInput
+  modalities?: Prisma.ActivityUpdateManyWithoutModalityNestedInput
+}
+
+export type CatalogItemUncheckedUpdateWithoutIndicatorsSexInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  type?: Prisma.EnumCatalogTypeFieldUpdateOperationsInput | $Enums.CatalogType
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  value?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  peopleSex?: Prisma.PersonUncheckedUpdateManyWithoutSexNestedInput
+  activityTypes?: Prisma.ActivityUncheckedUpdateManyWithoutTypeNestedInput
+  modalities?: Prisma.ActivityUncheckedUpdateManyWithoutModalityNestedInput
 }
 
 export type CatalogItemCreateManyCreatedByInput = {
@@ -916,6 +1031,7 @@ export type CatalogItemUpdateWithoutCreatedByInput = {
   peopleSex?: Prisma.PersonUpdateManyWithoutSexNestedInput
   activityTypes?: Prisma.ActivityUpdateManyWithoutTypeNestedInput
   modalities?: Prisma.ActivityUpdateManyWithoutModalityNestedInput
+  indicatorsSex?: Prisma.IndicatorUpdateManyWithoutSexNestedInput
 }
 
 export type CatalogItemUncheckedUpdateWithoutCreatedByInput = {
@@ -930,6 +1046,7 @@ export type CatalogItemUncheckedUpdateWithoutCreatedByInput = {
   peopleSex?: Prisma.PersonUncheckedUpdateManyWithoutSexNestedInput
   activityTypes?: Prisma.ActivityUncheckedUpdateManyWithoutTypeNestedInput
   modalities?: Prisma.ActivityUncheckedUpdateManyWithoutModalityNestedInput
+  indicatorsSex?: Prisma.IndicatorUncheckedUpdateManyWithoutSexNestedInput
 }
 
 export type CatalogItemUncheckedUpdateManyWithoutCreatedByInput = {
@@ -952,12 +1069,14 @@ export type CatalogItemCountOutputType = {
   peopleSex: number
   activityTypes: number
   modalities: number
+  indicatorsSex: number
 }
 
 export type CatalogItemCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   peopleSex?: boolean | CatalogItemCountOutputTypeCountPeopleSexArgs
   activityTypes?: boolean | CatalogItemCountOutputTypeCountActivityTypesArgs
   modalities?: boolean | CatalogItemCountOutputTypeCountModalitiesArgs
+  indicatorsSex?: boolean | CatalogItemCountOutputTypeCountIndicatorsSexArgs
 }
 
 /**
@@ -991,6 +1110,13 @@ export type CatalogItemCountOutputTypeCountModalitiesArgs<ExtArgs extends runtim
   where?: Prisma.ActivityWhereInput
 }
 
+/**
+ * CatalogItemCountOutputType without action
+ */
+export type CatalogItemCountOutputTypeCountIndicatorsSexArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.IndicatorWhereInput
+}
+
 
 export type CatalogItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1007,6 +1133,7 @@ export type CatalogItemSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   peopleSex?: boolean | Prisma.CatalogItem$peopleSexArgs<ExtArgs>
   activityTypes?: boolean | Prisma.CatalogItem$activityTypesArgs<ExtArgs>
   modalities?: boolean | Prisma.CatalogItem$modalitiesArgs<ExtArgs>
+  indicatorsSex?: boolean | Prisma.CatalogItem$indicatorsSexArgs<ExtArgs>
   _count?: boolean | Prisma.CatalogItemCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["catalogItem"]>
 
@@ -1057,6 +1184,7 @@ export type CatalogItemInclude<ExtArgs extends runtime.Types.Extensions.Internal
   peopleSex?: boolean | Prisma.CatalogItem$peopleSexArgs<ExtArgs>
   activityTypes?: boolean | Prisma.CatalogItem$activityTypesArgs<ExtArgs>
   modalities?: boolean | Prisma.CatalogItem$modalitiesArgs<ExtArgs>
+  indicatorsSex?: boolean | Prisma.CatalogItem$indicatorsSexArgs<ExtArgs>
   _count?: boolean | Prisma.CatalogItemCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CatalogItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1073,6 +1201,7 @@ export type $CatalogItemPayload<ExtArgs extends runtime.Types.Extensions.Interna
     peopleSex: Prisma.$PersonPayload<ExtArgs>[]
     activityTypes: Prisma.$ActivityPayload<ExtArgs>[]
     modalities: Prisma.$ActivityPayload<ExtArgs>[]
+    indicatorsSex: Prisma.$IndicatorPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1483,6 +1612,7 @@ export interface Prisma__CatalogItemClient<T, Null = never, ExtArgs extends runt
   peopleSex<T extends Prisma.CatalogItem$peopleSexArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CatalogItem$peopleSexArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PersonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   activityTypes<T extends Prisma.CatalogItem$activityTypesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CatalogItem$activityTypesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   modalities<T extends Prisma.CatalogItem$modalitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CatalogItem$modalitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  indicatorsSex<T extends Prisma.CatalogItem$indicatorsSexArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CatalogItem$indicatorsSexArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IndicatorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1992,6 +2122,30 @@ export type CatalogItem$modalitiesArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.ActivityScalarFieldEnum | Prisma.ActivityScalarFieldEnum[]
+}
+
+/**
+ * CatalogItem.indicatorsSex
+ */
+export type CatalogItem$indicatorsSexArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Indicator
+   */
+  select?: Prisma.IndicatorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Indicator
+   */
+  omit?: Prisma.IndicatorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.IndicatorInclude<ExtArgs> | null
+  where?: Prisma.IndicatorWhereInput
+  orderBy?: Prisma.IndicatorOrderByWithRelationInput | Prisma.IndicatorOrderByWithRelationInput[]
+  cursor?: Prisma.IndicatorWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.IndicatorScalarFieldEnum | Prisma.IndicatorScalarFieldEnum[]
 }
 
 /**

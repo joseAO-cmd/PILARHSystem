@@ -48,11 +48,15 @@ export function AccountManagement() {
   }, [status, router]);
 
   useEffect(() => {
+    if (status === "authenticated" && user?.area === "PSDEL") router.replace("/modulos-pendientes");
+  }, [status, user, router]);
+
+  useEffect(() => {
     if (status === "authenticated" && user?.role !== "administrador") router.replace("/acceso-denegado");
   }, [status, user, router]);
 
   useEffect(() => {
-    if (status === "authenticated" && user?.role === "administrador") void loadAccounts();
+    if (status === "authenticated" && user?.role === "administrador" && user.area === "CADE") void loadAccounts();
   }, [status, user, loadAccounts]);
 
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
@@ -144,7 +148,7 @@ export function AccountManagement() {
 
   if (status === "checking") return <Notice title="Validando sesión">Espera mientras comprobamos tu acceso.</Notice>;
   if (status === "unavailable") return <Notice tone="error" title="Servicio temporalmente no disponible">No se pudo comprobar la sesión. Inténtalo más tarde.</Notice>;
-  if (status !== "authenticated" || user?.role !== "administrador") return <Notice title="Comprobando permisos">Te enviaremos al acceso correspondiente.</Notice>;
+  if (status !== "authenticated" || user?.area !== "CADE" || user?.role !== "administrador") return <Notice title="Comprobando permisos">Te enviaremos al acceso correspondiente.</Notice>;
 
   return (
     <div className="account-management">

@@ -14,9 +14,11 @@ export function useRegistryAccess(adminOnly = false) {
   useEffect(() => {
     if (status === "anonymous") router.replace(`/login?next=${encodeURIComponent(pathname)}`);
     if (status === "authenticated" && user?.mustChangePassword) router.replace(`/cambiar-contrasena?next=${encodeURIComponent(pathname)}`);
+    if (status === "authenticated" && user?.area === "PSDEL") router.replace("/modulos-pendientes");
     if (status === "authenticated" && adminOnly && user?.role !== "administrador") router.replace("/acceso-denegado");
   }, [adminOnly, pathname, router, status, user]);
 
+  if (status === "authenticated" && user?.area === "PSDEL") return { ...session, status: "checking" as const, user: null };
   return session;
 }
 

@@ -68,3 +68,30 @@ export const CatalogType = {
 } as const
 
 export type CatalogType = (typeof CatalogType)[keyof typeof CatalogType]
+
+
+export const RegistryRecordStatus = {
+  active: 'active',
+  inactive: 'inactive'
+} as const
+
+export type RegistryRecordStatus = (typeof RegistryRecordStatus)[keyof typeof RegistryRecordStatus]
+
+
+export const IndicatorMeasurement = {
+  unique_people: 'unique_people',
+  participations: 'participations',
+  attendees: 'attendees',
+  activities: 'activities',
+  new_people: 'new_people'
+} as const
+
+export type IndicatorMeasurement = (typeof IndicatorMeasurement)[keyof typeof IndicatorMeasurement]
+
+
+export const EvidenceReviewStatus = {
+  pending: 'pending',
+  complete: 'complete'
+} as const
+
+export type EvidenceReviewStatus = (typeof EvidenceReviewStatus)[keyof typeof EvidenceReviewStatus]
