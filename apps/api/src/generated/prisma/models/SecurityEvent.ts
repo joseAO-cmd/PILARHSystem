@@ -27,6 +27,7 @@ export type AggregateSecurityEvent = {
 export type SecurityEventMinAggregateOutputType = {
   id: string | null
   userId: string | null
+  actorUserId: string | null
   event: string | null
   createdAt: Date | null
 }
@@ -34,6 +35,7 @@ export type SecurityEventMinAggregateOutputType = {
 export type SecurityEventMaxAggregateOutputType = {
   id: string | null
   userId: string | null
+  actorUserId: string | null
   event: string | null
   createdAt: Date | null
 }
@@ -41,7 +43,9 @@ export type SecurityEventMaxAggregateOutputType = {
 export type SecurityEventCountAggregateOutputType = {
   id: number
   userId: number
+  actorUserId: number
   event: number
+  details: number
   createdAt: number
   _all: number
 }
@@ -50,6 +54,7 @@ export type SecurityEventCountAggregateOutputType = {
 export type SecurityEventMinAggregateInputType = {
   id?: true
   userId?: true
+  actorUserId?: true
   event?: true
   createdAt?: true
 }
@@ -57,6 +62,7 @@ export type SecurityEventMinAggregateInputType = {
 export type SecurityEventMaxAggregateInputType = {
   id?: true
   userId?: true
+  actorUserId?: true
   event?: true
   createdAt?: true
 }
@@ -64,7 +70,9 @@ export type SecurityEventMaxAggregateInputType = {
 export type SecurityEventCountAggregateInputType = {
   id?: true
   userId?: true
+  actorUserId?: true
   event?: true
+  details?: true
   createdAt?: true
   _all?: true
 }
@@ -144,7 +152,9 @@ export type SecurityEventGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 export type SecurityEventGroupByOutputType = {
   id: string
   userId: string | null
+  actorUserId: string | null
   event: string
+  details: runtime.JsonValue | null
   createdAt: Date
   _count: SecurityEventCountAggregateOutputType | null
   _min: SecurityEventMinAggregateOutputType | null
@@ -172,17 +182,23 @@ export type SecurityEventWhereInput = {
   NOT?: Prisma.SecurityEventWhereInput | Prisma.SecurityEventWhereInput[]
   id?: Prisma.UuidFilter<"SecurityEvent"> | string
   userId?: Prisma.UuidNullableFilter<"SecurityEvent"> | string | null
+  actorUserId?: Prisma.UuidNullableFilter<"SecurityEvent"> | string | null
   event?: Prisma.StringFilter<"SecurityEvent"> | string
+  details?: Prisma.JsonNullableFilter<"SecurityEvent">
   createdAt?: Prisma.DateTimeFilter<"SecurityEvent"> | Date | string
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  actor?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type SecurityEventOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
+  actorUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   event?: Prisma.SortOrder
+  details?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
+  actor?: Prisma.UserOrderByWithRelationInput
 }
 
 export type SecurityEventWhereUniqueInput = Prisma.AtLeast<{
@@ -191,15 +207,20 @@ export type SecurityEventWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.SecurityEventWhereInput[]
   NOT?: Prisma.SecurityEventWhereInput | Prisma.SecurityEventWhereInput[]
   userId?: Prisma.UuidNullableFilter<"SecurityEvent"> | string | null
+  actorUserId?: Prisma.UuidNullableFilter<"SecurityEvent"> | string | null
   event?: Prisma.StringFilter<"SecurityEvent"> | string
+  details?: Prisma.JsonNullableFilter<"SecurityEvent">
   createdAt?: Prisma.DateTimeFilter<"SecurityEvent"> | Date | string
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  actor?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
 
 export type SecurityEventOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
+  actorUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   event?: Prisma.SortOrder
+  details?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.SecurityEventCountOrderByAggregateInput
   _max?: Prisma.SecurityEventMaxOrderByAggregateInput
@@ -212,55 +233,70 @@ export type SecurityEventScalarWhereWithAggregatesInput = {
   NOT?: Prisma.SecurityEventScalarWhereWithAggregatesInput | Prisma.SecurityEventScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"SecurityEvent"> | string
   userId?: Prisma.UuidNullableWithAggregatesFilter<"SecurityEvent"> | string | null
+  actorUserId?: Prisma.UuidNullableWithAggregatesFilter<"SecurityEvent"> | string | null
   event?: Prisma.StringWithAggregatesFilter<"SecurityEvent"> | string
+  details?: Prisma.JsonNullableWithAggregatesFilter<"SecurityEvent">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SecurityEvent"> | Date | string
 }
 
 export type SecurityEventCreateInput = {
   id?: string
   event: string
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutSecurityEventsInput
+  actor?: Prisma.UserCreateNestedOneWithoutSecurityEventsAsActorInput
 }
 
 export type SecurityEventUncheckedCreateInput = {
   id?: string
   userId?: string | null
+  actorUserId?: string | null
   event: string
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
 export type SecurityEventUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   event?: Prisma.StringFieldUpdateOperationsInput | string
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutSecurityEventsNestedInput
+  actor?: Prisma.UserUpdateOneWithoutSecurityEventsAsActorNestedInput
 }
 
 export type SecurityEventUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   event?: Prisma.StringFieldUpdateOperationsInput | string
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type SecurityEventCreateManyInput = {
   id?: string
   userId?: string | null
+  actorUserId?: string | null
   event: string
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
 export type SecurityEventUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   event?: Prisma.StringFieldUpdateOperationsInput | string
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type SecurityEventUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   event?: Prisma.StringFieldUpdateOperationsInput | string
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -277,13 +313,16 @@ export type SecurityEventOrderByRelationAggregateInput = {
 export type SecurityEventCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  actorUserId?: Prisma.SortOrder
   event?: Prisma.SortOrder
+  details?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type SecurityEventMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  actorUserId?: Prisma.SortOrder
   event?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -291,6 +330,7 @@ export type SecurityEventMaxOrderByAggregateInput = {
 export type SecurityEventMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
+  actorUserId?: Prisma.SortOrder
   event?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -302,10 +342,24 @@ export type SecurityEventCreateNestedManyWithoutUserInput = {
   connect?: Prisma.SecurityEventWhereUniqueInput | Prisma.SecurityEventWhereUniqueInput[]
 }
 
+export type SecurityEventCreateNestedManyWithoutActorInput = {
+  create?: Prisma.XOR<Prisma.SecurityEventCreateWithoutActorInput, Prisma.SecurityEventUncheckedCreateWithoutActorInput> | Prisma.SecurityEventCreateWithoutActorInput[] | Prisma.SecurityEventUncheckedCreateWithoutActorInput[]
+  connectOrCreate?: Prisma.SecurityEventCreateOrConnectWithoutActorInput | Prisma.SecurityEventCreateOrConnectWithoutActorInput[]
+  createMany?: Prisma.SecurityEventCreateManyActorInputEnvelope
+  connect?: Prisma.SecurityEventWhereUniqueInput | Prisma.SecurityEventWhereUniqueInput[]
+}
+
 export type SecurityEventUncheckedCreateNestedManyWithoutUserInput = {
   create?: Prisma.XOR<Prisma.SecurityEventCreateWithoutUserInput, Prisma.SecurityEventUncheckedCreateWithoutUserInput> | Prisma.SecurityEventCreateWithoutUserInput[] | Prisma.SecurityEventUncheckedCreateWithoutUserInput[]
   connectOrCreate?: Prisma.SecurityEventCreateOrConnectWithoutUserInput | Prisma.SecurityEventCreateOrConnectWithoutUserInput[]
   createMany?: Prisma.SecurityEventCreateManyUserInputEnvelope
+  connect?: Prisma.SecurityEventWhereUniqueInput | Prisma.SecurityEventWhereUniqueInput[]
+}
+
+export type SecurityEventUncheckedCreateNestedManyWithoutActorInput = {
+  create?: Prisma.XOR<Prisma.SecurityEventCreateWithoutActorInput, Prisma.SecurityEventUncheckedCreateWithoutActorInput> | Prisma.SecurityEventCreateWithoutActorInput[] | Prisma.SecurityEventUncheckedCreateWithoutActorInput[]
+  connectOrCreate?: Prisma.SecurityEventCreateOrConnectWithoutActorInput | Prisma.SecurityEventCreateOrConnectWithoutActorInput[]
+  createMany?: Prisma.SecurityEventCreateManyActorInputEnvelope
   connect?: Prisma.SecurityEventWhereUniqueInput | Prisma.SecurityEventWhereUniqueInput[]
 }
 
@@ -323,6 +377,20 @@ export type SecurityEventUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.SecurityEventScalarWhereInput | Prisma.SecurityEventScalarWhereInput[]
 }
 
+export type SecurityEventUpdateManyWithoutActorNestedInput = {
+  create?: Prisma.XOR<Prisma.SecurityEventCreateWithoutActorInput, Prisma.SecurityEventUncheckedCreateWithoutActorInput> | Prisma.SecurityEventCreateWithoutActorInput[] | Prisma.SecurityEventUncheckedCreateWithoutActorInput[]
+  connectOrCreate?: Prisma.SecurityEventCreateOrConnectWithoutActorInput | Prisma.SecurityEventCreateOrConnectWithoutActorInput[]
+  upsert?: Prisma.SecurityEventUpsertWithWhereUniqueWithoutActorInput | Prisma.SecurityEventUpsertWithWhereUniqueWithoutActorInput[]
+  createMany?: Prisma.SecurityEventCreateManyActorInputEnvelope
+  set?: Prisma.SecurityEventWhereUniqueInput | Prisma.SecurityEventWhereUniqueInput[]
+  disconnect?: Prisma.SecurityEventWhereUniqueInput | Prisma.SecurityEventWhereUniqueInput[]
+  delete?: Prisma.SecurityEventWhereUniqueInput | Prisma.SecurityEventWhereUniqueInput[]
+  connect?: Prisma.SecurityEventWhereUniqueInput | Prisma.SecurityEventWhereUniqueInput[]
+  update?: Prisma.SecurityEventUpdateWithWhereUniqueWithoutActorInput | Prisma.SecurityEventUpdateWithWhereUniqueWithoutActorInput[]
+  updateMany?: Prisma.SecurityEventUpdateManyWithWhereWithoutActorInput | Prisma.SecurityEventUpdateManyWithWhereWithoutActorInput[]
+  deleteMany?: Prisma.SecurityEventScalarWhereInput | Prisma.SecurityEventScalarWhereInput[]
+}
+
 export type SecurityEventUncheckedUpdateManyWithoutUserNestedInput = {
   create?: Prisma.XOR<Prisma.SecurityEventCreateWithoutUserInput, Prisma.SecurityEventUncheckedCreateWithoutUserInput> | Prisma.SecurityEventCreateWithoutUserInput[] | Prisma.SecurityEventUncheckedCreateWithoutUserInput[]
   connectOrCreate?: Prisma.SecurityEventCreateOrConnectWithoutUserInput | Prisma.SecurityEventCreateOrConnectWithoutUserInput[]
@@ -337,6 +405,20 @@ export type SecurityEventUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.SecurityEventScalarWhereInput | Prisma.SecurityEventScalarWhereInput[]
 }
 
+export type SecurityEventUncheckedUpdateManyWithoutActorNestedInput = {
+  create?: Prisma.XOR<Prisma.SecurityEventCreateWithoutActorInput, Prisma.SecurityEventUncheckedCreateWithoutActorInput> | Prisma.SecurityEventCreateWithoutActorInput[] | Prisma.SecurityEventUncheckedCreateWithoutActorInput[]
+  connectOrCreate?: Prisma.SecurityEventCreateOrConnectWithoutActorInput | Prisma.SecurityEventCreateOrConnectWithoutActorInput[]
+  upsert?: Prisma.SecurityEventUpsertWithWhereUniqueWithoutActorInput | Prisma.SecurityEventUpsertWithWhereUniqueWithoutActorInput[]
+  createMany?: Prisma.SecurityEventCreateManyActorInputEnvelope
+  set?: Prisma.SecurityEventWhereUniqueInput | Prisma.SecurityEventWhereUniqueInput[]
+  disconnect?: Prisma.SecurityEventWhereUniqueInput | Prisma.SecurityEventWhereUniqueInput[]
+  delete?: Prisma.SecurityEventWhereUniqueInput | Prisma.SecurityEventWhereUniqueInput[]
+  connect?: Prisma.SecurityEventWhereUniqueInput | Prisma.SecurityEventWhereUniqueInput[]
+  update?: Prisma.SecurityEventUpdateWithWhereUniqueWithoutActorInput | Prisma.SecurityEventUpdateWithWhereUniqueWithoutActorInput[]
+  updateMany?: Prisma.SecurityEventUpdateManyWithWhereWithoutActorInput | Prisma.SecurityEventUpdateManyWithWhereWithoutActorInput[]
+  deleteMany?: Prisma.SecurityEventScalarWhereInput | Prisma.SecurityEventScalarWhereInput[]
+}
+
 export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
 }
@@ -344,12 +426,16 @@ export type NullableStringFieldUpdateOperationsInput = {
 export type SecurityEventCreateWithoutUserInput = {
   id?: string
   event: string
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
+  actor?: Prisma.UserCreateNestedOneWithoutSecurityEventsAsActorInput
 }
 
 export type SecurityEventUncheckedCreateWithoutUserInput = {
   id?: string
+  actorUserId?: string | null
   event: string
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -360,6 +446,32 @@ export type SecurityEventCreateOrConnectWithoutUserInput = {
 
 export type SecurityEventCreateManyUserInputEnvelope = {
   data: Prisma.SecurityEventCreateManyUserInput | Prisma.SecurityEventCreateManyUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type SecurityEventCreateWithoutActorInput = {
+  id?: string
+  event: string
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  user?: Prisma.UserCreateNestedOneWithoutSecurityEventsInput
+}
+
+export type SecurityEventUncheckedCreateWithoutActorInput = {
+  id?: string
+  userId?: string | null
+  event: string
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+}
+
+export type SecurityEventCreateOrConnectWithoutActorInput = {
+  where: Prisma.SecurityEventWhereUniqueInput
+  create: Prisma.XOR<Prisma.SecurityEventCreateWithoutActorInput, Prisma.SecurityEventUncheckedCreateWithoutActorInput>
+}
+
+export type SecurityEventCreateManyActorInputEnvelope = {
+  data: Prisma.SecurityEventCreateManyActorInput | Prisma.SecurityEventCreateManyActorInput[]
   skipDuplicates?: boolean
 }
 
@@ -385,31 +497,89 @@ export type SecurityEventScalarWhereInput = {
   NOT?: Prisma.SecurityEventScalarWhereInput | Prisma.SecurityEventScalarWhereInput[]
   id?: Prisma.UuidFilter<"SecurityEvent"> | string
   userId?: Prisma.UuidNullableFilter<"SecurityEvent"> | string | null
+  actorUserId?: Prisma.UuidNullableFilter<"SecurityEvent"> | string | null
   event?: Prisma.StringFilter<"SecurityEvent"> | string
+  details?: Prisma.JsonNullableFilter<"SecurityEvent">
   createdAt?: Prisma.DateTimeFilter<"SecurityEvent"> | Date | string
+}
+
+export type SecurityEventUpsertWithWhereUniqueWithoutActorInput = {
+  where: Prisma.SecurityEventWhereUniqueInput
+  update: Prisma.XOR<Prisma.SecurityEventUpdateWithoutActorInput, Prisma.SecurityEventUncheckedUpdateWithoutActorInput>
+  create: Prisma.XOR<Prisma.SecurityEventCreateWithoutActorInput, Prisma.SecurityEventUncheckedCreateWithoutActorInput>
+}
+
+export type SecurityEventUpdateWithWhereUniqueWithoutActorInput = {
+  where: Prisma.SecurityEventWhereUniqueInput
+  data: Prisma.XOR<Prisma.SecurityEventUpdateWithoutActorInput, Prisma.SecurityEventUncheckedUpdateWithoutActorInput>
+}
+
+export type SecurityEventUpdateManyWithWhereWithoutActorInput = {
+  where: Prisma.SecurityEventScalarWhereInput
+  data: Prisma.XOR<Prisma.SecurityEventUpdateManyMutationInput, Prisma.SecurityEventUncheckedUpdateManyWithoutActorInput>
 }
 
 export type SecurityEventCreateManyUserInput = {
   id?: string
+  actorUserId?: string | null
   event: string
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+}
+
+export type SecurityEventCreateManyActorInput = {
+  id?: string
+  userId?: string | null
+  event: string
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
 export type SecurityEventUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   event?: Prisma.StringFieldUpdateOperationsInput | string
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  actor?: Prisma.UserUpdateOneWithoutSecurityEventsAsActorNestedInput
 }
 
 export type SecurityEventUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  actorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   event?: Prisma.StringFieldUpdateOperationsInput | string
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type SecurityEventUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  actorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   event?: Prisma.StringFieldUpdateOperationsInput | string
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type SecurityEventUpdateWithoutActorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  event?: Prisma.StringFieldUpdateOperationsInput | string
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneWithoutSecurityEventsNestedInput
+}
+
+export type SecurityEventUncheckedUpdateWithoutActorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  event?: Prisma.StringFieldUpdateOperationsInput | string
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type SecurityEventUncheckedUpdateManyWithoutActorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  event?: Prisma.StringFieldUpdateOperationsInput | string
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -418,54 +588,71 @@ export type SecurityEventUncheckedUpdateManyWithoutUserInput = {
 export type SecurityEventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  actorUserId?: boolean
   event?: boolean
+  details?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.SecurityEvent$userArgs<ExtArgs>
+  actor?: boolean | Prisma.SecurityEvent$actorArgs<ExtArgs>
 }, ExtArgs["result"]["securityEvent"]>
 
 export type SecurityEventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  actorUserId?: boolean
   event?: boolean
+  details?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.SecurityEvent$userArgs<ExtArgs>
+  actor?: boolean | Prisma.SecurityEvent$actorArgs<ExtArgs>
 }, ExtArgs["result"]["securityEvent"]>
 
 export type SecurityEventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
+  actorUserId?: boolean
   event?: boolean
+  details?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.SecurityEvent$userArgs<ExtArgs>
+  actor?: boolean | Prisma.SecurityEvent$actorArgs<ExtArgs>
 }, ExtArgs["result"]["securityEvent"]>
 
 export type SecurityEventSelectScalar = {
   id?: boolean
   userId?: boolean
+  actorUserId?: boolean
   event?: boolean
+  details?: boolean
   createdAt?: boolean
 }
 
-export type SecurityEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "event" | "createdAt", ExtArgs["result"]["securityEvent"]>
+export type SecurityEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "actorUserId" | "event" | "details" | "createdAt", ExtArgs["result"]["securityEvent"]>
 export type SecurityEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.SecurityEvent$userArgs<ExtArgs>
+  actor?: boolean | Prisma.SecurityEvent$actorArgs<ExtArgs>
 }
 export type SecurityEventIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.SecurityEvent$userArgs<ExtArgs>
+  actor?: boolean | Prisma.SecurityEvent$actorArgs<ExtArgs>
 }
 export type SecurityEventIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.SecurityEvent$userArgs<ExtArgs>
+  actor?: boolean | Prisma.SecurityEvent$actorArgs<ExtArgs>
 }
 
 export type $SecurityEventPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SecurityEvent"
   objects: {
     user: Prisma.$UserPayload<ExtArgs> | null
+    actor: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string | null
+    actorUserId: string | null
     event: string
+    details: runtime.JsonValue | null
     createdAt: Date
   }, ExtArgs["result"]["securityEvent"]>
   composites: {}
@@ -862,6 +1049,7 @@ readonly fields: SecurityEventFieldRefs;
 export interface Prisma__SecurityEventClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.SecurityEvent$userArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SecurityEvent$userArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  actor<T extends Prisma.SecurityEvent$actorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SecurityEvent$actorArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -893,7 +1081,9 @@ export interface Prisma__SecurityEventClient<T, Null = never, ExtArgs extends ru
 export interface SecurityEventFieldRefs {
   readonly id: Prisma.FieldRef<"SecurityEvent", 'String'>
   readonly userId: Prisma.FieldRef<"SecurityEvent", 'String'>
+  readonly actorUserId: Prisma.FieldRef<"SecurityEvent", 'String'>
   readonly event: Prisma.FieldRef<"SecurityEvent", 'String'>
+  readonly details: Prisma.FieldRef<"SecurityEvent", 'Json'>
   readonly createdAt: Prisma.FieldRef<"SecurityEvent", 'DateTime'>
 }
     
@@ -1299,6 +1489,25 @@ export type SecurityEventDeleteManyArgs<ExtArgs extends runtime.Types.Extensions
  * SecurityEvent.user
  */
 export type SecurityEvent$userArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * SecurityEvent.actor
+ */
+export type SecurityEvent$actorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the User
    */

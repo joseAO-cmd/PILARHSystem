@@ -32,22 +32,31 @@ async function main(): Promise<void> {
     await prisma.$connect();
     const existing = await prisma.user.findMany({
       where: { email: { in: accounts.map((account) => account.email) } },
-      select: { email: true },
+      select: { email: true, role: true, area: true },
     });
-    if (existing.length) {
-      throw new Error("La inicialización se detuvo: una o más cuentas ya existen. No se cambió ningún rol ni ámbito.");
+    for (const account of existing) {
+      const expected = accounts.find((candidate) => candidate.email === account.email);
+      if (!expected || account.role !== UserRole.administrador || account.area !== expected.area) {
+        throw new Error("La inicialización se detuvo: una cuenta configurada ya existe con un rol o ámbito distinto.");
+      }
     }
 
     const hasher = new PasswordHasherService();
-    const rows = await Promise.all(accounts.map(async (account) => ({
+    const missing = accounts.filter((account) => !existing.some((row) => row.email === account.email));
+    const rows = await Promise.all(missing.map(async (account) => ({
       email: account.email,
       passwordHash: await hasher.hash(account.password),
       role: UserRole.administrador,
       area: account.area,
       mustChangePassword: true,
     })));
-    await prisma.user.createMany({ data: rows });
-    console.info("Se inicializaron las cuentas administradoras CADE y PSDEL. El primer acceso exigirá cambiar ambas contraseñas.");
+    await prisma.$transaction(async (tx) => {
+      if (rows.length) await tx.user.createMany({ data: rows, skipDuplicates: true });
+      const verified = await tx.user.findMany({ where: { email: { in: accounts.map((account) => account.email) } }, select: { email: true, role: true, area: true } });
+      const allConfigured = accounts.every((expected) => verified.some((actual) => actual.email === expected.email && actual.role === UserRole.administrador && actual.area === expected.area));
+      if (!allConfigured) throw new Error("La inicialización no pudo verificar las cuentas de área.");
+    });
+    console.info("Las cuentas administradoras CADE y PSDEL están verificadas. Las cuentas nuevas requerirán cambio de contraseña al iniciar sesión.");
   } finally {
     await prisma.$disconnect();
   }

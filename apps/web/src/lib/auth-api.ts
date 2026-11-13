@@ -6,7 +6,27 @@ export type SignedInUser = {
   mustChangePassword: boolean;
 };
 
+export type ManagedAccount = {
+  id: string;
+  email: string;
+  role: "administrador" | "user";
+  area: "CADE" | "PSDEL";
+  isActive: boolean;
+  mustChangePassword: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type AccountPage = { items: ManagedAccount[]; total: number; page: number; pageSize: number };
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8101/api";
+
+export class ApiRequestError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+    this.name = "ApiRequestError";
+  }
+}
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -24,7 +44,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     const message = payload && typeof payload === "object" && "message" in payload && typeof payload.message === "string"
       ? payload.message
       : "No se pudo completar la solicitud.";
-    throw new Error(message);
+    throw new ApiRequestError(message, response.status);
   }
   return payload as T;
 }
@@ -46,4 +66,16 @@ export const authApi = {
   }),
   changePassword: (path: "/auth/password/first-change" | "/auth/password/change", currentPassword: string, newPassword: string) =>
     request<{ user: SignedInUser }>(path, { method: "POST", body: JSON.stringify({ currentPassword, newPassword }) }),
+  listAccounts: (search: string, status: "all" | "active" | "inactive", page: number) => {
+    const query = new URLSearchParams({ search, status, page: String(page) });
+    return request<AccountPage>(`/admin/accounts?${query.toString()}`);
+  },
+  createAccount: (email: string) => request<{ account: ManagedAccount; temporaryPassword: string }>("/admin/accounts", {
+    method: "POST", body: JSON.stringify({ email }),
+  }),
+  updateAccountEmail: (id: string, email: string) => request<ManagedAccount>(`/admin/accounts/${id}`, {
+    method: "PATCH", body: JSON.stringify({ email }),
+  }),
+  setAccountActive: (id: string, active: boolean) => request<ManagedAccount>(`/admin/accounts/${id}/${active ? "reactivate" : "disable"}`, { method: "POST" }),
+  resetAccountPassword: (id: string) => request<{ account: ManagedAccount; temporaryPassword: string }>(`/admin/accounts/${id}/reset-password`, { method: "POST" }),
 };

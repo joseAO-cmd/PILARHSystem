@@ -620,6 +620,86 @@
   margin: 0;
 }
 
+.account-management {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.account-management .page-header {
+  margin-bottom: 0;
+}
+
+.account-create-form,
+.account-filters {
+  display: grid;
+  grid-template-columns: minmax(15rem, 1fr) auto;
+  align-items: end;
+  gap: 0.875rem;
+  margin-top: 1.125rem;
+}
+
+.account-filters {
+  grid-template-columns: minmax(12rem, 1fr) minmax(10rem, 0.35fr) auto;
+  margin-bottom: 1.125rem;
+}
+
+.account-list-heading,
+.account-pagination,
+.account-credential-value {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.account-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-width: 15rem;
+}
+
+.account-row-actions .button {
+  min-height: 2.5rem;
+  padding-inline: 0.625rem;
+  font-size: 0.8125rem;
+}
+
+.status-active {
+  color: var(--color-success);
+}
+
+.status-inactive {
+  color: var(--color-danger);
+}
+
+.account-pagination {
+  justify-content: center;
+  margin-top: 1rem;
+  color: var(--color-text-muted);
+}
+
+.account-credential-panel {
+  border-color: var(--color-warning);
+}
+
+.account-credential-value {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+.account-credential-value code {
+  overflow-wrap: anywhere;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+}
+
 @media (max-width: 767px) {
   .site-header {
     min-height: 4rem;
@@ -723,6 +803,17 @@
 
   .action-row > * {
     width: 100%;
+  }
+
+  .account-create-form,
+  .account-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .account-list-heading,
+  .account-pagination {
+    align-items: stretch;
+    flex-direction: column;
   }
 
   .auth-form-actions {

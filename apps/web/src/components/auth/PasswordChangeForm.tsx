@@ -6,11 +6,13 @@ import { authApi } from "@/lib/auth-api";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Notice } from "@/components/ui/Notice";
+import { useAuthSession } from "@/components/layout/AuthSessionProvider";
 
 type PasswordChangeFormProps = { firstAccess: boolean; returnTo?: string };
 
 export function PasswordChangeForm({ firstAccess, returnTo = "/" }: PasswordChangeFormProps) {
   const router = useRouter();
+  const { signIn } = useAuthSession();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -30,7 +32,8 @@ export function PasswordChangeForm({ firstAccess, returnTo = "/" }: PasswordChan
     }
     setSubmitting(true);
     try {
-      await authApi.changePassword(firstAccess ? "/auth/password/first-change" : "/auth/password/change", currentPassword, newPassword);
+      const result = await authApi.changePassword(firstAccess ? "/auth/password/first-change" : "/auth/password/change", currentPassword, newPassword);
+      signIn(result.user);
       setCurrentPassword("");
       setNewPassword("");
       setConfirmation("");

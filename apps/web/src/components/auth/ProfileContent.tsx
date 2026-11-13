@@ -29,7 +29,7 @@ export function ProfileContent() {
           <div><dt>Rol</dt><dd>{user.role === "administrador" ? "Administrador" : "Usuario"}</dd></div>
           <div><dt>Ámbito</dt><dd>{user.area}</dd></div>
         </dl>
-        {user.role === "user" ? <Notice title="Recuperación de contraseña">Para cambiar tu contraseña, usa el flujo institucional de recuperación.</Notice> : null}
+        {user.role === "user" ? <Notice title="Restablecimiento de contraseña">Si necesitas una contraseña nueva, solicítala al administrador de tu ámbito. Al iniciar sesión tendrás que reemplazar la contraseña temporal.</Notice> : null}
       </section>
       {user.role === "administrador" ? <PasswordChangeForm firstAccess={false} returnTo="/perfil" /> : null}
       <div className="action-row"><Link className="button button-secondary" href="/">Volver al inicio</Link></div>

@@ -9,7 +9,7 @@ type SessionState =
   | { status: "unavailable"; user: null }
   | { status: "authenticated"; user: SignedInUser };
 
-type AuthSessionContextValue = SessionState & { refresh: () => Promise<void>; signOut: () => Promise<void> };
+type AuthSessionContextValue = SessionState & { refresh: () => Promise<void>; signIn: (user: SignedInUser) => void; signOut: () => Promise<void> };
 
 const AuthSessionContext = createContext<AuthSessionContextValue | null>(null);
 
@@ -34,8 +34,12 @@ export function AuthSessionProvider({ children }: { children: ReactNode }) {
     setSession({ status: "anonymous", user: null });
   }, []);
 
+  const signIn = useCallback((user: SignedInUser) => {
+    setSession({ status: "authenticated", user });
+  }, []);
+
   return (
-    <AuthSessionContext.Provider value={{ ...session, refresh, signOut }}>
+    <AuthSessionContext.Provider value={{ ...session, refresh, signIn, signOut }}>
       {children}
     </AuthSessionContext.Provider>
   );

@@ -37,6 +37,7 @@ model User {
   sessions              UserSession[]
   passwordResetTokens   PasswordResetToken[]
   securityEvents        SecurityEvent[]
+  securityEventsAsActor SecurityEvent[] @relation("SecurityEventActor")
 
   @@map("users")
 }
@@ -74,11 +75,15 @@ model PasswordResetToken {
 model SecurityEvent {
   id        String    @id @default(uuid()) @db.Uuid
   userId    String?   @map("user_id") @db.Uuid
+  actorUserId String? @map("actor_user_id") @db.Uuid
   event     String    @db.VarChar(48)
+  details   Json?
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   user      User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  actor     User?     @relation("SecurityEventActor", fields: [actorUserId], references: [id], onDelete: SetNull)
 
   @@index([userId, createdAt])
   @@index([event, createdAt])
+  @@index([actorUserId, createdAt])
   @@map("security_events")
 }

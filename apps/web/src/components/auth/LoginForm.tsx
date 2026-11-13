@@ -3,17 +3,19 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { authApi } from "@/lib/auth-api";
+import { ApiRequestError, authApi } from "@/lib/auth-api";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Notice } from "@/components/ui/Notice";
+import { useAuthSession } from "@/components/layout/AuthSessionProvider";
 
 export function LoginForm({ nextPath = "/" }: { nextPath?: string }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<"credentials" | "service" | null>(null);
+  const [error, setError] = useState<"credentials" | "service" | "rate-limit" | null>(null);
+  const { signIn } = useAuthSession();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -21,6 +23,7 @@ export function LoginForm({ nextPath = "/" }: { nextPath?: string }) {
     setLoading(true);
     try {
       const result = await authApi.login(email, password);
+      signIn(result.user);
       setPassword("");
       const destination = result.user.mustChangePassword
         ? `/cambiar-contrasena?next=${encodeURIComponent(nextPath)}`
@@ -29,7 +32,9 @@ export function LoginForm({ nextPath = "/" }: { nextPath?: string }) {
       router.refresh();
     } catch (cause) {
       setPassword("");
-      setError(cause instanceof TypeError ? "service" : "credentials");
+      setError(cause instanceof ApiRequestError
+        ? cause.status === 429 ? "rate-limit" : cause.status === 401 ? "credentials" : "service"
+        : cause instanceof TypeError ? "service" : "credentials");
     } finally {
       setLoading(false);
     }
@@ -41,6 +46,7 @@ export function LoginForm({ nextPath = "/" }: { nextPath?: string }) {
       <h1 className="page-title">Iniciar sesión</h1>
       <p className="page-description">Usa las credenciales que te proporcionó el administrador de tu ámbito.</p>
       {error === "credentials" ? <Notice tone="error" title="No se pudo iniciar sesión" announce>Revisa el correo y la contraseña e inténtalo de nuevo.</Notice> : null}
+      {error === "rate-limit" ? <Notice tone="warning" title="Demasiados intentos" announce>Se alcanzó el límite de seguridad. Espera 15 minutos antes de volver a intentarlo. Si el acceso funciona, el primer ingreso te llevará al cambio de contraseña temporal.</Notice> : null}
       {error === "service" ? <Notice tone="error" title="Servicio temporalmente no disponible" announce>No se pudo conectar con el servicio de acceso. Inténtalo más tarde.</Notice> : null}
       <form className="auth-form" onSubmit={handleSubmit}>
         <FormField

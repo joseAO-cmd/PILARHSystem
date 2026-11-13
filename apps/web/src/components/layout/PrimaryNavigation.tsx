@@ -26,6 +26,7 @@ export function PrimaryNavigation() {
           ) : (
             <li><Link className="nav-link" href="/login" aria-current={currentPath === "/login" ? "page" : undefined}>Iniciar sesión</Link></li>
           )}
+          {authenticated && user.role === "administrador" ? <li><Link className="nav-link" href="/administracion/usuarios" aria-current={currentPath.startsWith("/administracion/usuarios") ? "page" : undefined}>Cuentas de usuario</Link></li> : null}
           {authenticated ? <li><SignOutButton /></li> : null}
         </ul>
       </div>

@@ -6,6 +6,7 @@ import { AuthSessionGuard } from "./modules/auth/auth-session.guard.js";
 import { CsrfGuard } from "./modules/auth/csrf.guard.js";
 import { PrismaModule } from "./infrastructure/database/prisma.module.js";
 import { StatusModule } from "./modules/status/status.module.js";
+import { AccountsModule } from "./modules/accounts/accounts.module.js";
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { StatusModule } from "./modules/status/status.module.js";
     PrismaModule,
     AuthModule,
     StatusModule,
+    AccountsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
