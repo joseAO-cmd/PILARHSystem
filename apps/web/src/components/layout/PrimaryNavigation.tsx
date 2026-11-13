@@ -46,8 +46,11 @@ export function PrimaryNavigation() {
         </ul>
       </div> : null}
       {hasModules ? <div>
-        <p className="sidebar-label">Próximamente</p>
-        <ul className="nav-list" aria-label="Módulos en próximos sprints"><li className="nav-soon"><span>Consulta y análisis</span><small>En desarrollo</small></li><li className="nav-soon"><span>Grupos y evidencias</span><small>En desarrollo</small></li></ul>
+        <p className="sidebar-label">Consulta y análisis</p>
+        <ul className="nav-list" aria-label="Consulta y análisis">
+          <li><Link className="nav-link" href="/consultas" aria-current={currentPath === "/consultas" ? "page" : undefined}>Consultar registros</Link></li>
+          <li><Link className="nav-link" href="/analisis" aria-current={currentPath === "/analisis" ? "page" : undefined}>Análisis y reportes</Link></li>
+        </ul>
       </div> : null}
       <p className="sidebar-note">{authenticated ? user.area === "PSDEL" ? "PSDEL · Módulos pendientes de contexto funcional." : `Sesión activa · ${user.area}` : "El rol y el ámbito sólo aparecen después de validar la sesión."}</p>
       {authenticated ? <div className="sidebar-account-links">

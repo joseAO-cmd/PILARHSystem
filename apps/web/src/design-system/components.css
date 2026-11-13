@@ -414,6 +414,17 @@
   margin-top: 1rem;
 }
 
+.analysis-metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.analysis-metric-value {
+  color: var(--color-text) !important;
+  font-size: 1.75rem !important;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
 .architecture-card {
   display: grid;
   align-content: start;
@@ -1044,6 +1055,10 @@
     grid-template-columns: 1fr;
   }
 
+  .analysis-metrics {
+    grid-template-columns: 1fr;
+  }
+
   .action-row > * {
     width: 100%;
   }
@@ -1091,6 +1106,10 @@
   }
 
   .architecture-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .analysis-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
