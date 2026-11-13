@@ -1,0 +1,209 @@
+import { Transform } from "class-transformer";
+import { ArrayMaxSize, IsArray, IsBoolean, IsDateString, IsEmail, IsEnum, IsIn, IsInt, IsNumber, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from "class-validator";
+import { ActivityStatus, CatalogType, ParticipationStatus, PersonStatus, ProjectStatus } from "../../generated/prisma/client.js";
+
+const clean = ({ value }: { value: unknown }) => typeof value === "string" ? value.trim().normalize("NFC") : value;
+
+export class RegistryListQueryDto {
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(100)
+  search = "";
+  @IsOptional() @IsIn(["all", "active", "inactive"])
+  status: "all" | "active" | "inactive" = "all";
+  @IsOptional() @IsUUID()
+  projectId?: string;
+  @IsOptional() @Transform(({ value }) => Number(value ?? 1)) @IsInt() @Min(1) @Max(10000)
+  page = 1;
+}
+
+export class ProjectWriteDto {
+  @Transform(clean) @IsString() @MinLength(2) @MaxLength(255)
+  name!: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(80)
+  code?: string;
+  @Transform(clean) @IsString() @MinLength(2) @MaxLength(255)
+  implementingOrganization!: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  donor?: string;
+  @IsDateString()
+  startDate!: string;
+  @IsOptional() @IsDateString()
+  endDate?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(10000)
+  generalObjective?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(10000)
+  targetPopulation?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(10000)
+  geographicCoverage?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  monitoringLead?: string;
+}
+
+export class CatalogWriteDto {
+  @IsEnum(CatalogType)
+  type!: CatalogType;
+  @Transform(clean) @IsString() @MinLength(1) @MaxLength(120)
+  name!: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  value?: string;
+  @Transform(({ value }) => Number(value ?? 0)) @IsInt() @Min(0) @Max(10000)
+  sortOrder = 0;
+}
+
+export class CatalogListQueryDto {
+  @IsOptional() @IsEnum(CatalogType)
+  type?: CatalogType;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(100)
+  search = "";
+}
+
+export class PersonWriteDto {
+  @Transform(clean) @IsString() @MinLength(1) @MaxLength(255)
+  firstNames!: string;
+  @Transform(clean) @IsString() @MinLength(1) @MaxLength(255)
+  lastNames!: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(40)
+  nationalId?: string;
+  @IsOptional() @IsUUID()
+  sexCatalogId?: string;
+  @IsOptional() @IsDateString()
+  birthDate?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  ethnicGroup?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  disability?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(80)
+  phone?: string;
+  @IsOptional() @Transform(({ value }) => typeof value === "string" ? value.trim().normalize("NFC").toLowerCase() : value) @IsEmail() @MaxLength(254)
+  email?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  department?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  municipality?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  village?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  hamlet?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  community?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  organization?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  jobRole?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(10000)
+  observations?: string;
+  @IsOptional() @IsArray() @ArrayMaxSize(500) @IsUUID("all", { each: true })
+  assignedUserIds?: string[];
+}
+
+export class ActivityWriteDto {
+  @IsUUID()
+  projectId!: string;
+  @IsDateString()
+  activityDate!: string;
+  @IsOptional() @Matches(/^(?:[01]\d|2[0-3]):[0-5]\d$/)
+  startTime?: string;
+  @IsOptional() @Matches(/^(?:[01]\d|2[0-3]):[0-5]\d$/)
+  endTime?: string;
+  @Transform(clean) @IsString() @MinLength(1) @MaxLength(255)
+  leadTechnician!: string;
+  @IsOptional() @IsArray() @ArrayMaxSize(30) @IsString({ each: true }) @MaxLength(255, { each: true })
+  fieldTechnicians?: string[];
+  @IsOptional() @IsUUID()
+  typeCatalogId?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  component?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  result?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  operationalPlanActivity?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  thematicArea?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  topic?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  subtopic?: string;
+  @IsOptional() @IsUUID()
+  modalityCatalogId?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  methodology?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  department?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  municipality?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  village?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  hamlet?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  community?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  microbasin?: string;
+  @IsOptional() @Transform(({ value }) => typeof value === "string" || typeof value === "number" ? Number(value) : value) @IsNumber() @Min(-90) @Max(90)
+  latitude?: number;
+  @IsOptional() @Transform(({ value }) => typeof value === "string" || typeof value === "number" ? Number(value) : value) @IsNumber() @Min(-180) @Max(180)
+  longitude?: number;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(10000)
+  objective?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(30000)
+  description?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(10000)
+  observations?: string;
+  @IsOptional() @IsArray() @ArrayMaxSize(500) @IsUUID("all", { each: true })
+  assignedUserIds?: string[];
+}
+
+export class ParticipationWriteDto {
+  @IsUUID()
+  personId!: string;
+  @IsDateString()
+  participationDate!: string;
+  @IsOptional() @IsBoolean()
+  attended?: boolean;
+  @IsOptional() @IsBoolean()
+  signatureRecorded?: boolean;
+  @IsOptional() @IsBoolean()
+  duplicateConfirmed?: boolean;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(500)
+  duplicateReason?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  organization?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  jobRole?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(10000)
+  observations?: string;
+}
+
+export class ParticipationUpdateDto {
+  @IsOptional() @IsDateString()
+  participationDate?: string;
+  @IsOptional() @IsBoolean()
+  attended?: boolean;
+  @IsOptional() @IsBoolean()
+  signatureRecorded?: boolean;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  organization?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  jobRole?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(10000)
+  observations?: string;
+}
+
+export class ActivityStateDto {
+  @IsEnum(ActivityStatus)
+  status!: ActivityStatus;
+}
+
+export class ProjectCloseDto {
+  @IsEnum(ProjectStatus)
+  status!: ProjectStatus;
+}
+
+export class PersonStateDto {
+  @IsEnum(PersonStatus)
+  status!: PersonStatus;
+}
+
+export class ParticipationStateDto {
+  @IsEnum(ParticipationStatus)
+  status!: ParticipationStatus;
+}

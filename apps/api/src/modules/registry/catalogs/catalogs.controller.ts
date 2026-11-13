@@ -1,0 +1,40 @@
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from "@nestjs/common";
+import { CurrentUser, Roles } from "../../auth/auth.decorators.js";
+import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
+import { UserRole } from "../../../generated/prisma/client.js";
+import { CatalogListQueryDto, CatalogWriteDto } from "../registry.dto.js";
+import { CatalogsService } from "./catalogs.service.js";
+
+@Controller("catalogs")
+export class CatalogsController {
+  constructor(private readonly catalogs: CatalogsService) {}
+
+  @Get()
+  list(@CurrentUser() principal: AuthenticatedPrincipal, @Query() query: CatalogListQueryDto) {
+    return this.catalogs.list(principal, query);
+  }
+
+  @Post()
+  @Roles(UserRole.administrador)
+  create(@CurrentUser() principal: AuthenticatedPrincipal, @Body() body: CatalogWriteDto) {
+    return this.catalogs.create(principal, body);
+  }
+
+  @Patch(":id")
+  @Roles(UserRole.administrador)
+  update(@CurrentUser() principal: AuthenticatedPrincipal, @Param("id", ParseUUIDPipe) id: string, @Body() body: CatalogWriteDto) {
+    return this.catalogs.update(principal, id, body);
+  }
+
+  @Post(":id/deactivate")
+  @Roles(UserRole.administrador)
+  deactivate(@CurrentUser() principal: AuthenticatedPrincipal, @Param("id", ParseUUIDPipe) id: string) {
+    return this.catalogs.setActive(principal, id, false);
+  }
+
+  @Post(":id/activate")
+  @Roles(UserRole.administrador)
+  activate(@CurrentUser() principal: AuthenticatedPrincipal, @Param("id", ParseUUIDPipe) id: string) {
+    return this.catalogs.setActive(principal, id, true);
+  }
+}

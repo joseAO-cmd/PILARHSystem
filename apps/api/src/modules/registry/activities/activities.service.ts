@@ -1,0 +1,283 @@
+import { ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { ActivityStatus, CatalogType, ParticipationStatus, PersonStatus, UserRole } from "../../../generated/prisma/client.js";
+import { PrismaService } from "../../../infrastructure/database/prisma.service.js";
+import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
+import { RecordAccessPolicy } from "../../auth/record-access.policy.js";
+import { AuditLogService } from "../common/audit-log.service.js";
+import { activityAccessWhere, isUniqueViolation, opaqueCode, personAccessWhere } from "../common/access-filters.js";
+import type { ActivityWriteDto, ParticipationUpdateDto, ParticipationWriteDto, RegistryListQueryDto } from "../registry.dto.js";
+
+const activitySelect = {
+  id: true, area: true, activityCode: true, projectId: true, project: { select: { name: true, code: true } },
+  activityDate: true, startTime: true, endTime: true, leadTechnician: true, fieldTechnicians: true,
+  typeCatalogId: true, type: { select: { name: true } }, component: true, result: true,
+  operationalPlanActivity: true, thematicArea: true, topic: true, subtopic: true,
+  modalityCatalogId: true, modality: { select: { name: true } }, methodology: true,
+  department: true, municipality: true, village: true, hamlet: true, community: true, microbasin: true,
+  latitude: true, longitude: true, objective: true, description: true, observations: true,
+  status: true, createdById: true, createdAt: true, updatedAt: true,
+  assignments: { select: { userId: true } },
+} as const;
+
+const participationSelect = {
+  id: true, area: true, participationCode: true, activityId: true, personId: true,
+  participationDate: true, attended: true, signatureRecorded: true, duplicateConfirmed: true,
+  duplicateReason: true, status: true, organization: true, jobRole: true, observations: true,
+  createdById: true, createdAt: true, updatedAt: true,
+  person: { select: { personCode: true, firstNames: true, lastNames: true, nationalId: true, organization: true, jobRole: true } },
+} as const;
+
+@Injectable()
+export class ActivitiesService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditLogService,
+    private readonly accessPolicy: RecordAccessPolicy,
+  ) {}
+
+  async list(principal: AuthenticatedPrincipal, query: RegistryListQueryDto) {
+    const search = query.search.trim();
+    const status = query.status === "active" ? ActivityStatus.active : query.status === "inactive" ? ActivityStatus.cancelled : undefined;
+    const where = {
+      AND: [activityAccessWhere(principal),
+        ...(query.projectId ? [{ projectId: query.projectId, area: principal.area }] : []),
+        ...(status ? [{ status }] : []),
+        ...(search ? [{ OR: [
+          { activityCode: { contains: search, mode: "insensitive" as const } },
+          { leadTechnician: { contains: search, mode: "insensitive" as const } },
+          { topic: { contains: search, mode: "insensitive" as const } },
+        ] }] : []),
+      ],
+    };
+    const pageSize = 20;
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.activity.findMany({ where, select: activitySelect, orderBy: [{ activityDate: "desc" }, { activityCode: "asc" }], skip: (query.page - 1) * pageSize, take: pageSize }),
+      this.prisma.activity.count({ where }),
+    ]);
+    return { items, total, page: query.page, pageSize };
+  }
+
+  async get(principal: AuthenticatedPrincipal, id: string) {
+    const activity = await this.prisma.activity.findFirst({ where: { AND: [activityAccessWhere(principal), { id, area: principal.area }] }, select: activitySelect });
+    if (!activity) throw new NotFoundException("No se encontró la actividad entre tus registros autorizados.");
+    this.assertReadable(principal, activity);
+    return activity;
+  }
+
+  async create(principal: AuthenticatedPrincipal, input: ActivityWriteDto) {
+    this.validateTimes(input.startTime, input.endTime);
+    await this.validateProject(principal, input.projectId);
+    await this.validateCatalog(principal, input.typeCatalogId, CatalogType.activity_type);
+    await this.validateCatalog(principal, input.modalityCatalogId, CatalogType.modality);
+    const assignments = await this.validateAssignments(principal, input.assignedUserIds);
+    const data = this.activityData(input);
+    return this.prisma.$transaction(async (tx) => {
+      const created = await tx.activity.create({
+        data: {
+          ...data, area: principal.area, activityCode: opaqueCode("ACT"), projectId: input.projectId,
+          status: ActivityStatus.draft, createdById: principal.id,
+        },
+        select: activitySelect,
+      });
+      if (assignments.length) await tx.activityAssignment.createMany({ data: assignments.map((userId) => ({ activityId: created.id, area: principal.area, userId })) });
+      const activity = await tx.activity.findUniqueOrThrow({ where: { id: created.id }, select: activitySelect });
+      await this.audit.record(tx, principal, "activity", activity.id, "created", [...Object.keys(data), "projectId", "status"]);
+      return activity;
+    }).catch((error: unknown) => {
+      if (isUniqueViolation(error)) throw new ConflictException("No se pudo generar un código de actividad único. Vuelve a guardar el borrador.");
+      throw error;
+    });
+  }
+
+  async update(principal: AuthenticatedPrincipal, id: string, input: ActivityWriteDto) {
+    const current = await this.prisma.activity.findFirst({ where: { AND: [activityAccessWhere(principal), { id, area: principal.area }] }, include: { assignments: true, project: true } });
+    if (!current) throw new NotFoundException("No se encontró la actividad entre tus registros autorizados.");
+    this.assertEditable(principal, current);
+    if (current.status === ActivityStatus.cancelled) throw new ForbiddenException("Una actividad anulada conserva su historial y no puede editarse.");
+    if (current.project.status !== "active") throw new ForbiddenException("No se puede editar una actividad cuyo proyecto está cerrado.");
+    this.validateTimes(input.startTime, input.endTime);
+    await this.validateProject(principal, input.projectId);
+    await this.validateCatalog(principal, input.typeCatalogId, CatalogType.activity_type, current.typeCatalogId);
+    await this.validateCatalog(principal, input.modalityCatalogId, CatalogType.modality, current.modalityCatalogId);
+    const assignments = input.assignedUserIds === undefined ? undefined : await this.validateAssignments(principal, input.assignedUserIds);
+    const data = this.activityData(input);
+    return this.prisma.$transaction(async (tx) => {
+      await tx.activity.update({ where: { id, area: principal.area }, data: { ...data, projectId: input.projectId, updatedById: principal.id } });
+      if (assignments) {
+        await tx.activityAssignment.deleteMany({ where: { activityId: id, area: principal.area } });
+        if (assignments.length) await tx.activityAssignment.createMany({ data: assignments.map((userId) => ({ activityId: id, area: principal.area, userId })) });
+      }
+      await this.audit.record(tx, principal, "activity", id, "updated", [...Object.keys(data), "projectId", ...(assignments ? ["assignments"] : [])]);
+      return tx.activity.findUniqueOrThrow({ where: { id }, select: activitySelect });
+    });
+  }
+
+  async setStatus(principal: AuthenticatedPrincipal, id: string, status: ActivityStatus) {
+    const current = await this.prisma.activity.findFirst({ where: { AND: [activityAccessWhere(principal), { id, area: principal.area }] }, include: { assignments: true, project: true } });
+    if (!current) throw new NotFoundException("No se encontró la actividad entre tus registros autorizados.");
+    this.assertEditable(principal, current);
+    if (current.status === ActivityStatus.cancelled) throw new ForbiddenException("Una actividad anulada no se puede reactivar.");
+    if (status === ActivityStatus.active && current.project.status !== "active") throw new ConflictException("No se puede publicar una actividad de un proyecto cerrado.");
+    return this.prisma.$transaction(async (tx) => {
+      const activity = await tx.activity.update({ where: { id, area: principal.area }, data: { status, updatedById: principal.id }, select: activitySelect });
+      await this.audit.record(tx, principal, "activity", id, status === ActivityStatus.cancelled ? "cancelled" : status === ActivityStatus.active ? "published" : "saved_as_draft", ["status"]);
+      return activity;
+    });
+  }
+
+  async listParticipations(principal: AuthenticatedPrincipal, activityId: string) {
+    const activity = await this.getAccessibleActivity(principal, activityId);
+    this.assertReadable(principal, activity);
+    return this.prisma.participation.findMany({
+      where: { activityId, area: principal.area },
+      select: participationSelect,
+      orderBy: [{ createdAt: "asc" }],
+    });
+  }
+
+  async createParticipation(principal: AuthenticatedPrincipal, activityId: string, input: ParticipationWriteDto) {
+    const activity = await this.getAccessibleActivity(principal, activityId);
+    this.assertEditable(principal, activity);
+    if (activity.status === ActivityStatus.cancelled) throw new ConflictException("No se pueden agregar participantes a una actividad anulada.");
+    const person = await this.prisma.person.findFirst({
+      where: { AND: [personAccessWhere(principal), { id: input.personId, area: principal.area, status: PersonStatus.active }] },
+      select: { id: true, personCode: true, organization: true, jobRole: true },
+    });
+    if (!person) throw new NotFoundException("No se encontró la persona entre tus registros autorizados.");
+    if (input.participationDate.slice(0, 10) !== activity.activityDate.toISOString().slice(0, 10)) {
+      throw new ConflictException("La fecha de participación debe coincidir con la fecha de la actividad.");
+    }
+    if (input.duplicateConfirmed && principal.role !== UserRole.administrador) throw new ForbiddenException("Sólo un administrador puede autorizar duplicados.");
+    if (input.duplicateConfirmed && !input.duplicateReason?.trim()) throw new ConflictException("Indica el motivo para confirmar esta participación duplicada.");
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const participation = await tx.participation.create({
+          data: {
+            area: principal.area, participationCode: opaqueCode("PAR"), activityId, personId: person.id,
+            participationDate: new Date(`${input.participationDate.slice(0, 10)}T00:00:00.000Z`),
+            attended: input.attended ?? true, signatureRecorded: input.signatureRecorded ?? false,
+            duplicateConfirmed: input.duplicateConfirmed ?? false, duplicateReason: input.duplicateReason || null,
+            organization: input.organization || person.organization, jobRole: input.jobRole || person.jobRole,
+            observations: input.observations || null, createdById: principal.id,
+          },
+          select: participationSelect,
+        });
+        await this.audit.record(tx, principal, "participation", participation.id, "created", ["personId", "participationDate", "attended", "signatureRecorded", "duplicateConfirmed"]);
+        return participation;
+      });
+    } catch (error) {
+      if (isUniqueViolation(error)) throw new ConflictException("Esta persona ya está registrada en la actividad. Solicita al administrador confirmar un duplicado si corresponde.");
+      throw error;
+    }
+  }
+
+  async updateParticipation(principal: AuthenticatedPrincipal, activityId: string, participationId: string, input: ParticipationUpdateDto) {
+    const activity = await this.getAccessibleActivity(principal, activityId);
+    this.assertEditable(principal, activity);
+    const current = await this.prisma.participation.findFirst({ where: { id: participationId, activityId, area: principal.area, status: ParticipationStatus.active } });
+    if (!current) throw new NotFoundException("No se encontró la participación activa en esta actividad.");
+    if (input.participationDate && input.participationDate.slice(0, 10) !== activity.activityDate.toISOString().slice(0, 10)) {
+      throw new ConflictException("La fecha de participación debe coincidir con la fecha de la actividad.");
+    }
+    const fields = Object.keys(input);
+    const data = {
+      ...(input.participationDate ? { participationDate: new Date(`${input.participationDate.slice(0, 10)}T00:00:00.000Z`) } : {}),
+      ...(input.attended === undefined ? {} : { attended: input.attended }),
+      ...(input.signatureRecorded === undefined ? {} : { signatureRecorded: input.signatureRecorded }),
+      ...(input.organization === undefined ? {} : { organization: input.organization || null }),
+      ...(input.jobRole === undefined ? {} : { jobRole: input.jobRole || null }),
+      ...(input.observations === undefined ? {} : { observations: input.observations || null }),
+    };
+    return this.prisma.$transaction(async (tx) => {
+      const participation = await tx.participation.update({ where: { id: participationId, area: principal.area, activityId }, data, select: participationSelect });
+      await this.audit.record(tx, principal, "participation", participationId, "updated", fields);
+      return participation;
+    });
+  }
+
+  async setParticipationStatus(principal: AuthenticatedPrincipal, activityId: string, participationId: string, status: ParticipationStatus) {
+    const activity = await this.getAccessibleActivity(principal, activityId);
+    this.assertEditable(principal, activity);
+    const current = await this.prisma.participation.findFirst({ where: { id: participationId, activityId, area: principal.area } });
+    if (!current) throw new NotFoundException("No se encontró la participación en esta actividad.");
+    if (current.status === ParticipationStatus.cancelled && status === ParticipationStatus.active) throw new ForbiddenException("Una participación anulada conserva el historial y no se puede reactivar.");
+    return this.prisma.$transaction(async (tx) => {
+      const participation = await tx.participation.update({ where: { id: participationId, area: principal.area, activityId }, data: { status }, select: participationSelect });
+      await this.audit.record(tx, principal, "participation", participationId, status === ParticipationStatus.cancelled ? "cancelled" : "reactivated", ["status"]);
+      return participation;
+    });
+  }
+
+  private async getAccessibleActivity(principal: AuthenticatedPrincipal, id: string) {
+    const activity = await this.prisma.activity.findFirst({ where: { AND: [activityAccessWhere(principal), { id, area: principal.area }] }, include: { assignments: true, project: true } });
+    if (!activity) throw new NotFoundException("No se encontró la actividad entre tus registros autorizados.");
+    return activity;
+  }
+
+  private assertReadable(principal: AuthenticatedPrincipal, record: { area: typeof principal.area; createdById: string; assignments: { userId: string }[] }) {
+    if (!this.accessPolicy.canRead(principal, { area: record.area, createdById: record.createdById, assignedUserIds: record.assignments.map((assignment) => assignment.userId) })) {
+      throw new NotFoundException("No se encontró la actividad entre tus registros autorizados.");
+    }
+  }
+
+  private assertEditable(principal: AuthenticatedPrincipal, record: { area: typeof principal.area; createdById: string; assignments: { userId: string }[] }) {
+    if (!this.accessPolicy.canEdit(principal, { area: record.area, createdById: record.createdById, assignedUserIds: record.assignments.map((assignment) => assignment.userId) })) {
+      throw new NotFoundException("No se encontró la actividad entre tus registros autorizados.");
+    }
+  }
+
+  private async validateProject(principal: AuthenticatedPrincipal, projectId: string) {
+    const project = await this.prisma.project.findFirst({ where: { id: projectId, area: principal.area, status: "active" }, select: { id: true } });
+    if (!project) throw new NotFoundException("Selecciona un proyecto activo de tu ámbito.");
+  }
+
+  private async validateCatalog(principal: AuthenticatedPrincipal, id: string | undefined, type: CatalogType, currentId?: string | null) {
+    if (!id) return;
+    const item = await this.prisma.catalogItem.findFirst({ where: { id, area: principal.area, type, ...(id === currentId ? {} : { isActive: true }) }, select: { id: true } });
+    if (!item) throw new ConflictException("La opción seleccionada no está disponible en tu ámbito.");
+  }
+
+  private async validateAssignments(principal: AuthenticatedPrincipal, ids?: string[]) {
+    const uniqueIds = [...new Set(ids ?? [])];
+    if (!uniqueIds.length) return uniqueIds;
+    if (principal.role !== UserRole.administrador) throw new ForbiddenException("Sólo un administrador puede asignar actividades a otras cuentas.");
+    const users = await this.prisma.user.findMany({ where: { id: { in: uniqueIds }, area: principal.area, role: UserRole.user, isActive: true }, select: { id: true } });
+    if (users.length !== uniqueIds.length) throw new ConflictException("Una o más cuentas asignadas no están habilitadas en tu ámbito.");
+    return uniqueIds;
+  }
+
+  private activityData(input: ActivityWriteDto) {
+    const { assignedUserIds: _assignments, projectId: _projectId, activityDate, ...fields } = input;
+    return {
+      ...fields,
+      activityDate: new Date(`${activityDate.slice(0, 10)}T00:00:00.000Z`),
+      startTime: fields.startTime || null,
+      endTime: fields.endTime || null,
+      fieldTechnicians: (fields.fieldTechnicians ?? []).map((name) => name.trim()).filter(Boolean),
+      typeCatalogId: fields.typeCatalogId || null,
+      component: fields.component || null,
+      result: fields.result || null,
+      operationalPlanActivity: fields.operationalPlanActivity || null,
+      thematicArea: fields.thematicArea || null,
+      topic: fields.topic || null,
+      subtopic: fields.subtopic || null,
+      modalityCatalogId: fields.modalityCatalogId || null,
+      methodology: fields.methodology || null,
+      department: fields.department || null,
+      municipality: fields.municipality || null,
+      village: fields.village || null,
+      hamlet: fields.hamlet || null,
+      community: fields.community || null,
+      microbasin: fields.microbasin || null,
+      latitude: fields.latitude ?? null,
+      longitude: fields.longitude ?? null,
+      objective: fields.objective || null,
+      description: fields.description || null,
+      observations: fields.observations || null,
+    };
+  }
+
+  private validateTimes(start?: string, end?: string) {
+    if (start && end && end <= start) throw new ConflictException("La hora de finalización debe ser posterior a la hora de inicio.");
+  }
+}

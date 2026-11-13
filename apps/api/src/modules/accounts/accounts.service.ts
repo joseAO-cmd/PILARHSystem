@@ -41,6 +41,15 @@ export class AccountsService {
     return { items, total, page: query.page, pageSize };
   }
 
+  async listAssignableUsers(principal: AuthenticatedPrincipal) {
+    this.assertCanManage(principal, principal.area);
+    return this.prisma.user.findMany({
+      where: { area: principal.area, role: UserRole.user, isActive: true },
+      select: { id: true, email: true },
+      orderBy: { email: "asc" },
+    });
+  }
+
   async create(principal: AuthenticatedPrincipal, email: string) {
     this.assertCanManage(principal, principal.area);
     const temporaryPassword = randomBytes(32).toString("base64url");

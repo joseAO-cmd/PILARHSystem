@@ -1,0 +1,37 @@
+"use client";
+
+import { useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useAuthSession } from "@/components/layout/AuthSessionProvider";
+import { Notice } from "@/components/ui/Notice";
+
+export function useRegistryAccess(adminOnly = false) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const session = useAuthSession();
+  const { status, user } = session;
+
+  useEffect(() => {
+    if (status === "anonymous") router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+    if (status === "authenticated" && user?.mustChangePassword) router.replace(`/cambiar-contrasena?next=${encodeURIComponent(pathname)}`);
+    if (status === "authenticated" && adminOnly && user?.role !== "administrador") router.replace("/acceso-denegado");
+  }, [adminOnly, pathname, router, status, user]);
+
+  return session;
+}
+
+export function RegistryAccessState({ status }: { status: "checking" | "anonymous" | "unavailable" | "authenticated" }) {
+  if (status === "unavailable") return <Notice tone="error" title="Servicio temporalmente no disponible">No se pudo comprobar la sesión. Inténtalo más tarde.</Notice>;
+  if (status !== "authenticated") return <Notice title="Validando acceso" announce>Espera mientras comprobamos tu sesión.</Notice>;
+  return null;
+}
+
+export function RegistryHeader({ eyebrow, title, description, area }: { eyebrow: string; title: string; description: string; area?: string }) {
+  return (
+    <header className="page-heading">
+      <p className="eyebrow">{eyebrow}{area ? ` · ${area}` : ""}</p>
+      <h1 className="page-title">{title}</h1>
+      <p className="page-description">{description}</p>
+    </header>
+  );
+}

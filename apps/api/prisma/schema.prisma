@@ -21,6 +21,36 @@ enum ProgramArea {
   @@map("program_area")
 }
 
+enum ProjectStatus {
+  active
+  closed
+}
+
+enum PersonStatus {
+  active
+  inactive
+}
+
+enum ActivityStatus {
+  draft
+  active
+  cancelled
+}
+
+enum ParticipationStatus {
+  active
+  cancelled
+}
+
+enum CatalogType {
+  activity_type
+  sex
+  modality
+  age_range
+  evidence_type
+  evidence_status
+}
+
 model User {
   id                    String         @id @default(uuid()) @db.Uuid
   email                 String         @unique @db.VarChar(254)
@@ -38,8 +68,232 @@ model User {
   passwordResetTokens   PasswordResetToken[]
   securityEvents        SecurityEvent[]
   securityEventsAsActor SecurityEvent[] @relation("SecurityEventActor")
+  projectsCreated      Project[]        @relation("ProjectCreator")
+  projectsUpdated      Project[]        @relation("ProjectUpdater")
+  catalogsCreated      CatalogItem[]    @relation("CatalogCreator")
+  activitiesCreated   Activity[]       @relation("ActivityCreator")
+  activitiesUpdated   Activity[]       @relation("ActivityUpdater")
+  activityAssignments ActivityAssignment[]
+  peopleCreated       Person[]         @relation("PersonCreator")
+  peopleUpdated       Person[]         @relation("PersonUpdater")
+  personAssignments   PersonAssignment[]
+  participationsCreated Participation[] @relation("ParticipationCreator")
+  auditLogs           AuditLog[]
 
+  @@unique([id, area])
   @@map("users")
+}
+
+model Project {
+  id                       String        @id @default(uuid()) @db.Uuid
+  area                     ProgramArea
+  name                     String        @db.VarChar(255)
+  code                     String?       @db.VarChar(80)
+  implementingOrganization String        @map("implementing_organization") @db.VarChar(255)
+  donor                    String?       @db.VarChar(255)
+  startDate                DateTime      @map("start_date") @db.Date
+  endDate                  DateTime?     @map("end_date") @db.Date
+  generalObjective         String?       @map("general_objective") @db.Text
+  targetPopulation         String?       @map("target_population") @db.Text
+  geographicCoverage       String?       @map("geographic_coverage") @db.Text
+  monitoringLead           String?       @map("monitoring_lead") @db.VarChar(255)
+  status                   ProjectStatus @default(active)
+  closedAt                 DateTime?     @map("closed_at") @db.Timestamptz(3)
+  createdById              String        @map("created_by_id") @db.Uuid
+  updatedById              String?       @map("updated_by_id") @db.Uuid
+  createdAt                DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy                User          @relation("ProjectCreator", fields: [createdById, area], references: [id, area], onDelete: Restrict)
+  updatedBy                User?         @relation("ProjectUpdater", fields: [updatedById, area], references: [id, area], onDelete: Restrict)
+  activities               Activity[]
+
+  @@unique([id, area])
+  @@unique([area, code])
+  @@index([area, status, startDate])
+  @@map("projects")
+}
+
+model CatalogItem {
+  id          String      @id @default(uuid()) @db.Uuid
+  area        ProgramArea
+  type        CatalogType
+  name        String      @db.VarChar(120)
+  value       String?     @db.VarChar(120)
+  sortOrder   Int         @default(0) @map("sort_order")
+  isActive    Boolean     @default(true) @map("is_active")
+  createdById String      @map("created_by_id") @db.Uuid
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy   User        @relation("CatalogCreator", fields: [createdById, area], references: [id, area], onDelete: Restrict)
+  peopleSex   Person[]    @relation("PersonSex")
+  activityTypes Activity[] @relation("ActivityType")
+  modalities Activity[] @relation("ActivityModality")
+
+  @@unique([id, area])
+  @@unique([area, type, name])
+  @@index([area, type, isActive, sortOrder])
+  @@map("catalog_items")
+}
+
+model Person {
+  id             String       @id @default(uuid()) @db.Uuid
+  area           ProgramArea
+  personCode     String       @unique @map("person_code") @db.VarChar(40)
+  firstNames     String       @map("first_names") @db.VarChar(255)
+  lastNames      String       @map("last_names") @db.VarChar(255)
+  nationalId     String?      @map("national_id") @db.VarChar(40)
+  sexCatalogId   String?      @map("sex_catalog_id") @db.Uuid
+  birthDate      DateTime?    @map("birth_date") @db.Date
+  ethnicGroup    String?      @map("ethnic_group") @db.VarChar(255)
+  disability     String?      @db.VarChar(255)
+  phone          String?      @db.VarChar(80)
+  email          String?      @db.VarChar(254)
+  department     String?      @db.VarChar(120)
+  municipality   String?      @db.VarChar(120)
+  village        String?      @db.VarChar(120)
+  hamlet         String?      @db.VarChar(120)
+  community      String?      @db.VarChar(120)
+  organization   String?      @db.VarChar(255)
+  jobRole        String?      @map("job_role") @db.VarChar(255)
+  status         PersonStatus @default(active)
+  observations   String?      @db.Text
+  createdById    String       @map("created_by_id") @db.Uuid
+  updatedById    String?      @map("updated_by_id") @db.Uuid
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy      User         @relation("PersonCreator", fields: [createdById, area], references: [id, area], onDelete: Restrict)
+  updatedBy      User?        @relation("PersonUpdater", fields: [updatedById, area], references: [id, area], onDelete: Restrict)
+  sex            CatalogItem? @relation("PersonSex", fields: [sexCatalogId, area], references: [id, area], onDelete: Restrict)
+  assignments    PersonAssignment[]
+  participations Participation[]
+
+  @@unique([id, area])
+  @@unique([area, nationalId])
+  @@index([area, status, lastNames, firstNames])
+  @@index([createdById, area])
+  @@map("people")
+}
+
+model PersonAssignment {
+  id       String      @id @default(uuid()) @db.Uuid
+  area     ProgramArea
+  personId String      @map("person_id") @db.Uuid
+  userId   String      @map("user_id") @db.Uuid
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  person   Person      @relation(fields: [personId, area], references: [id, area], onDelete: Cascade)
+  user     User        @relation(fields: [userId, area], references: [id, area], onDelete: Cascade)
+
+  @@unique([personId, userId])
+  @@index([userId, area])
+  @@map("person_assignments")
+}
+
+model Activity {
+  id               String         @id @default(uuid()) @db.Uuid
+  area             ProgramArea
+  activityCode     String         @unique @map("activity_code") @db.VarChar(40)
+  projectId        String         @map("project_id") @db.Uuid
+  activityDate     DateTime       @map("activity_date") @db.Date
+  startTime        String?        @map("start_time") @db.VarChar(5)
+  endTime          String?        @map("end_time") @db.VarChar(5)
+  leadTechnician   String         @map("lead_technician") @db.VarChar(255)
+  fieldTechnicians String[]       @default([]) @map("field_technicians")
+  typeCatalogId    String?        @map("type_catalog_id") @db.Uuid
+  component        String?        @db.VarChar(255)
+  result           String?        @db.VarChar(255)
+  operationalPlanActivity String? @map("operational_plan_activity") @db.VarChar(255)
+  thematicArea     String?        @map("thematic_area") @db.VarChar(255)
+  topic            String?        @db.VarChar(255)
+  subtopic         String?        @db.VarChar(255)
+  modalityCatalogId String?       @map("modality_catalog_id") @db.Uuid
+  methodology      String?        @db.VarChar(255)
+  department       String?        @db.VarChar(120)
+  municipality     String?        @db.VarChar(120)
+  village          String?        @db.VarChar(120)
+  hamlet           String?        @db.VarChar(120)
+  community        String?        @db.VarChar(120)
+  microbasin       String?        @db.VarChar(120)
+  latitude         Decimal?       @db.Decimal(9, 6)
+  longitude        Decimal?       @db.Decimal(9, 6)
+  objective        String?        @db.Text
+  description      String?        @db.Text
+  observations     String?        @db.Text
+  status           ActivityStatus @default(draft)
+  createdById      String         @map("created_by_id") @db.Uuid
+  updatedById      String?        @map("updated_by_id") @db.Uuid
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  project          Project        @relation(fields: [projectId, area], references: [id, area], onDelete: Restrict)
+  type             CatalogItem?   @relation("ActivityType", fields: [typeCatalogId, area], references: [id, area], onDelete: Restrict)
+  modality         CatalogItem?   @relation("ActivityModality", fields: [modalityCatalogId, area], references: [id, area], onDelete: Restrict)
+  createdBy        User           @relation("ActivityCreator", fields: [createdById, area], references: [id, area], onDelete: Restrict)
+  updatedBy        User?          @relation("ActivityUpdater", fields: [updatedById, area], references: [id, area], onDelete: Restrict)
+  assignments      ActivityAssignment[]
+  participations   Participation[]
+
+  @@unique([id, area])
+  @@index([area, status, activityDate])
+  @@index([projectId, area, activityDate])
+  @@index([createdById, area])
+  @@map("activities")
+}
+
+model ActivityAssignment {
+  id         String    @id @default(uuid()) @db.Uuid
+  area       ProgramArea
+  activityId String    @map("activity_id") @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  activity   Activity  @relation(fields: [activityId, area], references: [id, area], onDelete: Cascade)
+  user       User      @relation(fields: [userId, area], references: [id, area], onDelete: Cascade)
+
+  @@unique([activityId, userId])
+  @@index([userId, area])
+  @@map("activity_assignments")
+}
+
+model Participation {
+  id                String             @id @default(uuid()) @db.Uuid
+  area              ProgramArea
+  participationCode String             @unique @map("participation_code") @db.VarChar(40)
+  activityId        String             @map("activity_id") @db.Uuid
+  personId          String             @map("person_id") @db.Uuid
+  participationDate DateTime           @map("participation_date") @db.Date
+  attended          Boolean            @default(true)
+  signatureRecorded Boolean            @default(false) @map("signature_recorded")
+  duplicateConfirmed Boolean           @default(false) @map("duplicate_confirmed")
+  duplicateReason   String?            @map("duplicate_reason") @db.VarChar(500)
+  status            ParticipationStatus @default(active)
+  organization      String?            @db.VarChar(255)
+  jobRole           String?            @map("job_role") @db.VarChar(255)
+  observations      String?            @db.Text
+  createdById       String             @map("created_by_id") @db.Uuid
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  activity          Activity           @relation(fields: [activityId, area], references: [id, area], onDelete: Restrict)
+  person            Person             @relation(fields: [personId, area], references: [id, area], onDelete: Restrict)
+  createdBy         User               @relation("ParticipationCreator", fields: [createdById, area], references: [id, area], onDelete: Restrict)
+
+  @@unique([id, area])
+  @@index([activityId, area, status])
+  @@index([personId, area, status])
+  @@map("participations")
+}
+
+model AuditLog {
+  id         String      @id @default(uuid()) @db.Uuid
+  area       ProgramArea
+  actorId    String      @map("actor_id") @db.Uuid
+  entityType String      @map("entity_type") @db.VarChar(48)
+  entityId   String      @map("entity_id") @db.Uuid
+  action     String      @db.VarChar(32)
+  fields     String[]    @default([])
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  actor      User        @relation(fields: [actorId, area], references: [id, area], onDelete: Restrict)
+
+  @@index([area, entityType, entityId, createdAt])
+  @@index([actorId, area, createdAt])
+  @@map("audit_logs")
 }
 
 model UserSession {

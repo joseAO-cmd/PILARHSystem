@@ -15,6 +15,11 @@ export class AccountsController {
     return this.accounts.list(principal, query);
   }
 
+  @Get("assignable")
+  listAssignableUsers(@CurrentUser() principal: AuthenticatedPrincipal) {
+    return this.accounts.listAssignableUsers(principal);
+  }
+
   @Post()
   @Header("Cache-Control", "no-store, private")
   create(@CurrentUser() principal: AuthenticatedPrincipal, @Body() body: CreateAccountDto) {

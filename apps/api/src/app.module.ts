@@ -7,6 +7,10 @@ import { CsrfGuard } from "./modules/auth/csrf.guard.js";
 import { PrismaModule } from "./infrastructure/database/prisma.module.js";
 import { StatusModule } from "./modules/status/status.module.js";
 import { AccountsModule } from "./modules/accounts/accounts.module.js";
+import { ProjectsModule } from "./modules/registry/projects/projects.module.js";
+import { CatalogsModule } from "./modules/registry/catalogs/catalogs.module.js";
+import { PeopleModule } from "./modules/registry/people/people.module.js";
+import { ActivitiesModule } from "./modules/registry/activities/activities.module.js";
 
 @Module({
   imports: [
@@ -30,6 +34,10 @@ import { AccountsModule } from "./modules/accounts/accounts.module.js";
     AuthModule,
     StatusModule,
     AccountsModule,
+    ProjectsModule,
+    CatalogsModule,
+    PeopleModule,
+    ActivitiesModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

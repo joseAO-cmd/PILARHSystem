@@ -5,8 +5,6 @@ import { usePathname } from "next/navigation";
 import { SignOutButton } from "./SignOutButton";
 import { useAuthSession } from "./AuthSessionProvider";
 
-const groups = ["Registro", "Consulta", "Análisis", "Administración"];
-
 export function PrimaryNavigation() {
   const currentPath = usePathname();
   const { status, user } = useAuthSession();
@@ -26,16 +24,31 @@ export function PrimaryNavigation() {
           ) : (
             <li><Link className="nav-link" href="/login" aria-current={currentPath === "/login" ? "page" : undefined}>Iniciar sesión</Link></li>
           )}
-          {authenticated && user.role === "administrador" ? <li><Link className="nav-link" href="/administracion/usuarios" aria-current={currentPath.startsWith("/administracion/usuarios") ? "page" : undefined}>Cuentas de usuario</Link></li> : null}
           {authenticated ? <li><SignOutButton /></li> : null}
         </ul>
       </div>
-      <div>
-        <p className="sidebar-label">Módulos previstos</p>
-        <ul className="nav-list" aria-label="Módulos aún no disponibles">
-          {groups.map((group) => <li className="nav-soon" key={group}><span>{group}</span><small>Próximamente</small></li>)}
+      {authenticated ? <div>
+        <p className="sidebar-label">Registro</p>
+        <ul className="nav-list" aria-label="Módulos de registro">
+          <li><Link className="nav-link" href="/proyectos" aria-current={currentPath === "/proyectos" ? "page" : undefined}>Proyectos</Link></li>
+          <li><Link className="nav-link" href="/personas" aria-current={currentPath === "/personas" ? "page" : undefined}>Personas</Link></li>
+          <li><Link className="nav-link" href="/actividades" aria-current={currentPath === "/actividades" ? "page" : undefined}>Actividades</Link></li>
         </ul>
-      </div>
+      </div> : <div>
+        <p className="sidebar-label">Módulos previstos</p>
+        <ul className="nav-list" aria-label="Módulos aún no disponibles"><li className="nav-soon"><span>Registro</span><small>Disponible al iniciar sesión</small></li></ul>
+      </div>}
+      {authenticated && user.role === "administrador" ? <div>
+        <p className="sidebar-label">Administración</p>
+        <ul className="nav-list" aria-label="Administración del ámbito">
+          <li><Link className="nav-link" href="/administracion/usuarios" aria-current={currentPath.startsWith("/administracion/usuarios") ? "page" : undefined}>Cuentas de usuario</Link></li>
+          <li><Link className="nav-link" href="/administracion/catalogos" aria-current={currentPath.startsWith("/administracion/catalogos") ? "page" : undefined}>Catálogos</Link></li>
+        </ul>
+      </div> : null}
+      {authenticated ? <div>
+        <p className="sidebar-label">Próximamente</p>
+        <ul className="nav-list" aria-label="Módulos en próximos sprints"><li className="nav-soon"><span>Consulta y análisis</span><small>En desarrollo</small></li><li className="nav-soon"><span>Grupos y evidencias</span><small>En desarrollo</small></li></ul>
+      </div> : null}
       <p className="sidebar-note">{authenticated ? `Sesión activa · ${user.area}` : "El rol y el ámbito sólo aparecen después de validar la sesión."}</p>
     </>
   );

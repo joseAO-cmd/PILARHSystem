@@ -1,0 +1,159 @@
+import { ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { CatalogType, PersonStatus, UserRole } from "../../../generated/prisma/client.js";
+import { PrismaService } from "../../../infrastructure/database/prisma.service.js";
+import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
+import { AuditLogService } from "../common/audit-log.service.js";
+import { isUniqueViolation, opaqueCode, personAccessWhere } from "../common/access-filters.js";
+import type { PersonWriteDto, RegistryListQueryDto } from "../registry.dto.js";
+import { RecordAccessPolicy } from "../../auth/record-access.policy.js";
+
+const personSelect = {
+  id: true, area: true, personCode: true, firstNames: true, lastNames: true, nationalId: true,
+  sexCatalogId: true, sex: { select: { name: true } }, birthDate: true, ethnicGroup: true,
+  disability: true, phone: true, email: true, department: true, municipality: true,
+  village: true, hamlet: true, community: true, organization: true, jobRole: true,
+  status: true, observations: true, createdById: true, createdAt: true, updatedAt: true,
+  assignments: { select: { userId: true } },
+} as const;
+
+@Injectable()
+export class PeopleService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditLogService,
+    private readonly accessPolicy: RecordAccessPolicy,
+  ) {}
+
+  async list(principal: AuthenticatedPrincipal, query: RegistryListQueryDto) {
+    const scope = personAccessWhere(principal);
+    const search = query.search.trim();
+    const where = {
+      AND: [scope,
+        ...(query.status === "all" ? [] : [{ status: query.status === "active" ? PersonStatus.active : PersonStatus.inactive }]),
+        ...(search ? [{ OR: [
+          { firstNames: { contains: search, mode: "insensitive" as const } },
+          { lastNames: { contains: search, mode: "insensitive" as const } },
+          { nationalId: { contains: search, mode: "insensitive" as const } },
+        ] }] : []),
+      ],
+    };
+    const pageSize = 20;
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.person.findMany({
+        where, select: { id: true, personCode: true, firstNames: true, lastNames: true, nationalId: true, organization: true, status: true, createdAt: true },
+        orderBy: [{ lastNames: "asc" }, { firstNames: "asc" }], skip: (query.page - 1) * pageSize, take: pageSize,
+      }),
+      this.prisma.person.count({ where }),
+    ]);
+    return { items, total, page: query.page, pageSize };
+  }
+
+  async get(principal: AuthenticatedPrincipal, id: string) {
+    const person = await this.prisma.person.findFirst({ where: { AND: [personAccessWhere(principal), { id, area: principal.area }] }, select: personSelect });
+    if (!person) throw new NotFoundException("No se encontró la persona entre tus registros autorizados.");
+    const scoped = { area: person.area, createdById: person.createdById, assignedUserIds: person.assignments.map((assignment) => assignment.userId) };
+    if (!this.accessPolicy.canRead(principal, scoped)) throw new NotFoundException("No se encontró la persona entre tus registros autorizados.");
+    return person;
+  }
+
+  async create(principal: AuthenticatedPrincipal, input: PersonWriteDto) {
+    await this.validateSexCatalog(principal, input.sexCatalogId);
+    this.validateBirthDate(input.birthDate);
+    const assignedUserIds = await this.validateAssignments(principal, input.assignedUserIds);
+    const data = this.personData(input);
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const person = await tx.person.create({
+          data: { ...data, area: principal.area, personCode: opaqueCode("P"), createdById: principal.id },
+          select: personSelect,
+        });
+        if (assignedUserIds.length) await tx.personAssignment.createMany({ data: assignedUserIds.map((userId) => ({ area: principal.area, personId: person.id, userId })) });
+        await this.audit.record(tx, principal, "person", person.id, "created", Object.keys(data));
+        return person;
+      });
+    } catch (error) {
+      if (isUniqueViolation(error)) throw new ConflictException("Ya existe una persona con ese documento en tu ámbito. Busca la ficha antes de crear otra.");
+      throw error;
+    }
+  }
+
+  async update(principal: AuthenticatedPrincipal, id: string, input: PersonWriteDto) {
+    const current = await this.prisma.person.findFirst({ where: { AND: [personAccessWhere(principal), { id, area: principal.area }] }, include: { assignments: true } });
+    if (!current) throw new NotFoundException("No se encontró la persona entre tus registros autorizados.");
+    const scoped = { area: current.area, createdById: current.createdById, assignedUserIds: current.assignments.map((assignment) => assignment.userId) };
+    if (!this.accessPolicy.canEdit(principal, scoped)) throw new NotFoundException("No se encontró la persona entre tus registros autorizados.");
+    await this.validateSexCatalog(principal, input.sexCatalogId, current.sexCatalogId);
+    this.validateBirthDate(input.birthDate);
+    const assignedUserIds = input.assignedUserIds === undefined ? undefined : await this.validateAssignments(principal, input.assignedUserIds);
+    const data = this.personData(input);
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        await tx.person.update({ where: { id, area: principal.area }, data: { ...data, updatedById: principal.id } });
+        if (assignedUserIds) {
+          await tx.personAssignment.deleteMany({ where: { area: principal.area, personId: id } });
+          if (assignedUserIds.length) await tx.personAssignment.createMany({ data: assignedUserIds.map((userId) => ({ area: principal.area, personId: id, userId })) });
+        }
+        await this.audit.record(tx, principal, "person", id, "updated", [...Object.keys(data), ...(assignedUserIds ? ["assignments"] : [])]);
+        return tx.person.findUniqueOrThrow({ where: { id }, select: personSelect });
+      });
+    } catch (error) {
+      if (isUniqueViolation(error)) throw new ConflictException("Ya existe una persona con ese documento en tu ámbito.");
+      throw error;
+    }
+  }
+
+  async setStatus(principal: AuthenticatedPrincipal, id: string, status: PersonStatus) {
+    const current = await this.prisma.person.findFirst({ where: { AND: [personAccessWhere(principal), { id, area: principal.area }] }, include: { assignments: true } });
+    if (!current) throw new NotFoundException("No se encontró la persona entre tus registros autorizados.");
+    const scoped = { area: current.area, createdById: current.createdById, assignedUserIds: current.assignments.map((assignment) => assignment.userId) };
+    if (!this.accessPolicy.canEdit(principal, scoped)) throw new NotFoundException("No se encontró la persona entre tus registros autorizados.");
+    return this.prisma.$transaction(async (tx) => {
+      const person = await tx.person.update({ where: { id, area: principal.area }, data: { status, updatedById: principal.id }, select: personSelect });
+      await this.audit.record(tx, principal, "person", id, status === PersonStatus.active ? "reactivated" : "deactivated", ["status"]);
+      return person;
+    });
+  }
+
+  private personData(input: PersonWriteDto) {
+    const { assignedUserIds: _assignments, ...person } = input;
+    return {
+      ...person,
+      nationalId: person.nationalId || null,
+      sexCatalogId: person.sexCatalogId || null,
+      birthDate: person.birthDate ? new Date(`${person.birthDate.slice(0, 10)}T00:00:00.000Z`) : null,
+      ethnicGroup: person.ethnicGroup || null,
+      disability: person.disability || null,
+      phone: person.phone || null,
+      email: person.email || null,
+      department: person.department || null,
+      municipality: person.municipality || null,
+      village: person.village || null,
+      hamlet: person.hamlet || null,
+      community: person.community || null,
+      organization: person.organization || null,
+      jobRole: person.jobRole || null,
+      observations: person.observations || null,
+    };
+  }
+
+  private async validateSexCatalog(principal: AuthenticatedPrincipal, id?: string, unchangedId?: string | null) {
+    if (!id) return;
+    const item = await this.prisma.catalogItem.findFirst({ where: { id, area: principal.area, type: CatalogType.sex, ...(id === unchangedId ? {} : { isActive: true }) } });
+    if (!item) throw new ConflictException("El sexo seleccionado no está disponible en tu ámbito.");
+  }
+
+  private validateBirthDate(value?: string) {
+    if (value && value.slice(0, 10) > new Date().toISOString().slice(0, 10)) {
+      throw new ConflictException("La fecha de nacimiento no puede estar en el futuro.");
+    }
+  }
+
+  private async validateAssignments(principal: AuthenticatedPrincipal, ids?: string[]) {
+    const uniqueIds = [...new Set(ids ?? [])];
+    if (!uniqueIds.length) return uniqueIds;
+    if (principal.role !== UserRole.administrador) throw new ForbiddenException("Sólo un administrador puede asignar registros a otras cuentas.");
+    const users = await this.prisma.user.findMany({ where: { id: { in: uniqueIds }, area: principal.area, role: UserRole.user, isActive: true }, select: { id: true } });
+    if (users.length !== uniqueIds.length) throw new ConflictException("Una o más cuentas asignadas no están habilitadas en tu ámbito.");
+    return uniqueIds;
+  }
+}

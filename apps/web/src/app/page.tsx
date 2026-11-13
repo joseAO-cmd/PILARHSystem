@@ -12,8 +12,8 @@ const columns: DataTableColumn<LayerRow>[] = [
 
 const rows: LayerRow[] = [
   { layer: "Interfaz web", decision: "Next.js + Tailwind CSS", stage: "Estructura base" },
-  { layer: "API", decision: "NestJS", stage: "Autenticación y autorización base" },
-  { layer: "Persistencia", decision: "PostgreSQL + Prisma", stage: "Esquema de acceso listo; entorno local pendiente" },
+  { layer: "API", decision: "NestJS", stage: "Registro por ámbito y propiedad" },
+  { layer: "Persistencia", decision: "PostgreSQL + Prisma", stage: "Migraciones locales aplicadas" },
 ];
 
 export default function HomePage() {
@@ -32,7 +32,7 @@ export default function HomePage() {
       </section>
 
       <Notice title="Área de trabajo sin sesión">
-        La autenticación y las reglas de acceso ya están preparadas. Se requiere una conexión local a PostgreSQL para iniciar sesión.
+        Los módulos de proyectos, personas, actividades y participaciones están disponibles dentro del ámbito autenticado. CADE y PSDEL mantienen sus datos separados.
       </Notice>
 
       <section className="panel" aria-labelledby="architecture-title">
@@ -41,7 +41,7 @@ export default function HomePage() {
             <h2 className="panel-heading" id="architecture-title">Base técnica</h2>
             <p className="panel-description">Arquitectura acordada para la reconstrucción limpia.</p>
           </div>
-          <span className="status-pill">Sprint 3 · Autenticación</span>
+          <span className="status-pill">Sprint 5 · Registro operativo</span>
         </div>
         <div className="mt-4">
           <DataTable
