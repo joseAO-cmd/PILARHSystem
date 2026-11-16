@@ -22,7 +22,7 @@ export class AuthController {
     @Req() request: AuthenticatedRequest,
     @Res({ passthrough: true }) response: CookieResponse,
   ) {
-    const result = await this.authService.login(body.email, body.password, request);
+    const result = await this.authService.login(body.area, body.email, body.password, request);
     setSessionCookie(response, result.token, result.maxAge);
     return { user: result.user };
   }
@@ -74,7 +74,7 @@ export class AuthController {
   @HttpCode(HttpStatus.ACCEPTED)
   @Throttle({ ip: { limit: 8, ttl: 60 * 60 * 1000 }, account: { limit: 3, ttl: 60 * 60 * 1000 } })
   async requestPasswordRecovery(@Body() body: RequestPasswordResetDto): Promise<{ message: string }> {
-    await this.authService.requestPasswordReset(body.email);
+    await this.authService.requestPasswordReset(body.area, body.email);
     return { message: RESET_MESSAGE };
   }
 

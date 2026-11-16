@@ -9,9 +9,13 @@
     "start": "node dist/main.js",
     "typecheck": "tsc6 --noEmit",
     "prisma:generate": "prisma generate",
+    "prisma:generate:psdel": "prisma generate --config prisma.psdel.config.ts",
     "prisma:migrate:dev": "prisma migrate dev",
+    "prisma:migrate:psdel:dev": "prisma migrate dev --config prisma.psdel.config.ts",
     "prisma:migrate:deploy": "prisma migrate deploy",
-    "admins:initialize": "node dist/scripts/initialize-admins.js"
+    "prisma:migrate:psdel:deploy": "prisma migrate deploy --config prisma.psdel.config.ts",
+    "admins:initialize": "node dist/scripts/initialize-admins.js",
+    "psdel:import-workbooks": "node dist/scripts/import-psdel-workbooks.js"
   },
   "dependencies": {
     "@nestjs/common": "12.4.2",

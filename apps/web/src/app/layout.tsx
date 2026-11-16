@@ -9,6 +9,7 @@ export const metadata: Metadata = {
     template: "%s | Registro de monitoreo",
   },
   description: "Sistema interno para el registro y análisis de actividades de monitoreo.",
+  icons: { icon: "/LogoPILARHplano.png", shortcut: "/LogoPILARHplano.png", apple: "/LogoPILARHplano.png" },
 };
 
 export const viewport: Viewport = {

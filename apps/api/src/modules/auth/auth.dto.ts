@@ -1,7 +1,11 @@
 import { Transform } from "class-transformer";
-import { IsEmail, IsString, MaxLength, MinLength } from "class-validator";
+import { IsEmail, IsEnum, IsString, MaxLength, MinLength } from "class-validator";
+import { ProgramArea } from "../../generated/prisma/client.js";
 
 export class LoginDto {
+  @IsEnum(ProgramArea)
+  area!: ProgramArea;
+
   @Transform(({ value }) => typeof value === "string" ? value.trim().normalize("NFC").toLowerCase() : value)
   @IsEmail()
   @MaxLength(254)
@@ -13,6 +17,9 @@ export class LoginDto {
 }
 
 export class RequestPasswordResetDto {
+  @IsEnum(ProgramArea)
+  area!: ProgramArea;
+
   @Transform(({ value }) => typeof value === "string" ? value.trim().normalize("NFC").toLowerCase() : value)
   @IsEmail()
   @MaxLength(254)

@@ -51,14 +51,14 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
 export const authApi = {
   me: () => request<{ user: SignedInUser }>("/auth/me"),
-  login: (email: string, password: string) => request<{ user: SignedInUser }>("/auth/login", {
+  login: (area: "CADE" | "PSDEL", email: string, password: string) => request<{ user: SignedInUser }>("/auth/login", {
     method: "POST",
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ area, email, password }),
   }),
   logout: () => request<void>("/auth/logout", { method: "POST" }),
-  requestPasswordReset: (email: string) => request<{ message: string }>("/auth/password-recovery/request", {
+  requestPasswordReset: (area: "CADE" | "PSDEL", email: string) => request<{ message: string }>("/auth/password-recovery/request", {
     method: "POST",
-    body: JSON.stringify({ email }),
+    body: JSON.stringify({ area, email }),
   }),
   completePasswordReset: (token: string, newPassword: string) => request<{ message: string }>("/auth/password-recovery/complete", {
     method: "POST",

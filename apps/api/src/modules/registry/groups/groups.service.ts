@@ -121,7 +121,7 @@ export class GroupsService {
 
   async listMembers(principal: AuthenticatedPrincipal, groupId: string) {
     await this.get(principal, groupId);
-    return this.prisma.localGroupMembership.findMany({ where: { groupId, area: principal.area, status: RegistryRecordStatus.active, person: { is: personAccessWhere(principal) } }, select: { id: true, nameInGroup: true, createdAt: true, person: { select: { id: true, personCode: true, firstNames: true, lastNames: true, organization: true, jobRole: true } } }, orderBy: [{ person: { lastNames: "asc" } }, { person: { firstNames: "asc" } }] });
+    return this.prisma.localGroupMembership.findMany({ where: { groupId, area: principal.area, status: RegistryRecordStatus.active, person: { is: personAccessWhere(principal) } }, select: { id: true, nameInGroup: true, createdAt: true, person: { select: { id: true, personCode: true, firstNames: true, lastNames: true, nationalId: true, birthDate: true, sex: { select: { name: true } }, organization: true, jobRole: true, _count: { select: { participations: { where: { status: "active" } } } } } } }, orderBy: [{ person: { lastNames: "asc" } }, { person: { firstNames: "asc" } }] });
   }
 
   async removeMember(principal: AuthenticatedPrincipal, groupId: string, memberId: string) {

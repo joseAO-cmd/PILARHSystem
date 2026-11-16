@@ -11,6 +11,7 @@ type PasswordRecoveryFormProps = { token: string };
 
 export function PasswordRecoveryForm({ token }: PasswordRecoveryFormProps) {
   const [email, setEmail] = useState("");
+  const [area, setArea] = useState<"CADE" | "PSDEL">("CADE");
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -23,7 +24,7 @@ export function PasswordRecoveryForm({ token }: PasswordRecoveryFormProps) {
     setError(null);
     setSubmitting(true);
     try {
-      await authApi.requestPasswordReset(email);
+      await authApi.requestPasswordReset(area, email);
       setSent(true);
       setError(null);
     } catch {
@@ -84,6 +85,7 @@ export function PasswordRecoveryForm({ token }: PasswordRecoveryFormProps) {
           <p className="page-description">Este formulario es para administradores de CADE y PSDEL. Si tienes una cuenta estándar, solicita a tu administrador que restablezca tu contraseña.</p>
           {error ? <Notice tone="error" title="No se pudo procesar la solicitud" announce>{error}</Notice> : null}
           <form className="auth-form" onSubmit={handleRequest}>
+            <label className="field"><span className="field-label">Ámbito del administrador</span><select className="field-control" name="area" value={area} onChange={(event) => setArea(event.target.value as "CADE" | "PSDEL")}><option value="CADE">CADE</option><option value="PSDEL">PSDEL</option></select></label>
             <FormField label="Correo institucional" type="email" name="email" autoComplete="email" inputMode="email" maxLength={254} required value={email} onChange={(event) => setEmail(event.target.value)} />
             <div className="auth-form-actions"><Button type="submit" loading={submitting} disabled={!email.trim()}>Enviar instrucciones</Button><Link href="/login">Volver a iniciar sesión</Link></div>
           </form>

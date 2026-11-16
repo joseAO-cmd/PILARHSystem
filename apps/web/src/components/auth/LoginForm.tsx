@@ -14,6 +14,7 @@ export function LoginForm({ nextPath = "/" }: { nextPath?: string }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [area, setArea] = useState<"CADE" | "PSDEL">("CADE");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<"credentials" | "service" | "rate-limit" | null>(null);
   const { signIn } = useAuthSession();
@@ -23,12 +24,13 @@ export function LoginForm({ nextPath = "/" }: { nextPath?: string }) {
     setError(null);
     setLoading(true);
     try {
-      const result = await authApi.login(email, password);
+      const result = await authApi.login(area, email, password);
       signIn(result.user);
       setPassword("");
+      const signedInDestination = nextPath === "/" && result.user.area === "PSDEL" ? "/psdel/gags" : nextPath;
       const destination = result.user.mustChangePassword
-        ? `/cambiar-contrasena?next=${encodeURIComponent(nextPath)}`
-        : nextPath;
+        ? `/cambiar-contrasena?next=${encodeURIComponent(signedInDestination)}`
+        : signedInDestination;
       router.replace(destination);
       router.refresh();
     } catch (cause) {
@@ -52,6 +54,7 @@ export function LoginForm({ nextPath = "/" }: { nextPath?: string }) {
         {error === "rate-limit" ? <Notice tone="warning" title="Demasiados intentos" announce>Se alcanzó el límite de seguridad. Espera 15 minutos antes de volver a intentarlo. Si el acceso funciona, el primer ingreso te llevará al cambio de contraseña temporal.</Notice> : null}
         {error === "service" ? <Notice tone="error" title="Servicio temporalmente no disponible" announce>No se pudo conectar con el servicio de acceso. Inténtalo más tarde.</Notice> : null}
         <form className="auth-form" onSubmit={handleSubmit}>
+          <label className="field"><span className="field-label">Ámbito</span><select className="field-control" name="area" value={area} onChange={(event) => setArea(event.target.value as "CADE" | "PSDEL")}><option value="CADE">CADE</option><option value="PSDEL">PSDEL</option></select></label>
           <FormField
             label="Correo institucional"
             type="email"

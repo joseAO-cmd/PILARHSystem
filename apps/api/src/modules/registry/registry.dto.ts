@@ -154,6 +154,8 @@ export class ActivityWriteDto {
   indicatorIds?: string[];
   @IsOptional() @IsUUID()
   rosterGroupId?: string | null;
+  @IsOptional() @IsArray() @ArrayMaxSize(1000) @IsUUID("all", { each: true })
+  rosterPersonIds?: string[];
 }
 
 export class ParticipationWriteDto {
@@ -307,11 +309,46 @@ export class AnalysisFilterDto {
   department?: string;
   @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
   municipality?: string;
+  @IsOptional() @IsUUID()
+  indicatorId?: string;
+  @IsOptional() @IsUUID()
+  activityTypeId?: string;
+  @IsOptional() @Matches(/^\d{4}-(0[1-9]|1[0-2])$/)
+  month?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  technician?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  topic?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(200)
+  community?: string;
+  @IsOptional() @IsUUID()
+  sexCatalogId?: string;
+  @IsOptional() @IsIn(["0-5", "6-11", "12-17", "18-29", "30-59", "60+"])
+  ageGroup?: "0-5" | "6-11" | "12-17" | "18-29" | "30-59" | "60+";
+  @IsOptional() @IsIn(["new", "roster"])
+  peopleAge?: "new" | "roster";
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  organization?: string;
 }
 
 export class QualityListQueryDto extends AnalysisFilterDto {
   @IsOptional() @Transform(({ value }) => Number(value ?? 1)) @IsInt() @Min(1) @Max(10000)
   page = 1;
+}
+
+export class ObservationQueryDto extends AnalysisFilterDto {
+  declare technician?: string;
+  @IsOptional() @Transform(({ value }) => Number(value ?? 1)) @IsInt() @Min(1) @Max(10000)
+  page = 1;
+}
+
+export class GroupParticipationQueryDto extends AnalysisFilterDto {
+  @IsOptional() @Transform(({ value }) => Number(value ?? 1)) @IsInt() @Min(1) @Max(10000)
+  page = 1;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  opinion?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  groupDepartment?: string;
 }
 
 export class ConsultationQueryDto extends AnalysisFilterDto {
@@ -325,13 +362,29 @@ export class ConsultationQueryDto extends AnalysisFilterDto {
   sortBy: "date" | "name" | "code" = "date";
   @IsOptional() @IsIn(["asc", "desc"])
   sortDirection: "asc" | "desc" = "desc";
+  @IsOptional() @IsUUID()
+  activityId?: string;
+  @IsOptional() @Transform(({ value }) => Number(value ?? 1)) @IsInt() @Min(1) @Max(10000)
+  page = 1;
+}
+
+export class ReportActivitiesQueryDto extends AnalysisFilterDto {
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  search?: string;
   @IsOptional() @Transform(({ value }) => Number(value ?? 1)) @IsInt() @Min(1) @Max(10000)
   page = 1;
 }
 
 export class ReportQueryDto extends AnalysisFilterDto {
-  @IsIn(["activities", "participations"])
-  entity!: "activities" | "participations";
+  @IsIn(["activities", "participations", "observations", "group_participations"])
+  entity!: "activities" | "participations" | "observations" | "group_participations";
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  search?: string;
+  declare technician?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  opinion?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  groupDepartment?: string;
 }
 
 export class RosterImportConfirmDto {

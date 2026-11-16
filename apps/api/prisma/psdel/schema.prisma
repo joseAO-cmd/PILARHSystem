@@ -1,0 +1,369 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../../src/generated/psdel"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Quarter {
+  Q1
+  Q2
+  Q3
+  Q4
+}
+
+enum GroupStatus {
+  active
+  retired
+}
+
+enum ClosedGroupKind {
+  GAG
+  PGAG
+}
+
+enum AttendanceStatus {
+  attended
+  absent
+  excused
+}
+
+enum UserRole {
+  administrador
+  user
+
+  @@map("user_role")
+}
+
+enum ProgramArea {
+  PSDEL
+
+  @@map("program_area")
+}
+
+model User {
+  id                 String                 @id @default(uuid()) @db.Uuid
+  email              String                 @unique @db.VarChar(254)
+  passwordHash       String                 @map("password_hash") @db.VarChar(255)
+  role               UserRole
+  area               ProgramArea            @default(PSDEL)
+  isActive           Boolean                @default(true) @map("is_active")
+  mustChangePassword Boolean                @default(false) @map("must_change_password")
+  credentialVersion  Int                    @default(1) @map("credential_version")
+  resetVersion       Int                    @default(0) @map("reset_version")
+  passwordChangedAt  DateTime?              @map("password_changed_at") @db.Timestamptz(3)
+  createdAt          DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  sessions           UserSession[]
+  passwordResetTokens PasswordResetToken[]
+  securityEvents     SecurityEvent[]        @relation("PsdelSecurityUser")
+  actedSecurityEvents SecurityEvent[]       @relation("PsdelSecurityActor")
+
+  @@map("users")
+}
+
+model UserSession {
+  id                String    @id @db.Char(64)
+  userId            String    @map("user_id") @db.Uuid
+  credentialVersion Int       @map("credential_version")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSeenAt        DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  expiresAt         DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt         DateTime? @map("revoked_at") @db.Timestamptz(3)
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+  @@map("user_sessions")
+}
+
+model PasswordResetToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  tokenHash  String    @unique @map("token_hash") @db.Char(64)
+  generation Int
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt     DateTime? @map("used_at") @db.Timestamptz(3)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, usedAt, expiresAt])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model SecurityEvent {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String?  @map("user_id") @db.Uuid
+  actorUserId String?  @map("actor_user_id") @db.Uuid
+  event       String   @db.VarChar(48)
+  details     Json?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  user        User?    @relation("PsdelSecurityUser", fields: [userId], references: [id], onDelete: SetNull)
+  actor       User?    @relation("PsdelSecurityActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([event, createdAt])
+  @@index([actorUserId, createdAt])
+  @@map("security_events")
+}
+
+model GagGroup {
+  id                  String                @id @default(uuid()) @db.Uuid
+  sourceKey           String?               @unique @map("source_key") @db.Char(64)
+  name                String                @db.VarChar(255)
+  municipality        String                @db.VarChar(150)
+  community           String?               @db.Text
+  meetingDay          String?               @map("meeting_day") @db.VarChar(40)
+  meetingTime         String?               @map("meeting_time") @db.VarChar(80)
+  startedAt           DateTime?             @map("started_at") @db.Date
+  womenCount          Int?                  @map("women_count") @db.SmallInt
+  girlsCount          Int?                  @map("girls_count") @db.SmallInt
+  boysCount           Int?                  @map("boys_count") @db.SmallInt
+  weeklySavingsQuota  Decimal?              @map("weekly_savings_quota") @db.Decimal(12, 2)
+  representatives     Json?
+  volunteer           String?               @db.VarChar(255)
+  status              GroupStatus           @default(active)
+  createdById         String                @map("created_by_id") @db.Uuid
+  assignedUserId      String?               @map("assigned_user_id") @db.Uuid
+  createdAt           DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+  reports             GagQuarterReport[]
+  pgagMemberships     PgagMembership[]
+
+  @@index([status, municipality, name])
+  @@index([createdById])
+  @@index([assignedUserId])
+  @@map("gag_groups")
+}
+
+model GagQuarterReport {
+  id                          String                  @id @default(uuid()) @db.Uuid
+  gagGroupId                  String                  @map("gag_group_id") @db.Uuid
+  year                        Int                     @db.SmallInt
+  quarter                     Quarter
+  previousSavingsBalance      Decimal?                @map("previous_savings_balance") @db.Decimal(14, 2)
+  savingsQuarterTotal         Decimal?                @map("savings_quarter_total") @db.Decimal(14, 2)
+  savingsCumulative           Decimal?                @map("savings_cumulative") @db.Decimal(14, 2)
+  previousInterestBalance     Decimal?                @map("previous_interest_balance") @db.Decimal(14, 2)
+  interestQuarterTotal        Decimal?                @map("interest_quarter_total") @db.Decimal(14, 2)
+  interestCumulative          Decimal?                @map("interest_cumulative") @db.Decimal(14, 2)
+  previousFinesBalance        Decimal?                @map("previous_fines_balance") @db.Decimal(14, 2)
+  finesQuarterTotal           Decimal?                @map("fines_quarter_total") @db.Decimal(14, 2)
+  finesCumulative              Decimal?                @map("fines_cumulative") @db.Decimal(14, 2)
+  totalCapital                Decimal?                @map("total_capital") @db.Decimal(14, 2)
+  previousLoansBalance        Decimal?                @map("previous_loans_balance") @db.Decimal(14, 2)
+  loansQuarterTotal           Decimal?                @map("loans_quarter_total") @db.Decimal(14, 2)
+  loansCumulative             Decimal?                @map("loans_cumulative") @db.Decimal(14, 2)
+  groupRatio                  Decimal?                @map("group_ratio") @db.Decimal(18, 4)
+  averageAttendance           Decimal?                @map("average_attendance") @db.Decimal(6, 2)
+  rubricScores                Json?                   @map("rubric_scores")
+  regulationReviewFrequency   String?                 @map("regulation_review_frequency") @db.VarChar(150)
+  trainingTopics              String?                 @map("training_topics") @db.Text
+  trainingProvider            String?                 @map("training_provider") @db.VarChar(255)
+  volunteer                   String?                 @db.VarChar(255)
+  monthlyVisits               String?                 @map("monthly_visits") @db.VarChar(120)
+  observations                String?                 @db.Text
+  createdById                 String                  @map("created_by_id") @db.Uuid
+  createdAt                   DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                   DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
+  gagGroup                    GagGroup                @relation(fields: [gagGroupId], references: [id], onDelete: Restrict)
+  months                      GagMonthlyReport[]
+
+  @@unique([gagGroupId, year, quarter])
+  @@index([year, quarter])
+  @@map("gag_quarter_reports")
+}
+
+model GagMonthlyReport {
+  id          String           @id @default(uuid()) @db.Uuid
+  reportId    String           @map("report_id") @db.Uuid
+  month       Int              @db.SmallInt
+  savings     Decimal?         @db.Decimal(14, 2)
+  interest    Decimal?         @db.Decimal(14, 2)
+  fines       Decimal?         @db.Decimal(14, 2)
+  loans       Decimal?         @db.Decimal(14, 2)
+  report      GagQuarterReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@unique([reportId, month])
+  @@map("gag_monthly_reports")
+}
+
+model Pgag {
+  id                    String           @id @default(uuid()) @db.Uuid
+  sourceKey             String?          @unique @map("source_key") @db.Char(64)
+  name                  String           @unique @db.VarChar(255)
+  location              String?          @db.VarChar(255)
+  createdOn             DateTime?        @map("created_on") @db.Date
+  monthlyContribution   Decimal?         @map("monthly_contribution") @db.Decimal(12, 2)
+  quarterlyIncome       Decimal?         @map("quarterly_income") @db.Decimal(14, 2)
+  investmentType        String?          @map("investment_type") @db.Text
+  actionPlanProgress    String?          @map("action_plan_progress") @db.Text
+  managementActions     String?          @map("management_actions") @db.Text
+  managementRoles       String?          @map("management_roles") @db.Text
+  coordinatingActors    String?          @map("coordinating_actors") @db.Text
+  meetingDay            String?          @map("meeting_day") @db.VarChar(40)
+  meetingTime           String?          @map("meeting_time") @db.VarChar(80)
+  representatives       Json?
+  volunteer             String?          @db.VarChar(255)
+  rubricScores          Json?            @map("rubric_scores")
+  regulationFrequency   String?          @map("regulation_frequency") @db.VarChar(150)
+  observations          String?          @db.Text
+  createdById           String           @map("created_by_id") @db.Uuid
+  assignedUserId        String?          @map("assigned_user_id") @db.Uuid
+  createdAt             DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  memberships           PgagMembership[]
+
+  @@index([createdById])
+  @@index([assignedUserId])
+  @@map("pgags")
+}
+
+model PgagMembership {
+  id             String    @id @default(uuid()) @db.Uuid
+  pgagId         String    @map("pgag_id") @db.Uuid
+  gagGroupId     String?   @map("gag_group_id") @db.Uuid
+  sourceGagName  String    @map("source_gag_name") @db.VarChar(255)
+  womenCount     Int?      @map("women_count") @db.SmallInt
+  monthlyFee     Decimal?  @map("monthly_fee") @db.Decimal(12, 2)
+  roleNotes      String?   @map("role_notes") @db.Text
+  representative String?   @db.VarChar(255)
+  phone          String?   @db.VarChar(40)
+  pgag           Pgag      @relation(fields: [pgagId], references: [id], onDelete: Cascade)
+  gagGroup       GagGroup? @relation(fields: [gagGroupId], references: [id], onDelete: SetNull)
+
+  @@unique([pgagId, sourceGagName])
+  @@map("pgag_memberships")
+}
+
+model RetiredGroup {
+  id            String         @id @default(uuid()) @db.Uuid
+  sourceKey     String?        @unique @map("source_key") @db.Char(64)
+  kind          ClosedGroupKind
+  name          String         @db.VarChar(255)
+  municipality  String         @db.VarChar(150)
+  community     String?        @db.Text
+  startedAt     DateTime?      @map("started_at") @db.Date
+  retiredAt     DateTime?      @map("retired_at") @db.Date
+  womenCount    Int?           @map("women_count") @db.SmallInt
+  girlsCount    Int?           @map("girls_count") @db.SmallInt
+  boysCount     Int?           @map("boys_count") @db.SmallInt
+  finalSavings  Decimal?       @map("final_savings") @db.Decimal(14, 2)
+  finalLoans    Decimal?       @map("final_loans") @db.Decimal(14, 2)
+  reason        String?        @db.Text
+  createdById   String         @map("created_by_id") @db.Uuid
+  assignedUserId String?       @map("assigned_user_id") @db.Uuid
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([kind, municipality, retiredAt])
+  @@index([createdById])
+  @@index([assignedUserId])
+  @@map("retired_groups")
+}
+
+model EducationParticipant {
+  id                 String               @id @default(uuid()) @db.Uuid
+  sourceKey          String?              @unique @map("source_key") @db.Char(64)
+  fullName           String               @map("full_name") @db.VarChar(255)
+  gender             String?              @db.VarChar(40)
+  phone              String?              @db.VarChar(40)
+  location           String?              @db.VarChar(255)
+  economicActivity   String?              @map("economic_activity") @db.VarChar(255)
+  sourceRow          Int?                 @map("source_row")
+  createdById        String               @map("created_by_id") @db.Uuid
+  assignedUserId     String?              @map("assigned_user_id") @db.Uuid
+  createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  attendances        EducationAttendance[]
+
+  @@index([fullName])
+  @@index([phone])
+  @@index([createdById])
+  @@index([assignedUserId])
+  @@map("education_participants")
+}
+
+model EducationSession {
+  id             String                 @id @default(uuid()) @db.Uuid
+  title          String                 @db.VarChar(255)
+  heldAt         DateTime?              @map("held_at") @db.Date
+  municipality   String?                @db.VarChar(150)
+  community      String?                @db.VarChar(200)
+  topics         String?                @db.Text
+  technician     String?                @db.VarChar(255)
+  observations   String?                @db.Text
+  createdById    String                 @map("created_by_id") @db.Uuid
+  assignedUserId String?                @map("assigned_user_id") @db.Uuid
+  createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  attendances    EducationAttendance[]
+
+  @@index([heldAt, municipality])
+  @@index([createdById])
+  @@index([assignedUserId])
+  @@map("education_sessions")
+}
+
+model EducationAttendance {
+  id            String              @id @default(uuid()) @db.Uuid
+  sessionId     String              @map("session_id") @db.Uuid
+  participantId String              @map("participant_id") @db.Uuid
+  status        AttendanceStatus    @default(attended)
+  notes         String?             @db.Text
+  createdById   String              @map("created_by_id") @db.Uuid
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  session       EducationSession    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  participant   EducationParticipant @relation(fields: [participantId], references: [id], onDelete: Restrict)
+
+  @@unique([sessionId, participantId])
+  @@map("education_attendances")
+}
+
+model PsdelEvidence {
+  id           String   @id @default(uuid()) @db.Uuid
+  entityType   String   @map("entity_type") @db.VarChar(48)
+  entityId     String   @map("entity_id") @db.Uuid
+  name         String   @db.VarChar(255)
+  originalName String?  @map("original_name") @db.VarChar(255)
+  mimeType     String?  @map("mime_type") @db.VarChar(120)
+  fileSize     BigInt?  @map("file_size")
+  storageKey   String?  @unique @map("storage_key") @db.VarChar(255)
+  externalUrl  String?  @map("external_url") @db.VarChar(2048)
+  observations String?  @db.Text
+  isVoided     Boolean  @default(false) @map("is_voided")
+  createdById  String   @map("created_by_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([entityType, entityId, isVoided])
+  @@index([createdById, createdAt])
+  @@map("psdel_evidences")
+}
+
+model PsdelAuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String   @map("actor_id") @db.Uuid
+  action     String   @db.VarChar(64)
+  entity     String   @db.VarChar(64)
+  entityId   String   @map("entity_id") @db.Uuid
+  details    Json?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([actorId, createdAt])
+  @@index([entity, entityId, createdAt])
+  @@map("psdel_audit_logs")
+}
+
+model PsdelDataImport {
+  id             String   @id @default(uuid()) @db.Uuid
+  sourceName     String   @map("source_name") @db.VarChar(255)
+  contentHash    String   @unique @map("content_hash") @db.Char(64)
+  importedById   String   @map("imported_by_id") @db.Uuid
+  importedAt     DateTime @default(now()) @map("imported_at") @db.Timestamptz(3)
+  rowCounts      Json     @map("row_counts")
+
+  @@index([importedAt])
+  @@map("psdel_data_imports")
+}

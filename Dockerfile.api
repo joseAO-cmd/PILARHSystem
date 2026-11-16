@@ -1,0 +1,35 @@
+FROM node:26.13.1-bookworm-slim AS dependencies
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY apps/api/package.json apps/api/package.json
+COPY apps/web/package.json apps/web/package.json
+RUN npm ci
+
+FROM dependencies AS build
+WORKDIR /app
+COPY . .
+RUN npm run prisma:generate --workspace=@dcm/api
+RUN npm run prisma:generate:psdel --workspace=@dcm/api
+RUN npm run build:api
+
+FROM build AS migrator
+CMD ["npm", "run", "prisma:migrate:deploy", "--workspace=@dcm/api"]
+
+FROM build AS psdel-migrator
+CMD ["npm", "run", "prisma:migrate:psdel:deploy", "--workspace=@dcm/api"]
+
+FROM build AS production-dependencies
+RUN npm prune --omit=dev
+
+FROM node:26.13.1-bookworm-slim AS runtime
+ENV NODE_ENV=production
+WORKDIR /app
+RUN mkdir -p /data/evidence && chown -R node:node /data
+COPY --from=production-dependencies --chown=node:node /app/node_modules ./node_modules
+COPY --from=production-dependencies --chown=node:node /app/package.json ./package.json
+COPY --from=production-dependencies --chown=node:node /app/apps/api/package.json ./apps/api/package.json
+COPY --from=build --chown=node:node /app/apps/api/dist ./apps/api/dist
+ENV EVIDENCE_STORAGE_PATH=/data/evidence
+EXPOSE 8101
+USER node
+CMD ["node", "apps/api/dist/main.js"]

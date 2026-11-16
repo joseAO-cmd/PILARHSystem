@@ -126,7 +126,7 @@ export const registryApi = {
   createGroup: (data: Record<string, unknown>) => request<RegistryGroup>("/groups", { method: "POST", body: bodyJson(data) }),
   updateGroup: (id: string, data: Record<string, unknown>) => request<RegistryGroup>(`/groups/${id}`, { method: "PATCH", body: bodyJson(data) }),
   setGroupStatus: (id: string, status: "active" | "inactive") => request<RegistryGroup>(`/groups/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) }),
-  groupMembers: (id: string) => request<Array<{ id: string; nameInGroup: string | null; person: { id: string; personCode: string; firstNames: string; lastNames: string; organization: string | null; jobRole: string | null } }>>(`/groups/${id}/members`),
+  groupMembers: (id: string) => request<Array<{ id: string; nameInGroup: string | null; person: { id: string; personCode: string; firstNames: string; lastNames: string; nationalId: string | null; birthDate: string | null; sex: { name: string } | null; organization: string | null; jobRole: string | null; _count: { participations: number } } }>>(`/groups/${id}/members`),
   addGroupMember: (id: string, personId: string, nameInGroup?: string) => request(`/groups/${id}/members`, { method: "POST", body: bodyJson({ personId, nameInGroup }) }),
   removeGroupMember: (id: string, memberId: string) => request(`/groups/${id}/members/${memberId}/deactivate`, { method: "POST" }),
   indicators: (filters: Record<string, string | undefined> = {}, includeInactive = false) => request<{ items: Indicator[]; filters: Record<string, unknown>; definitions: Record<IndicatorMeasurement, string> }>(`/indicators${queryString({ ...filters, includeInactive: includeInactive ? "true" : undefined })}`),
@@ -154,7 +154,10 @@ export const registryApi = {
   evidenceDownloadUrl: (id: string) => `${API_BASE_URL}/evidences/${id}/download`,
   quality: (filters: Record<string, string | undefined> = {}) => request<QualityPage>(`/quality${queryString(filters)}`),
   consultation: (filters: Record<string, string | undefined> = {}) => request<ConsultationPage>(`/consultation${queryString(filters)}`),
+  reportActivities: (filters: Record<string, string | undefined> = {}) => request<ReportActivityPage>(`/reports/activities${queryString(filters)}`),
   analysisDashboard: (filters: Record<string, string | undefined> = {}) => request<AnalysisDashboard>(`/analysis/dashboard${queryString(filters)}`),
+  observations: (filters: Record<string, string | undefined> = {}) => request<ObservationPage>(`/analysis/observations${queryString(filters)}`),
+  groupParticipations: (filters: Record<string, string | undefined> = {}) => request<GroupParticipationPage>(`/analysis/group-participations${queryString(filters)}`),
   reportCsvUrl: (filters: Record<string, string | undefined>) => `${API_BASE_URL}/reports/export.csv${queryString(filters)}`,
 };
 
@@ -167,4 +170,10 @@ export type QualityPage = { items: QualityIssue[]; totalActivities: number; page
 export type ConsultationEntity = "activities" | "people" | "groups" | "participations" | "evidences";
 export type ConsultationRow = Record<string, unknown>;
 export type ConsultationPage = { items: ConsultationRow[]; total: number; page: number; pageSize: number; entity: ConsultationEntity; filters: Record<string, string | null> };
-export type AnalysisDashboard = { area: "CADE" | "PSDEL"; filters: Record<string, string | null>; definitions: Record<string, string>; totals: { activities: number; participations: number; attendees: number; uniquePeople: number }; byProject: Array<{ id: string; name: string; code: string | null; activities: number; participations: number; attendees: number }>; byLocation: Array<{ department: string; municipality: string; activities: number }>; generatedAt: string };
+export type ReportActivityRow = { id: string; activityCode: string; activityDate: string; topic: string | null; municipality: string | null; project: { name: string }; participantCount: number };
+export type ReportActivityPage = { items: ReportActivityRow[]; total: number; page: number; pageSize: number };
+export type AnalysisDashboard = { area: "CADE" | "PSDEL"; filters: Record<string, string | null>; definitions: Record<string, string>; totals: { activities: number; participations: number; attendees: number; uniquePeople: number }; byProject: Array<{ id: string; name: string; code: string | null; activities: number; participations: number; attendees: number }>; byLocation: Array<{ department: string; municipality: string; activities: number }>; byCoordinates: Array<{ latitude: number; longitude: number; activities: number }>; generatedAt: string };
+export type ObservationRow = { id: string; observations: string | null; person: { firstNames: string; lastNames: string; nationalId: string | null }; activity: { id: string; activityCode: string; activityDate: string; project: { name: string } } };
+export type ObservationPage = { items: ObservationRow[]; total: number; page: number; pageSize: number };
+export type GroupParticipationRow = { id: string; participationCode: string; participationDate: string; attended: boolean; organization: string | null; jobRole: string | null; activity: { id: string; activityCode: string; activityDate: string; leadTechnician: string; fieldTechnicians: string[]; project: { name: string }; rosterGroup: { recordId: string; department: string | null; municipality: string | null; opinionName: string | null } | null }; person: { personCode: string; firstNames: string; lastNames: string } };
+export type GroupParticipationPage = { items: GroupParticipationRow[]; total: number; page: number; pageSize: number };

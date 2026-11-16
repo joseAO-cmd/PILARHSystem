@@ -37,7 +37,7 @@ export function PasswordChangeForm({ firstAccess, returnTo = "/" }: PasswordChan
       setCurrentPassword("");
       setNewPassword("");
       setConfirmation("");
-      router.replace(returnTo);
+      router.replace(returnTo === "/" && result.user.area === "PSDEL" ? "/psdel/gags" : returnTo);
       router.refresh();
     } catch {
       setError("No se pudo cambiar la contraseña. Comprueba la contraseña actual e inténtalo de nuevo.");

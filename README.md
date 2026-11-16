@@ -1,69 +1,70 @@
 # DataComprehensiveMonitoring
 
-Reconstrucción limpia del sistema interno de registro y análisis de monitoreo para CADE y PSDEL.
+Reconstrucción limpia del sistema de registro y análisis de monitoreo. Los módulos de negocio actuales corresponden a CADE; PSDEL permanece sin catálogos ni operaciones hasta recibir su contexto funcional.
 
-## Tecnología
+## Arquitectura
 
-- Web: Next.js App Router, React y Tailwind CSS.
-- API: NestJS modular.
-- Datos: PostgreSQL con Prisma; el esquema de identidad y sesiones está implementado. El modelo de negocio se incorporará en los sprints correspondientes.
-- Monorepo: npm workspaces con versiones fijadas y `package-lock.json`.
-- Desarrollo y build web usan Webpack explícitamente para evitar un fallo del proceso Turbopack al compilar CSS en este entorno Windows.
-- Node.js recomendado: 26.13.1 LTS. El API NestJS 12 requiere ESM compatible; la versión local 24.16 también satisface los requisitos actuales.
+- Interfaz: Next.js App Router, React y Tailwind CSS.
+- API: NestJS, organizada por módulos y servicios.
+- Persistencia: PostgreSQL 18.6 y Prisma.
+- Sesión: identificador aleatorio almacenado en el servidor, cookie `HttpOnly`, `SameSite=Lax` y `Secure` al usar HTTPS.
+- Evidencias: archivos privados fuera del contenido público, con autorización de descarga.
+- Versiones fijadas en `package.json` y `package-lock.json`; Node.js 26.13.1 en imágenes Docker.
 
 ## Desarrollo local
 
-Instala dependencias desde la raíz con `npm install`. Para la base local, copia `apps/api/.env.example` a `apps/api/.env`, crea una contraseña aleatoria y úsala en `POSTGRES_PASSWORD` y en `DATABASE_URL`. Después inicia el contenedor de desarrollo:
+Instala dependencias y configura PostgreSQL de desarrollo:
+
+```powershell
+npm ci
+Copy-Item apps/api/.env.example apps/api/.env
+Copy-Item apps/web/.env.example apps/web/.env.local
+```
+
+Completa `POSTGRES_PASSWORD` y `DATABASE_URL` en `apps/api/.env`; usa una contraseña local aleatoria. Inicia PostgreSQL y aplica las migraciones:
 
 ```powershell
 docker compose --env-file apps/api/.env -f docker-compose.dev.yml up -d postgres
 npm run prisma:migrate:deploy --workspace=@dcm/api
 ```
 
-La base `datacomprehensivemonitoring_dev` usa PostgreSQL 18.6, el volumen `dcm_sprint3_postgres_data` y `127.0.0.1:5433`. Es independiente de cualquier base histórica. No cambies la publicación del puerto a `0.0.0.0`.
-
-Para crear las dos cuentas administradoras iniciales, establece temporalmente en `apps/api/.env` las variables `INITIAL_ADMIN_CADE_EMAIL`, `INITIAL_ADMIN_CADE_PASSWORD`, `INITIAL_ADMIN_PSDEL_EMAIL` e `INITIAL_ADMIN_PSDEL_PASSWORD`. Luego ejecuta:
-
-```powershell
-npm run build:api
-npm run admins:initialize --workspace=@dcm/api
-```
-
-El inicializador sólo crea las cuentas si ninguno de los correos existe, y exige cambio de contraseña en el primer acceso. Retira las variables `INITIAL_ADMIN_*` del archivo al terminar. El correo de recuperación permanece apagado hasta configurar SMTP localmente.
-
-Después, abre dos terminales desde la raíz:
+Inicia la API y la web en dos terminales:
 
 ```powershell
 npm run dev:api
-```
-
-```powershell
 npm run dev:web
 ```
 
-La interfaz queda en `http://localhost:8100` y el API en `http://localhost:8101`; ambos deben usar el mismo nombre de host `localhost`. El endpoint `http://localhost:8101/api/status` sólo confirma que NestJS responde, no la disponibilidad de PostgreSQL. La dirección `192.168.0.12:8100` se reserva para el despliegue final.
+La web usa `http://localhost:8100` y la API `http://localhost:8101`. El servidor API escucha sólo en `127.0.0.1` por defecto; configura `API_HOST` únicamente para el entorno de ejecución que lo necesite.
 
-Variables de entorno de ejemplo por servicio:
+Para cuentas iniciales, configura sólo el ámbito aprobado en las variables `INITIAL_ADMIN_*`, compila la API, ejecuta el inicializador manual y retira esas variables del entorno al terminar. Las cuentas deben cambiar la contraseña temporal al primer acceso. No hay autorregistro.
 
-- Web: copia `apps/web/.env.example` a `apps/web/.env.local`.
-- API: copia `apps/api/.env.example` a `apps/api/.env`.
+## Docker de producción
 
-Los archivos `.env` no deben contenerse en Git ni compartirse. Los ejemplos sólo incluyen nombres y placeholders. La API limita CORS al origen web configurado y escucha en `127.0.0.1`.
+El empaquetado incluye imágenes de web y API, PostgreSQL 18.6, migraciones automáticas, volúmenes separados de base y evidencias, y una red interna sin publicar PostgreSQL ni el puerto de la API.
 
-## Diseño compartido
+1. Copia `.env.production.example` a `.env.production` y completa secretos únicos con valores aleatorios URL-safe. Este archivo está ignorado por Git.
+2. Configura `WEB_ORIGIN` con el origen HTTPS real. El proxy TLS aprobado debe escuchar en `192.168.0.12:8100` y enviar tráfico a `127.0.0.1:8102`; instala un certificado confiable para el nombre o IP que usarán los equipos.
+3. Inicia servicios y migraciones:
 
-Los tokens de ambos temas están en `apps/web/src/design-system/tokens.css`; estilos base y componentes, en `apps/web/src/design-system/`. Los componentes accesibles reutilizables viven en `apps/web/src/components/ui/`. El logotipo servido por Next.js conserva el archivo original de `public/LogoPILARHplano.png`.
+   ```powershell
+   docker compose --env-file .env.production up -d --build
+   ```
 
-El tema inicial sigue la preferencia del sistema, el control permite elegir claro u oscuro y la selección queda guardada localmente. La navegación de negocio se mantiene como pendiente hasta validar una sesión; no se muestra un usuario, rol o ámbito inventado.
+4. Para provisionar administradores, coloca temporalmente sus variables en `.env.production` y ejecuta `docker compose --env-file .env.production --profile admin-bootstrap run --rm admin-bootstrap`. Retira las variables iniciales al terminar.
+5. El puerto 8101 no se publica al host y PostgreSQL no se publica. Limita el firewall a HTTPS por el puerto aprobado. No expongas directamente los puertos internos.
 
-## Dependencias principales fijadas
+La recuperación por correo queda apagada hasta definir las credenciales SMTP. El ejemplo no contiene credenciales reales. Configura cuentas SMTP de CADE y PSDEL por separado cuando estén autorizadas.
 
-Next.js `16.4.6`, React `19.3.1`, NestJS `12.4.2`, Tailwind CSS `4.3.5`, PostCSS `8.5.32` y TypeScript `6.0.2`.
+## Operación y recuperación
 
-NestJS 12 requiere TypeScript 6 en su flujo de compilación actual. Se fija `@typescript/typescript6` como alias `typescript` para mantener la compilación compatible, aunque el paquete `typescript` publica TypeScript 7. Las versiones se fijaron sin rangos y se actualizarán de forma deliberada.
+Consulta [la guía de operación local](docs/OPERACION-LOCAL.md) para respaldo conjunto de base/evidencias, restauración aislada, actualización, parada, verificación de seguridad y riesgos pendientes.
 
-## Alcance del esqueleto
+## Verificaciones de código
 
-Rutas disponibles de acceso: inicio, `/login`, `/perfil`, `/cambiar-contrasena` y `/recuperar-contrasena`. La autenticación usa sesiones del servidor y cookies HttpOnly; la autorización valida rol, ámbito CADE/PSDEL y propiedad. El registro y consulta de datos de negocio, archivos privados y administración de cuentas se implementarán en sprints posteriores.
+```powershell
+npm run typecheck:api
+npm run typecheck:web
+```
 
-Requisito de acceso final: el inicio de sesión será la pantalla previa y sin una sesión válida sólo se mostrará login/recuperación, nunca los módulos ni el marco del software. Durante la revisión del borrador visual la vista previa permanece abierta a solicitud del propietario; no se activará el bloqueo global hasta que indique que ya no lo necesita.
+El endpoint `/api/status` no incluye datos, credenciales ni detalles de la base. La API sólo inicia cuando Prisma consigue conectarse a PostgreSQL.

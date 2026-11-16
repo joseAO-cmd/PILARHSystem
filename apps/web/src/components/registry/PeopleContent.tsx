@@ -31,6 +31,7 @@ export function PeopleContent() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [queryPersonHandled, setQueryPersonHandled] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -39,6 +40,15 @@ export function PeopleContent() {
     finally { setLoading(false); }
   }, [filterStatus, page, search]);
   useEffect(() => { if (status === "authenticated") { void load(); void registryApi.catalogs("sex").then((items) => setSexCatalog(items.filter((item) => item.isActive))).catch(() => setSexCatalog([])); } }, [load, status]);
+
+  useEffect(() => {
+    if (status !== "authenticated" || queryPersonHandled) return;
+    setQueryPersonHandled(true);
+    const requestedId = new URLSearchParams(window.location.search).get("person");
+    if (!requestedId) return;
+    void registryApi.person(requestedId).then((person) => { setEditing(person); setForm(toForm(person)); })
+      .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "No se pudo abrir la ficha solicitada."));
+  }, [queryPersonHandled, status]);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setError(null); setMessage(null);

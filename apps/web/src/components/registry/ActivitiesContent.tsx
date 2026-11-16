@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { ConfirmationDialog } from "@/components/ui/ConfirmationDialog";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
@@ -8,7 +8,7 @@ import { FormField } from "@/components/ui/FormField";
 import { Notice } from "@/components/ui/Notice";
 import { AssignmentPicker } from "@/components/registry/AssignmentPicker";
 import { RegistryAccessState, RegistryHeader, useRegistryAccess } from "@/components/registry/RegistryAccess";
-import { registryApi, type ActivityRow, type ActivityStatus, type CatalogItem, type Indicator, type Participation, type PersonRow, type Project, type RosterGroupOption } from "@/lib/registry-api";
+import { registryApi, type ActivityRow, type ActivityStatus, type CatalogItem, type Indicator, type Participation, type PersonRow, type Project, type RosterGroupOption, type RosterMembership } from "@/lib/registry-api";
 
 type ActivityForm = { projectId: string; rosterGroupId: string; indicatorIds: string[]; activityDate: string; startTime: string; endTime: string; leadTechnician: string; fieldTechnicians: string; typeCatalogId: string; component: string; result: string; operationalPlanActivity: string; thematicArea: string; topic: string; subtopic: string; modalityCatalogId: string; methodology: string; department: string; municipality: string; village: string; hamlet: string; community: string; microbasin: string; latitude: string; longitude: string; objective: string; description: string; observations: string; assignedUserIds: string[] };
 const blank: ActivityForm = { projectId: "", rosterGroupId: "", indicatorIds: [], activityDate: "", startTime: "", endTime: "", leadTechnician: "", fieldTechnicians: "", typeCatalogId: "", component: "", result: "", operationalPlanActivity: "", thematicArea: "", topic: "", subtopic: "", modalityCatalogId: "", methodology: "", department: "", municipality: "", village: "", hamlet: "", community: "", microbasin: "", latitude: "", longitude: "", objective: "", description: "", observations: "", assignedUserIds: [] };
@@ -23,6 +23,10 @@ export function ActivitiesContent() {
   const [modalities, setModalities] = useState<CatalogItem[]>([]);
   const [indicators, setIndicators] = useState<Indicator[]>([]);
   const [rosterGroups, setRosterGroups] = useState<RosterGroupOption[]>([]);
+  const [rosterMembers, setRosterMembers] = useState<RosterMembership[]>([]);
+  const [rosterPersonIds, setRosterPersonIds] = useState<string[]>([]);
+  const [rosterSearch, setRosterSearch] = useState("");
+  const [rosterMembersLoading, setRosterMembersLoading] = useState(false);
   const [people, setPeople] = useState<PersonRow[]>([]);
   const [participations, setParticipations] = useState<Participation[]>([]);
   const [total, setTotal] = useState(0);
@@ -31,6 +35,8 @@ export function ActivitiesContent() {
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [form, setForm] = useState<ActivityForm>(blank);
+  const [formStep, setFormStep] = useState(0);
+  const activityFormRef = useRef<HTMLFormElement>(null);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<ActivityRow | null>(null);
   const [selected, setSelected] = useState<ActivityRow | null>(null);
@@ -65,6 +71,19 @@ export function ActivitiesContent() {
   }, [admin, load, status]);
 
   useEffect(() => {
+    setRosterPersonIds([]);
+    setRosterSearch("");
+    if (!admin || !form.rosterGroupId || status !== "authenticated") { setRosterMembers([]); return; }
+    let cancelled = false;
+    setRosterMembersLoading(true);
+    void registryApi.rosterMemberships(form.rosterGroupId)
+      .then((result) => { if (!cancelled) setRosterMembers(result); })
+      .catch(() => { if (!cancelled) setRosterMembers([]); })
+      .finally(() => { if (!cancelled) setRosterMembersLoading(false); });
+    return () => { cancelled = true; };
+  }, [admin, form.rosterGroupId, status]);
+
+  useEffect(() => {
     if (status !== "authenticated" || queryActivityHandled) return;
     setQueryActivityHandled(true);
     const requestedId = new URLSearchParams(window.location.search).get("activity");
@@ -84,7 +103,7 @@ export function ActivitiesContent() {
   async function saveActivity(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setError(null); setMessage(null);
     const { assignedUserIds, fieldTechnicians, latitude, longitude, ...fields } = form;
-    const data = { ...fields, rosterGroupId: form.rosterGroupId || null, fieldTechnicians: fieldTechnicians.split(",").map((name) => name.trim()).filter(Boolean), latitude: latitude || undefined, longitude: longitude || undefined, ...(admin ? { assignedUserIds } : {}) };
+    const data = { ...fields, rosterGroupId: form.rosterGroupId || null, fieldTechnicians: fieldTechnicians.split(",").map((name) => name.trim()).filter(Boolean), latitude: latitude || undefined, longitude: longitude || undefined, ...(admin ? { assignedUserIds } : {}), ...(!editing && admin ? { rosterPersonIds } : {}) };
     try {
       const saved = editing ? await registryApi.updateActivity(editing.id, data) : await registryApi.createActivity(data);
       setEditing(null); setShowForm(false); setForm(blank); setSelected(saved);
@@ -107,7 +126,7 @@ export function ActivitiesContent() {
 
   async function editActivity() {
     if (!selected) return;
-    try { const activity = await registryApi.activity(selected.id); setEditing(activity); setForm(toForm(activity)); setShowForm(true); }
+    try { const activity = await registryApi.activity(selected.id); setEditing(activity); setForm(toForm(activity)); setFormStep(0); setShowForm(true); }
     catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo cargar la actividad para editar."); }
   }
 
@@ -145,13 +164,18 @@ export function ActivitiesContent() {
     finally { setSaving(false); }
   }
 
+  function nextActivityStep() {
+    if (formStep === 0 && !activityFormRef.current?.reportValidity()) return;
+    setFormStep((step) => Math.min(4, step + 1));
+  }
+
   const columns: DataTableColumn<ActivityRow>[] = [
     { key: "activityCode", header: "Código" },
     { key: "activityDate", header: "Fecha", render: (activity) => activity.activityDate.slice(0, 10) },
     { key: "project", header: "Proyecto", render: (activity) => activity.project.name },
     { key: "topic", header: "Actividad", render: (activity) => activity.topic || activity.leadTechnician },
     { key: "status", header: "Estado", render: (activity) => <span className="status-pill">{activity.status === "draft" ? "Borrador" : activity.status === "active" ? "Publicada" : "Anulada"}</span> },
-    { key: "id", header: "Acciones", render: (activity) => <div className="registry-row-actions"><Button variant="secondary" onClick={() => void openActivity(activity)}>Abrir</Button>{activity.status !== "cancelled" ? <Button variant="secondary" onClick={() => void openActivity(activity).then(() => setShowForm(true))}>Editar</Button> : null}</div> },
+    { key: "id", header: "Acciones", render: (activity) => <div className="registry-row-actions"><Button variant="secondary" onClick={() => void openActivity(activity)}>Abrir</Button>{activity.status !== "cancelled" ? <Button variant="secondary" onClick={() => void openActivity(activity).then(() => { setEditing(activity); setForm(toForm(activity)); setFormStep(0); setShowForm(true); })}>Editar</Button> : null}</div> },
   ];
 
   if (status !== "authenticated" || !user) return <RegistryAccessState status={status} />;
@@ -161,17 +185,20 @@ export function ActivitiesContent() {
       {error ? <Notice tone="error" title="No se pudo completar la operación" announce>{error}</Notice> : null}
       {message ? <Notice tone="success" title="Cambio guardado" announce>{message}</Notice> : null}
       {projects.length === 0 ? <Notice tone="warning" title="No hay proyectos activos">Solicita al administrador que cree un proyecto y las opciones de actividad necesarias para tu ámbito.</Notice> : null}
-      {showForm ? <section className="panel" aria-labelledby="activity-form-title"><h2 id="activity-form-title" className="panel-heading">{editing ? `Editar ${editing.activityCode}` : "Nueva actividad"}</h2><form className="registry-form" onSubmit={saveActivity}>
+      {showForm ? <section className="panel" aria-labelledby="activity-form-title"><h2 id="activity-form-title" className="panel-heading">{editing ? `Editar ${editing.activityCode}` : "Nueva actividad"}</h2><ol className="activity-stepper" aria-label="Pasos para registrar una actividad">{["Identificación", "Clasificación", "Ubicación", "Objetivo y descripción", "Estado y control"].map((title, index) => <li key={title} aria-current={formStep === index ? "step" : undefined} className={formStep === index ? "is-current" : formStep > index ? "is-complete" : ""}><span className="activity-step-number">{index + 1}</span><span>{title}</span></li>)}</ol><p className="panel-description" aria-live="polite">Paso {formStep + 1} de 5 · { ["Identificación", "Clasificación", "Ubicación", "Objetivo y descripción", "Estado y control"][formStep] }</p><form ref={activityFormRef} className="registry-form" onSubmit={saveActivity}>
         <div className="registry-form-grid">
+          {formStep === 0 ? <>
           <div className="field"><label className="field-label" htmlFor="activity-project">Proyecto</label><select id="activity-project" className="field-control" required value={form.projectId} onChange={(event) => setForm({ ...form, projectId: event.target.value })}><option value="">Selecciona un proyecto</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.code ? `${project.code} · ` : ""}{project.name}</option>)}</select></div>
           <FormField label="Fecha de actividad" type="date" name="activity-date" required value={form.activityDate} onChange={(event) => setForm({ ...form, activityDate: event.target.value })} />
           <FormField label="Hora de inicio" type="time" name="activity-start" value={form.startTime} onChange={(event) => setForm({ ...form, startTime: event.target.value })} />
           <FormField label="Hora de finalización" type="time" name="activity-end" value={form.endTime} onChange={(event) => setForm({ ...form, endTime: event.target.value })} />
           <FormField label="Técnico responsable" name="activity-lead" maxLength={255} required value={form.leadTechnician} onChange={(event) => setForm({ ...form, leadTechnician: event.target.value })} />
           <FormField label="Técnicos de campo (separados por coma)" name="activity-technicians" maxLength={2000} value={form.fieldTechnicians} onChange={(event) => setForm({ ...form, fieldTechnicians: event.target.value })} />
+          </> : null}
+          {formStep === 1 ? <>
           <div className="field"><label htmlFor="activity-type" className="field-label">Tipo de actividad</label><select id="activity-type" className="field-control" value={form.typeCatalogId} onChange={(event) => setForm({ ...form, typeCatalogId: event.target.value })}><option value="">Sin especificar</option>{types.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
           <div className="field"><label htmlFor="activity-modality" className="field-label">Modalidad</label><select id="activity-modality" className="field-control" value={form.modalityCatalogId} onChange={(event) => setForm({ ...form, modalityCatalogId: event.target.value })}><option value="">Sin especificar</option>{modalities.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
-          {admin ? <div className="field"><label htmlFor="activity-roster-group" className="field-label">Grupo de padrón (opcional)</label><select id="activity-roster-group" className="field-control" value={form.rosterGroupId} onChange={(event) => setForm({ ...form, rosterGroupId: event.target.value })}><option value="">Sin vincular</option>{rosterGroups.map((group) => <option key={group.id} value={group.id}>{group.recordId} · {group.organizationType ?? group.opinionName ?? "Grupo"}</option>)}</select></div> : null}
+          {admin ? <div className="field"><label htmlFor="activity-roster-group" className="field-label">Grupo del padrón (opcional)</label><select id="activity-roster-group" className="field-control" value={form.rosterGroupId} onChange={(event) => setForm({ ...form, rosterGroupId: event.target.value })}><option value="">Sin vincular</option>{rosterGroups.map((group) => <option key={group.id} value={group.id}>{group.recordId} · {group.organizationType ?? group.opinionName ?? "Grupo"} ({group._count.memberships})</option>)}</select><span className="field-helper">Al seleccionar un grupo, podrás elegir sus integrantes en el último paso.</span></div> : null}
           {indicators.length ? <fieldset className="assignment-picker registry-form-wide"><legend>Indicadores relacionados</legend><p className="field-helper">Los indicadores asociados se usan para calcular resultados desde las participaciones activas.</p><div className="assignment-options">{indicators.filter((item) => !item.projectId || item.projectId === form.projectId).map((item) => <label className="assignment-option" key={item.id}><input type="checkbox" checked={form.indicatorIds.includes(item.id)} onChange={(event) => setForm({ ...form, indicatorIds: event.target.checked ? [...new Set([...form.indicatorIds, item.id])] : form.indicatorIds.filter((id) => id !== item.id) })} /><span>{item.name} · {item.unit}</span></label>)}</div></fieldset> : null}
           <FormField label="Componente" name="activity-component" maxLength={255} value={form.component} onChange={(event) => setForm({ ...form, component: event.target.value })} />
           <FormField label="Resultado" name="activity-result" maxLength={255} value={form.result} onChange={(event) => setForm({ ...form, result: event.target.value })} />
@@ -180,6 +207,8 @@ export function ActivitiesContent() {
           <FormField label="Tema" name="activity-topic" maxLength={255} value={form.topic} onChange={(event) => setForm({ ...form, topic: event.target.value })} />
           <FormField label="Subtema" name="activity-subtopic" maxLength={255} value={form.subtopic} onChange={(event) => setForm({ ...form, subtopic: event.target.value })} />
           <FormField label="Metodología" name="activity-methodology" maxLength={255} value={form.methodology} onChange={(event) => setForm({ ...form, methodology: event.target.value })} />
+          </> : null}
+          {formStep === 2 ? <>
           <FormField label="Departamento" name="activity-department" maxLength={120} value={form.department} onChange={(event) => setForm({ ...form, department: event.target.value })} />
           <FormField label="Municipio" name="activity-municipality" maxLength={120} value={form.municipality} onChange={(event) => setForm({ ...form, municipality: event.target.value })} />
           <FormField label="Aldea" name="activity-village" maxLength={120} value={form.village} onChange={(event) => setForm({ ...form, village: event.target.value })} />
@@ -188,15 +217,22 @@ export function ActivitiesContent() {
           <FormField label="Microcuenca" name="activity-microbasin" maxLength={120} value={form.microbasin} onChange={(event) => setForm({ ...form, microbasin: event.target.value })} />
           <FormField label="Latitud" name="activity-latitude" type="number" step="0.000001" min={-90} max={90} value={form.latitude} onChange={(event) => setForm({ ...form, latitude: event.target.value })} />
           <FormField label="Longitud" name="activity-longitude" type="number" step="0.000001" min={-180} max={180} value={form.longitude} onChange={(event) => setForm({ ...form, longitude: event.target.value })} />
+          </> : null}
+          {formStep === 3 ? <>
           <label className="field"><span className="field-label">Objetivo</span><textarea className="field-control field-textarea" maxLength={10000} value={form.objective} onChange={(event) => setForm({ ...form, objective: event.target.value })} /></label>
           <label className="field"><span className="field-label">Descripción</span><textarea className="field-control field-textarea" maxLength={30000} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} /></label>
+          </> : null}
+          {formStep === 4 ? <>
           <label className="field registry-form-wide"><span className="field-label">Observaciones</span><textarea className="field-control field-textarea" maxLength={10000} value={form.observations} onChange={(event) => setForm({ ...form, observations: event.target.value })} /></label>
+          {admin && !editing && form.rosterGroupId ? <div className="registry-form-wide"><div className="roster-member-picker"><div className="registry-list-heading"><div><h3 className="panel-heading">Integrantes del grupo</h3><p className="panel-description" aria-live="polite">{rosterPersonIds.length} seleccionados de {rosterMembers.length} disponibles. Se agregarán a la actividad sin marcar asistencia.</p><p className="field-helper">Puedes seleccionar hasta 1,000 integrantes por actividad.</p></div><div className="registry-row-actions"><Button type="button" variant="secondary" disabled={rosterMembersLoading || rosterMembers.length === 0 || rosterMembers.length > 1000} onClick={() => setRosterPersonIds(rosterMembers.map((item) => item.person.id))}>Seleccionar todos</Button><Button type="button" variant="secondary" disabled={rosterPersonIds.length === 0} onClick={() => setRosterPersonIds([])}>Limpiar selección</Button></div></div><FormField label="Buscar integrante" name="activity-roster-search" type="search" value={rosterSearch} onChange={(event) => setRosterSearch(event.target.value)} />{rosterMembersLoading ? <p className="field-helper" role="status">Cargando integrantes del grupo…</p> : rosterMembers.length ? <div className="roster-member-list" role="group" aria-label="Selecciona integrantes del padrón">{rosterMembers.filter((item) => `${item.memberName ?? ""} ${item.person.personCode} ${item.person.firstNames} ${item.person.lastNames}`.toLocaleLowerCase("es").includes(rosterSearch.trim().toLocaleLowerCase("es"))).map((item) => <label className="roster-member-option" key={item.person.id}><input type="checkbox" checked={rosterPersonIds.includes(item.person.id)} disabled={!rosterPersonIds.includes(item.person.id) && rosterPersonIds.length >= 1000} onChange={(event) => setRosterPersonIds((current) => event.target.checked ? [...current, item.person.id] : current.filter((id) => id !== item.person.id))} /><span><strong>{item.memberName || `${item.person.firstNames} ${item.person.lastNames}`}</strong><small>{item.person.personCode} · {item.source === "imported" ? "Padrón importado" : "Integrante agregado"}</small></span></label>)}</div> : <p className="registry-empty-state">Este grupo no tiene integrantes activos disponibles.</p>}</div></div> : null}
           {admin ? <div className="registry-form-wide"><AssignmentPicker enabled={admin} value={form.assignedUserIds} onChange={(assignedUserIds) => setForm({ ...form, assignedUserIds })} /></div> : null}
+          <div className="registry-form-wide"><Notice title="Guardado y publicación">La actividad se guardará como borrador. Después podrás agregar participantes, verificar asistencia y publicar el registro.</Notice></div>
+          </> : null}
         </div>
-        <div className="action-row"><Button type="submit" loading={saving}>{editing ? "Guardar cambios" : "Guardar borrador"}</Button><Button variant="secondary" onClick={() => { setShowForm(false); setEditing(null); setForm(blank); }}>Cancelar</Button></div>
+        <div className="action-row">{formStep > 0 ? <Button type="button" variant="secondary" onClick={() => setFormStep((step) => Math.max(0, step - 1))}>Anterior</Button> : null}{formStep < 4 ? <Button type="button" onClick={nextActivityStep}>Siguiente</Button> : <Button type="submit" loading={saving}>{editing ? "Guardar cambios" : "Guardar borrador"}</Button>}<Button type="button" variant="secondary" onClick={() => { setShowForm(false); setEditing(null); setForm(blank); setFormStep(0); }}>Cancelar</Button></div>
       </form></section> : null}
 
-      <section className="panel" aria-labelledby="activity-list-title"><div className="registry-list-heading"><div><h2 id="activity-list-title" className="panel-heading">Actividades autorizadas de {user.area}</h2><p className="panel-description">{total} actividad{total === 1 ? "" : "es"}</p></div><div className="registry-row-actions">{!showForm ? <Button onClick={() => { setShowForm(true); setEditing(null); setForm({ ...blank, projectId: projects[0]?.id ?? "" }); }}>Nueva actividad</Button> : null}<Button variant="secondary" onClick={() => void load()} loading={loading}>Actualizar</Button></div></div>
+      <section className="panel" aria-labelledby="activity-list-title"><div className="registry-list-heading"><div><h2 id="activity-list-title" className="panel-heading">Actividades autorizadas de {user.area}</h2><p className="panel-description">{total} actividad{total === 1 ? "" : "es"}</p></div><div className="registry-row-actions">{!showForm ? <Button onClick={() => { setShowForm(true); setEditing(null); setFormStep(0); setForm({ ...blank, projectId: projects[0]?.id ?? "" }); }}>Nueva actividad</Button> : null}<Button variant="secondary" onClick={() => void load()} loading={loading}>Actualizar</Button></div></div>
         <form className="registry-filters" onSubmit={(event) => { event.preventDefault(); setPage(1); setSearch(searchInput.trim()); }}><FormField label="Buscar código, técnico o tema" type="search" name="activity-search" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} /><Button type="submit" variant="secondary">Buscar</Button><div className="field"><label htmlFor="activity-filter-status" className="field-label">Estado</label><select id="activity-filter-status" className="field-control" value={filterStatus} onChange={(event) => { setFilterStatus(event.target.value as typeof filterStatus); setPage(1); }}><option value="all">Todos</option><option value="active">Publicadas</option><option value="inactive">Anuladas</option></select></div></form>
         <DataTable caption={`Actividades autorizadas de ${user.area}`} columns={columns} rows={items} rowKey={(activity) => activity.id} emptyMessage={loading ? "Cargando actividades…" : "No hay actividades que coincidan. Puedes crear un borrador arriba."} />
         {total > 20 ? <div className="registry-pagination"><Button variant="secondary" disabled={page === 1} onClick={() => setPage((value) => value - 1)}>Anterior</Button><span>Página {page} de {Math.ceil(total / 20)}</span><Button variant="secondary" disabled={page * 20 >= total} onClick={() => setPage((value) => value + 1)}>Siguiente</Button></div> : null}

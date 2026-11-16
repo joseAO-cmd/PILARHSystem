@@ -13,6 +13,8 @@ import { RouteFocusManager } from "./RouteFocusManager";
 import { AuthSessionProvider, useAuthSession } from "./AuthSessionProvider";
 import { SessionIndicator } from "./SessionIndicator";
 import { ThemeToggle } from "./ThemeToggle";
+import { RouteLoadingOverlay } from "./RouteLoadingOverlay";
+import { ScrollEdgeShadows } from "./ScrollEdgeShadows";
 
 type AppShellProps = { children: ReactNode };
 
@@ -47,11 +49,16 @@ function SessionAwareShell({ children }: AppShellProps) {
       return;
     }
 
+    if (status === "authenticated" && user?.area === "PSDEL" && pathname === "/") {
+      router.replace("/psdel/analisis");
+      return;
+    }
+
     if (status === "authenticated" && mustChangePassword && !isPasswordChange && !isRecovery) {
       const returnPath = safeLocalPath(`${window.location.pathname}${window.location.search}`);
       router.replace(`/cambiar-contrasena?next=${encodeURIComponent(returnPath)}`);
     }
-  }, [isAuthPage, isLogin, isPasswordChange, isRecovery, mustChangePassword, router, status]);
+  }, [isAuthPage, isLogin, isPasswordChange, isRecovery, mustChangePassword, pathname, router, status, user]);
 
   if (isRecovery) return <AuthOnlyLayout>{children}</AuthOnlyLayout>;
 
@@ -71,30 +78,25 @@ function SessionAwareShell({ children }: AppShellProps) {
       <a className="skip-link" href="#main-content">Saltar al contenido principal</a>
       <div className="app-shell">
         <aside className="sidebar">
-          <Link className="site-brand sidebar-brand" href="/" aria-label="DataComprehensiveMonitoring, inicio">
-            <span className="brand-image-frame">
-              <Image src="/LogoPILARHplano.png" alt="" width={3000} height={2100} sizes="60px" />
-            </span>
-            <span className="min-w-0">
-              <span className="brand-title block">Registro de monitoreo</span>
-              <span className="brand-caption block">DataComprehensiveMonitoring</span>
-            </span>
-          </Link>
           <nav className="sidebar-nav" aria-label="Navegación principal"><PrimaryNavigation /></nav>
         </aside>
         <div className="app-main-column">
-          <header className="site-header"><div className="header-actions"><SessionIndicator /><ThemeToggle /></div></header>
-          <MobileNavigation>
-            <Link className="site-brand mobile-brand" href="/" aria-label="DataComprehensiveMonitoring, inicio">
-              <span className="brand-image-frame"><Image src="/LogoPILARHplano.png" alt="" width={3000} height={2100} sizes="48px" /></span>
-              <span className="min-w-0"><span className="brand-title block">Registro de monitoreo</span><span className="brand-caption block">DataComprehensiveMonitoring</span></span>
+          <header className="site-header">
+            <Link className="site-brand header-brand" href={user?.area === "PSDEL" ? "/psdel/analisis" : "/"} aria-label="DataComprehensiveMonitoring, inicio">
+              <span className="brand-image-frame"><Image src="/LogoPILARHplano.png" alt="" width={3000} height={2100} sizes="56px" /></span>
+              <span className="min-w-0"><span className="brand-title block">Registro de monitoreo</span><span className="brand-caption block">{user?.area ?? ""}</span></span>
             </Link>
+            <div className="header-actions"><SessionIndicator /><ThemeToggle /></div>
+          </header>
+          <MobileNavigation>
             <PrimaryNavigation />
           </MobileNavigation>
-          <main id="main-content" className="main-content" tabIndex={-1}>{children}</main>
+          <main key={pathname} id="main-content" className="main-content" tabIndex={-1}>{children}</main>
           <footer className="site-footer">Sistema interno de monitoreo · Interfaz base</footer>
         </div>
       </div>
+      <RouteLoadingOverlay />
+      <ScrollEdgeShadows />
       <RouteFocusManager />
     </>
   );

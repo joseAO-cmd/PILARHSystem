@@ -11,6 +11,15 @@ async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
 
   app.setGlobalPrefix("api");
+  app.getHttpAdapter().getInstance().disable("x-powered-by");
+  app.use((_request: unknown, response: { setHeader(name: string, value: string): void }, next: () => void) => {
+    response.setHeader("X-Content-Type-Options", "nosniff");
+    response.setHeader("X-Frame-Options", "DENY");
+    response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    response.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    response.setHeader("Cache-Control", "no-store");
+    next();
+  });
   app.enableCors({
     origin: environment.webOrigin,
     credentials: true,
@@ -25,7 +34,7 @@ async function bootstrap(): Promise<void> {
   }));
   app.enableShutdownHooks();
 
-  await app.listen(environment.port, "127.0.0.1");
+  await app.listen(environment.port, environment.host);
 }
 
 void bootstrap();

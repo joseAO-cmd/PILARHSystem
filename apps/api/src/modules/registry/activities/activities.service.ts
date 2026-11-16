@@ -1,5 +1,5 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
-import { ActivityStatus, CatalogType, ParticipationStatus, PersonStatus, UserRole } from "../../../generated/prisma/client.js";
+import { ActivityStatus, CatalogType, ParticipationStatus, PersonStatus, RegistryRecordStatus, UserRole } from "../../../generated/prisma/client.js";
 import { PrismaService } from "../../../infrastructure/database/prisma.service.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { RecordAccessPolicy } from "../../auth/record-access.policy.js";
@@ -73,6 +73,7 @@ export class ActivitiesService {
     const assignments = await this.validateAssignments(principal, input.assignedUserIds);
     const indicatorIds = await this.validateIndicators(principal, input.indicatorIds, input.projectId);
     const rosterGroupId = await this.validateRosterGroup(principal, input.rosterGroupId);
+    const rosterPersonIds = await this.validateRosterPeople(principal, rosterGroupId, input.rosterPersonIds);
     const data = this.activityData(input);
     return this.prisma.$transaction(async (tx) => {
       const created = await tx.activity.create({
@@ -84,8 +85,13 @@ export class ActivitiesService {
       });
       if (assignments.length) await tx.activityAssignment.createMany({ data: assignments.map((userId) => ({ activityId: created.id, area: principal.area, userId })) });
       if (indicatorIds.length) await tx.activityIndicator.createMany({ data: indicatorIds.map((indicatorId) => ({ activityId: created.id, area: principal.area, indicatorId })) });
+      if (rosterPersonIds.length) await tx.participation.createMany({ data: rosterPersonIds.map((personId) => ({
+        area: principal.area, participationCode: opaqueCode("PAR"), activityId: created.id, personId,
+        participationDate: new Date(`${input.activityDate.slice(0, 10)}T00:00:00.000Z`), attended: false,
+        signatureRecorded: false, status: ParticipationStatus.active, createdById: principal.id,
+      })) });
       const activity = await tx.activity.findUniqueOrThrow({ where: { id: created.id }, select: activitySelect });
-      await this.audit.record(tx, principal, "activity", activity.id, "created", [...Object.keys(data), "projectId", "status"]);
+      await this.audit.record(tx, principal, "activity", activity.id, "created", [...Object.keys(data), "projectId", "status", ...(rosterPersonIds.length ? ["rosterParticipants"] : [])]);
       return activity;
     }).catch((error: unknown) => {
       if (isUniqueViolation(error)) throw new ConflictException("No se pudo generar un código de actividad único. Vuelve a guardar el borrador.");
@@ -276,8 +282,24 @@ export class ActivitiesService {
     return group.id;
   }
 
+  private async validateRosterPeople(principal: AuthenticatedPrincipal, groupId: string | null, personIds?: string[]) {
+    const uniqueIds = [...new Set(personIds ?? [])];
+    if (!uniqueIds.length) return uniqueIds;
+    if (principal.role !== UserRole.administrador) throw new ForbiddenException("Sólo una cuenta administradora puede agregar personas importadas del padrón.");
+    if (!groupId) throw new ConflictException("Selecciona el grupo del padrón antes de agregar a sus integrantes.");
+    const members = await this.prisma.person.findMany({
+      where: { id: { in: uniqueIds }, area: principal.area, status: PersonStatus.active, OR: [
+        { importedMembership: { is: { rosterGroupId: groupId } } },
+        { manualMembership: { is: { rosterGroupId: groupId, status: RegistryRecordStatus.active } } },
+      ] },
+      select: { id: true },
+    });
+    if (members.length !== uniqueIds.length) throw new ConflictException("Una o más personas ya no pertenecen al grupo seleccionado o no están activas. Actualiza la lista e inténtalo otra vez.");
+    return uniqueIds;
+  }
+
   private activityData(input: ActivityWriteDto) {
-    const { assignedUserIds: _assignments, indicatorIds: _indicators, rosterGroupId: _rosterGroup, projectId: _projectId, activityDate, ...fields } = input;
+    const { assignedUserIds: _assignments, indicatorIds: _indicators, rosterGroupId: _rosterGroup, rosterPersonIds: _rosterPeople, projectId: _projectId, activityDate, ...fields } = input;
     return {
       ...fields,
       activityDate: new Date(`${activityDate.slice(0, 10)}T00:00:00.000Z`),

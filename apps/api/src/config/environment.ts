@@ -1,5 +1,6 @@
 type ApiEnvironment = {
   port: number;
+  host: string;
   webOrigin: string;
   databaseUrl: string;
   cookieSecure: boolean;
@@ -26,6 +27,14 @@ function readPort(value: string | undefined): number {
   return parsed;
 }
 
+function readHost(value: string | undefined): string {
+  const host = value ?? "127.0.0.1";
+  if (!["127.0.0.1", "localhost", "0.0.0.0"].includes(host)) {
+    throw new Error("La configuración API_HOST debe ser localhost, 127.0.0.1 o 0.0.0.0.");
+  }
+  return host;
+}
+
 function readWebOrigin(value: string | undefined): string {
   const candidate = value ?? "http://localhost:8100";
 
@@ -34,6 +43,7 @@ function readWebOrigin(value: string | undefined): string {
     if (!(["http:", "https:"].includes(parsed.protocol)) || parsed.origin !== candidate) {
       throw new Error();
     }
+    if (process.env.NODE_ENV === "production" && parsed.protocol !== "https:") throw new Error();
     return parsed.origin;
   } catch {
     throw new Error("La configuración WEB_ORIGIN debe ser un origen HTTP o HTTPS válido.");
@@ -107,11 +117,16 @@ export function loadApiEnvironment(): ApiEnvironment {
     }
     return [area, { host: smtpHost, port, secure, user, password }];
   })) as ApiEnvironment["recoverySmtp"];
+  const cookieSecure = readBoolean(process.env.AUTH_COOKIE_SECURE, true, "AUTH_COOKIE_SECURE");
+  if (process.env.NODE_ENV === "production" && !cookieSecure) {
+    throw new Error("AUTH_COOKIE_SECURE debe ser true en producción.");
+  }
   return {
     port: readPort(process.env.API_PORT),
+    host: readHost(process.env.API_HOST),
     webOrigin: readWebOrigin(process.env.WEB_ORIGIN),
     databaseUrl: readDatabaseUrl(process.env.DATABASE_URL),
-    cookieSecure: readBoolean(process.env.AUTH_COOKIE_SECURE, true, "AUTH_COOKIE_SECURE"),
+    cookieSecure,
     sessionIdleMinutes: readPositiveInteger(process.env.AUTH_SESSION_IDLE_MINUTES, 60, "AUTH_SESSION_IDLE_MINUTES"),
     sessionAbsoluteHours: readPositiveInteger(process.env.AUTH_SESSION_ABSOLUTE_HOURS, 12, "AUTH_SESSION_ABSOLUTE_HOURS"),
     smtp: readSmtp(),

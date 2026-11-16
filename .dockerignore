@@ -1,0 +1,16 @@
+.git
+.next
+**/.next
+dist
+**/dist
+node_modules
+**/node_modules
+*.tsbuildinfo
+**/*.tsbuildinfo
+backups
+PSDEL
+**/.env
+**/.env.*
+!**/.env.example
+apps/api/private
+apps/api/.cache

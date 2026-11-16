@@ -2,7 +2,7 @@ import { Controller, Get, Query, UseGuards } from "@nestjs/common";
 import { CurrentUser } from "../../auth/auth.decorators.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { CadeModulesGuard } from "../../auth/cade-modules.guard.js";
-import { AnalysisFilterDto } from "../registry.dto.js";
+import { AnalysisFilterDto, GroupParticipationQueryDto, ObservationQueryDto } from "../registry.dto.js";
 import { AnalysisService } from "./analysis.service.js";
 
 @Controller("analysis")
@@ -12,5 +12,13 @@ export class AnalysisController {
   @Get("dashboard")
   dashboard(@CurrentUser() principal: AuthenticatedPrincipal, @Query() query: AnalysisFilterDto) {
     return this.service.dashboard(principal, query);
+  }
+  @Get("observations")
+  observations(@CurrentUser() principal: AuthenticatedPrincipal, @Query() query: ObservationQueryDto) {
+    return this.service.observations(principal, query);
+  }
+  @Get("group-participations")
+  groupParticipations(@CurrentUser() principal: AuthenticatedPrincipal, @Query() query: GroupParticipationQueryDto) {
+    return this.service.groupParticipations(principal, query);
   }
 }

@@ -2,9 +2,11 @@ import { CanActivate, ExecutionContext, ForbiddenException, Injectable, Unauthor
 import { Reflector } from "@nestjs/core";
 import { createHash } from "node:crypto";
 import { PrismaService } from "../../infrastructure/database/prisma.service.js";
+import { PsdelPrismaService } from "../../infrastructure/database/psdel-prisma.service.js";
 import { ALLOW_PENDING_PASSWORD_KEY, IS_PUBLIC_KEY, REQUIRED_ROLES_KEY } from "./auth.decorators.js";
 import { sessionCookieValue } from "./session-cookie.js";
 import type { AuthenticatedRequest } from "./auth.types.js";
+import { ProgramArea, UserRole } from "../../generated/prisma/client.js";
 
 function digestSession(value: string): string {
   return createHash("sha256").update(value).digest("hex");
@@ -12,7 +14,7 @@ function digestSession(value: string): string {
 
 @Injectable()
 export class AuthSessionGuard implements CanActivate {
-  constructor(private readonly reflector: Reflector, private readonly prisma: PrismaService) {}
+  constructor(private readonly reflector: Reflector, private readonly prisma: PrismaService, private readonly psdel: PsdelPrismaService) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const handler = context.getHandler();
@@ -28,26 +30,28 @@ export class AuthSessionGuard implements CanActivate {
     const id = digestSession(rawCookie);
     const now = new Date();
     const idleLimit = Number(process.env.AUTH_SESSION_IDLE_MINUTES ?? 60) * 60 * 1000;
-    const session = await this.prisma.userSession.findUnique({
-      where: { id },
-      include: { user: true },
-    });
+    const cadeSession = await this.prisma.userSession.findUnique({ where: { id }, include: { user: true } });
+    const psdelSession = !cadeSession && process.env.PSDEL_DATABASE_URL
+      ? await this.psdel.userSession.findUnique({ where: { id }, include: { user: true } })
+      : null;
+    const area = cadeSession ? ProgramArea.CADE : ProgramArea.PSDEL;
+    const session = cadeSession ?? psdelSession;
 
     if (!session || session.revokedAt || session.expiresAt <= now || now.getTime() - session.lastSeenAt.getTime() > idleLimit) {
-      if (session) await this.prisma.userSession.deleteMany({ where: { id } });
+      if (session) await this.deleteSession(area, id);
       throw new UnauthorizedException("La sesión no es válida o venció.");
     }
 
     if (!session.user.isActive || session.credentialVersion !== session.user.credentialVersion) {
-      await this.prisma.userSession.deleteMany({ where: { id } });
+      await this.deleteSession(area, id);
       throw new UnauthorizedException("La sesión no es válida o venció.");
     }
 
     const principal = {
       id: session.user.id,
       email: session.user.email,
-      role: session.user.role,
-      area: session.user.area,
+      role: session.user.role as UserRole,
+      area,
       mustChangePassword: session.user.mustChangePassword,
       credentialVersion: session.user.credentialVersion,
     };
@@ -63,13 +67,17 @@ export class AuthSessionGuard implements CanActivate {
     }
 
     if (now.getTime() - session.lastSeenAt.getTime() > 60_000) {
-      const touched = await this.prisma.userSession.updateMany({
-        where: { id, revokedAt: null, expiresAt: { gt: now } },
-        data: { lastSeenAt: now },
-      });
+      const touched = area === ProgramArea.CADE
+        ? await this.prisma.userSession.updateMany({ where: { id, revokedAt: null, expiresAt: { gt: now } }, data: { lastSeenAt: now } })
+        : await this.psdel.userSession.updateMany({ where: { id, revokedAt: null, expiresAt: { gt: now } }, data: { lastSeenAt: now } });
       if (!touched.count) throw new UnauthorizedException("La sesión no es válida o venció.");
     }
 
     return true;
+  }
+
+  private async deleteSession(area: ProgramArea, id: string): Promise<void> {
+    if (area === ProgramArea.CADE) await this.prisma.userSession.deleteMany({ where: { id } });
+    else await this.psdel.userSession.deleteMany({ where: { id } });
   }
 }

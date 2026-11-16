@@ -118,9 +118,9 @@ export class EvidencesService {
 
 const evidenceSelect = { id: true, area: true, activityId: true, name: true, type: true, reviewStatus: true, storageKey: true, originalName: true, mimeType: true, fileSize: true, externalUrl: true, observations: true, isVoided: true, createdById: true, createdAt: true, updatedAt: true } as const;
 
-function safeOriginalName(value: string) { return value.replace(/[\\/\r\n\u0000-\u001f]/g, "_").slice(0, 240) || "evidencia"; }
+export function safeOriginalName(value: string) { return value.replace(/[\\/\r\n\u0000-\u001f]/g, "_").slice(0, 240) || "evidencia"; }
 
-function detectFile(file: EvidenceUpload): { mimeType: string; extension: string } {
+export function detectFile(file: EvidenceUpload): { mimeType: string; extension: string } {
   const bytes = file.buffer;
   const ext = extname(file.originalname).toLowerCase();
   const signatures: Array<{ ext: string[]; mime: string; match: () => boolean }> = [

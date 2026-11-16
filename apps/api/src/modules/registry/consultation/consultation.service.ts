@@ -40,7 +40,7 @@ export class ConsultationService {
         this.prisma.localGroup.count({ where }),
       ]);
     } else if (query.entity === "participations") {
-      const activityWhere = { AND: [activityAccessWhere(principal), { area: principal.area }, ...(query.projectId ? [{ projectId: query.projectId }] : []), ...(Object.keys(location).length ? [location] : [])] };
+      const activityWhere = { AND: [activityAccessWhere(principal), { area: principal.area }, ...(query.activityId ? [{ id: query.activityId }] : []), ...(query.projectId ? [{ projectId: query.projectId }] : []), ...(Object.keys(location).length ? [location] : [])] };
       const where = {
         AND: [
           { area: principal.area, activity: activityWhere, ...(principal.role === "user" ? { createdById: principal.id } : {}) },

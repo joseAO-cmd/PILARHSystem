@@ -19,16 +19,19 @@ import { QualityModule } from "./modules/registry/quality/quality.module.js";
 import { ConsultationModule } from "./modules/registry/consultation/consultation.module.js";
 import { AnalysisModule } from "./modules/registry/analysis/analysis.module.js";
 import { ReportsModule } from "./modules/registry/reports/reports.module.js";
+import { PsdelModule } from "./modules/psdel/psdel.module.js";
 
 @Module({
   imports: [
     ThrottlerModule.forRoot({
       throttlers: [
-        { name: "ip", ttl: 15 * 60 * 1000, limit: 100 },
+        // In production the browser reaches this single API instance through Next.js.
+        // Per-route auth limits are stricter; this protects APIs without throttling normal shared-proxy traffic.
+        { name: "ip", ttl: 15 * 60 * 1000, limit: 5000 },
         {
           name: "account",
           ttl: 15 * 60 * 1000,
-          limit: 100,
+          limit: 5000,
           getTracker: (request: { ip?: string; body?: { email?: unknown } }) => {
             const email = typeof request.body?.email === "string"
               ? request.body.email.trim().normalize("NFC").toLowerCase()
@@ -54,6 +57,7 @@ import { ReportsModule } from "./modules/registry/reports/reports.module.js";
     ConsultationModule,
     AnalysisModule,
     ReportsModule,
+    PsdelModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

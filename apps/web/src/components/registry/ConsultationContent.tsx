@@ -6,6 +6,7 @@ import { RegistryAccessState, RegistryHeader, useRegistryAccess } from "@/compon
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Notice } from "@/components/ui/Notice";
+import { ReportExportActions } from "@/components/registry/ReportExportActions";
 import { registryApi, type ConsultationEntity, type ConsultationPage, type Project } from "@/lib/registry-api";
 
 const entityNames: Record<ConsultationEntity, string> = { activities: "Actividades", people: "Personas", groups: "Grupos", participations: "Participaciones", evidences: "Evidencias" };
@@ -68,9 +69,9 @@ function rowHref(entity: ConsultationEntity, row: Record<string, unknown>) {
   return `/actividades?activity=${encodeURIComponent(activity?.id ?? "")}`;
 }
 
-export function ConsultationContent() {
+export function ConsultationContent({ initialEntity = "activities", initialActivityId, title, description }: { initialEntity?: ConsultationEntity; initialActivityId?: string; title?: string; description?: string } = {}) {
   const { status, user } = useRegistryAccess();
-  const [entity, setEntity] = useState<ConsultationEntity>("activities");
+  const [entity, setEntity] = useState<ConsultationEntity>(initialEntity);
   const [result, setResult] = useState<ConsultationPage | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [search, setSearch] = useState("");
@@ -82,7 +83,7 @@ export function ConsultationContent() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [sortBy, setSortBy] = useState("date");
   const [sortDirection, setSortDirection] = useState("desc");
-  const [filters, setFilters] = useState<Record<string, string>>({ entity: "activities", page: "1", sortBy: "date", sortDirection: "desc", status: "all" });
+  const [filters, setFilters] = useState<Record<string, string>>({ entity: initialEntity, ...(initialActivityId ? { activityId: initialActivityId } : {}), page: "1", sortBy: "date", sortDirection: "desc", status: "all" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const load = useCallback(async () => {
@@ -94,20 +95,30 @@ export function ConsultationContent() {
   useEffect(() => { if (status === "authenticated") { void load(); void registryApi.projects("", "all", 1).then((page) => setProjects(page.items)).catch(() => setProjects([])); } }, [load, status]);
 
   if (status !== "authenticated" || !user) return <RegistryAccessState status={status} />;
-  const activeFilters = Object.entries(filters).filter(([key, value]) => value && key !== "page" && key !== "entity" && !(key === "status" && value === "all") && !(key === "sortBy" && value === sortOptions[entity][0]?.value) && !(key === "sortDirection" && value === "desc"));
+  const activeFilters = Object.entries(filters).filter(([key, value]) => value && key !== "page" && key !== "entity" && key !== "activityId" && !(key === "status" && value === "all") && !(key === "sortBy" && value === sortOptions[entity][0]?.value) && !(key === "sortDirection" && value === "desc"));
   const filterLabels: Record<string, string> = { search: "Búsqueda", projectId: "Proyecto", startDate: "Desde", endDate: "Hasta", department: "Departamento", municipality: "Municipio", status: "Estado", sortBy: "Orden", sortDirection: "Dirección" };
   const filterValue = (key: string, value: string) => key === "projectId" ? projects.find((project) => project.id === value)?.name ?? value : key === "status" ? value === "active" ? "Activos" : value === "inactive" ? "Inactivos o anulados" : "Todos" : key === "sortBy" ? sortOptions[entity].find((option) => option.value === value)?.label ?? value : value === "asc" ? "Ascendente" : value === "desc" ? "Descendente" : value;
   function apply(event: FormEvent) {
     event.preventDefault();
-    setFilters({ entity, search, projectId, startDate, endDate, department, municipality, status: statusFilter, sortBy, sortDirection, page: "1" });
+    setFilters({ entity, ...(initialActivityId ? { activityId: initialActivityId } : {}), search, projectId, startDate, endDate, department, municipality, status: statusFilter, sortBy, sortDirection, page: "1" });
   }
   function clear() {
     setSearch(""); setProjectId(""); setStartDate(""); setEndDate(""); setDepartment(""); setMunicipality(""); setStatusFilter("all"); setSortBy("date"); setSortDirection("desc");
-    setFilters({ entity, page: "1", sortBy: "date", sortDirection: "desc", status: "all" });
+    setFilters({ entity, ...(initialActivityId ? { activityId: initialActivityId } : {}), page: "1", sortBy: "date", sortDirection: "desc", status: "all" });
   }
+  const attendanceExportFilters = {
+    entity: "participations",
+    search: filters.search,
+    projectId: filters.projectId,
+    startDate: filters.startDate,
+    endDate: filters.endDate,
+    department: filters.department,
+    municipality: filters.municipality,
+  };
   return <div className="registry-workspace">
-    <RegistryHeader eyebrow="Consulta · CADE" title="Consulta de registros" description="Busca registros autorizados y combina filtros por proyecto, fecha y ubicación." area={user.area} />
+    <RegistryHeader eyebrow="Consulta · CADE" title={title ?? "Consulta de registros"} description={description ?? "Busca registros autorizados y combina filtros por proyecto, fecha y ubicación."} area={user.area} />
     {error ? <Notice tone="error" title="No se pudo cargar la consulta" announce>{error}</Notice> : null}
+    {initialActivityId ? <Notice tone="info" title="Asistencia de la actividad seleccionada">Se muestran las participaciones asociadas a la actividad solicitada. Puedes combinar esta referencia con los filtros disponibles.</Notice> : null}
     <section className="panel">
       <div className="field"><label className="field-label" htmlFor="consult-entity">Tipo de registro</label><select id="consult-entity" className="field-control" value={entity} onChange={(event) => { const next = event.target.value as ConsultationEntity; const supported = sortOptions[next].some((option) => option.value === sortBy); const nextSort = supported ? sortBy : sortOptions[next][0].value; setEntity(next); setSortBy(nextSort); setFilters((current) => ({ ...current, entity: next, sortBy: nextSort, page: "1" })); }}>{Object.entries(entityNames).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></div>
       <form className="registry-form mt-4" onSubmit={apply}>
@@ -127,7 +138,7 @@ export function ConsultationContent() {
       {activeFilters.length ? <div className="active-filter-list" aria-label="Filtros activos">{activeFilters.map(([key, value]) => <span className="status-pill" key={key}>{filterLabels[key] ?? key}: {filterValue(key, value)}</span>)}</div> : null}
     </section>
     <section className="panel">
-      <div className="registry-list-heading"><div><h2 className="panel-heading">{entityNames[entity]}</h2><p className="panel-description" aria-live="polite">{result?.total ?? 0} resultados autorizados · Página {result?.page ?? 1}</p></div><Button variant="secondary" onClick={() => void load()} loading={loading}>Actualizar</Button></div>
+      <div className="registry-list-heading"><div><h2 className="panel-heading">{entityNames[entity]}</h2><p className="panel-description" aria-live="polite">{result?.total ?? 0} resultados autorizados · Página {result?.page ?? 1}</p></div><div className="registry-row-actions">{entity === "participations" ? <ReportExportActions csvUrl={registryApi.reportCsvUrl(attendanceExportFilters)} fileBaseName="asistencia-cade" sheetName="Asistencia" /> : null}<Button variant="secondary" onClick={() => void load()} loading={loading}>Actualizar</Button></div></div>
       {result?.items.length ? <div className="table-scroll-region" tabIndex={0} aria-label={`Tabla desplazable de resultados: ${entityNames[entity]}`}><table className="data-table"><caption className="sr-only">Resultados de consulta de {entityNames[entity].toLowerCase()}</caption><thead><tr>{columns[entity].map((label) => <th key={label} scope="col">{label}</th>)}<th scope="col">Detalle</th></tr></thead><tbody>{result.items.map((row, index) => <tr key={String(row.id ?? index)}>{fieldKeys(entity).map((key) => <td key={key}>{cell(row, key)}</td>)}<td><Link className="button button-secondary" href={rowHref(entity, row)}>Abrir</Link></td></tr>)}</tbody></table></div> : <Notice tone="info" title={loading ? "Buscando registros" : "Sin resultados"}>{loading ? "Se están consultando únicamente registros autorizados." : "Cambia los filtros o limpia la búsqueda para ver más registros."}</Notice>}
       {result && result.total > result.pageSize ? <div className="registry-pagination"><Button variant="secondary" disabled={result.page <= 1 || loading} onClick={() => setFilters((current) => ({ ...current, page: String(result.page - 1) }))}>Anterior</Button><span>Página {result.page} de {Math.ceil(result.total / result.pageSize)}</span><Button variant="secondary" disabled={result.page * result.pageSize >= result.total || loading} onClick={() => setFilters((current) => ({ ...current, page: String(result.page + 1) }))}>Siguiente</Button></div> : null}
     </section>
