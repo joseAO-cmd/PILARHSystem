@@ -6,14 +6,6 @@ type ApiEnvironment = {
   cookieSecure: boolean;
   sessionIdleMinutes: number;
   sessionAbsoluteHours: number;
-  smtp: null | {
-    host: string;
-    port: number;
-    secure: boolean;
-    user: string;
-    password: string;
-    from: string;
-  };
   recoverySmtp: Record<"CADE" | "PSDEL", null | { host: string; port: number; secure: boolean; user: string; password: string }>;
 };
 
@@ -77,28 +69,6 @@ function readBoolean(value: string | undefined, fallback: boolean, name: string)
   throw new Error(`La configuración ${name} debe ser true o false.`);
 }
 
-function readSmtp(): ApiEnvironment["smtp"] {
-  if (!readBoolean(process.env.SMTP_ENABLED, false, "SMTP_ENABLED")) return null;
-
-  const keys = ["SMTP_HOST", "SMTP_PORT", "SMTP_SECURE", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM"] as const;
-  const [host, portValue, secureValue, user, password, from] = keys.map((key) => process.env[key]?.trim() ?? "");
-  const port = Number(portValue);
-  const secure = secureValue === "true";
-  const email = from.match(/<([^<>]+)>/)?.[1] ?? from;
-
-  if (!host || !Number.isInteger(port) || port < 1 || port > 65535 || !user || !password || !email) {
-    throw new Error("La configuración SMTP está incompleta; completa host, puerto, modo seguro, usuario, contraseña y remitente.");
-  }
-  if (secureValue !== "true" && secureValue !== "false") {
-    throw new Error("SMTP_SECURE debe ser true o false.");
-  }
-  if (!/^[^\s@]+@pilarh\.org$/i.test(email)) {
-    throw new Error("SMTP_FROM debe pertenecer al dominio institucional @pilarh.org.");
-  }
-
-  return { host, port, secure, user, password, from };
-}
-
 export function loadApiEnvironment(): ApiEnvironment {
   const smtpHost = process.env.SMTP_HOST?.trim() ?? "";
   const smtpPortValue = process.env.SMTP_PORT?.trim() ?? "";
@@ -129,7 +99,6 @@ export function loadApiEnvironment(): ApiEnvironment {
     cookieSecure,
     sessionIdleMinutes: readPositiveInteger(process.env.AUTH_SESSION_IDLE_MINUTES, 60, "AUTH_SESSION_IDLE_MINUTES"),
     sessionAbsoluteHours: readPositiveInteger(process.env.AUTH_SESSION_ABSOLUTE_HOURS, 12, "AUTH_SESSION_ABSOLUTE_HOURS"),
-    smtp: readSmtp(),
     recoverySmtp,
   };
 }

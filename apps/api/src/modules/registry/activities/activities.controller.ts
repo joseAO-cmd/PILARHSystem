@@ -2,7 +2,7 @@ import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGua
 import { CurrentUser } from "../../auth/auth.decorators.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { ActivityStatus, ParticipationStatus } from "../../../generated/prisma/client.js";
-import { ActivityStateDto, ActivityWriteDto, ParticipationUpdateDto, ParticipationWriteDto, RegistryListQueryDto } from "../registry.dto.js";
+import { ActivityStateDto, ActivityWriteDto, ParticipationRosterBatchDto, ParticipationUpdateDto, ParticipationWriteDto, RegistryListQueryDto } from "../registry.dto.js";
 import { ActivitiesService } from "./activities.service.js";
 import { CadeModulesGuard } from "../../auth/cade-modules.guard.js";
 
@@ -44,6 +44,11 @@ export class ActivitiesController {
   @Post(":id/participations")
   createParticipation(@CurrentUser() principal: AuthenticatedPrincipal, @Param("id", ParseUUIDPipe) id: string, @Body() body: ParticipationWriteDto) {
     return this.activities.createParticipation(principal, id, body);
+  }
+
+  @Post(":id/participations/roster")
+  createRosterParticipations(@CurrentUser() principal: AuthenticatedPrincipal, @Param("id", ParseUUIDPipe) id: string, @Body() body: ParticipationRosterBatchDto) {
+    return this.activities.createRosterParticipations(principal, id, body.participants);
   }
 
   @Patch(":id/participations/:participationId")

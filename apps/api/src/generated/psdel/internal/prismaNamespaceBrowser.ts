@@ -150,6 +150,7 @@ export const GagGroupScalarFieldEnum = {
   meetingDay: 'meetingDay',
   meetingTime: 'meetingTime',
   startedAt: 'startedAt',
+  lifeYears: 'lifeYears',
   womenCount: 'womenCount',
   girlsCount: 'girlsCount',
   boysCount: 'boysCount',

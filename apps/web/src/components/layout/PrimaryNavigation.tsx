@@ -6,9 +6,9 @@ import type { ReactNode } from "react";
 import { SignOutButton } from "./SignOutButton";
 import { useAuthSession } from "./AuthSessionProvider";
 
-function Item({ href, children, active }: { href: string; children: ReactNode; active: boolean }) {
+function Item({ href, children, active, exact = false }: { href: string; children: ReactNode; active: boolean; exact?: boolean }) {
   const pathname = usePathname();
-  const selected = active || pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+  const selected = active || pathname === href || (!exact && href !== "/" && pathname.startsWith(`${href}/`));
   return <li><Link className="nav-link" href={href} aria-current={selected ? "page" : undefined}>{children}</Link></li>;
 }
 
@@ -22,25 +22,24 @@ export function PrimaryNavigation() {
   const authenticated = status === "authenticated";
   const hasCadeModules = authenticated && user.area === "CADE";
   const hasPsdelModules = authenticated && user.area === "PSDEL";
-  const registrationPath = ["/actividades", "/personas", "/grupos", "/participaciones", "/evidencias"].some((path) => currentPath.startsWith(path));
-  const consultationPath = ["/consultas", "/personas", "/actividades", "/grupos", "/evidencias"].some((path) => currentPath.startsWith(path));
+  const registrationPath = ["/actividades/create", "/personas/create", "/grupos", "/participaciones", "/evidencias"].some((path) => currentPath.startsWith(path));
+  const consultationPath = !currentPath.endsWith("/create") && ["/personas", "/actividades", "/grupos", "/evidencias"].some((path) => currentPath.startsWith(path));
   const analysisPath = currentPath === "/" || ["/analisis", "/indicadores", "/observaciones", "/calidad"].some((path) => currentPath.startsWith(path));
   const adminPath = ["/administracion", "/proyectos"].some((path) => currentPath.startsWith(path));
   return <>
     {hasCadeModules ? <>
       <Section title="Registro" active={registrationPath}>
-        <Item href="/actividades" active={false}>Registrar actividad</Item>
-        <Item href="/personas" active={false}>Registrar persona</Item>
-        <Item href="/grupos" active={false}>Registrar grupo</Item>
+        <Item href="/actividades/create" active={false}>Registrar actividad</Item>
+        <Item href="/personas/create" active={false}>Registrar persona</Item>
+          <Item href="/grupos/create" active={false}>Registrar grupo</Item>
         <Item href="/participaciones/crear" active={false}>Agregar participante</Item>
-        <Item href="/evidencias" active={false}>Registrar evidencia</Item>
+          <Item href="/evidencias/create" active={false}>Registrar evidencia</Item>
       </Section>
       <Section title="Consultar" active={consultationPath}>
-        <Item href="/consultas" active={currentPath === "/consultas"}>Consulta general</Item>
-        <Item href="/personas" active={false}>Personas</Item>
-        <Item href="/actividades" active={false}>Actividades</Item>
-        <Item href="/grupos" active={false}>Grupos</Item>
-        <Item href="/evidencias" active={false}>Evidencias</Item>
+        <Item href="/personas" exact active={false}>Personas</Item>
+        <Item href="/actividades" exact active={false}>Actividades</Item>
+        <Item href="/grupos" exact active={false}>Grupos</Item>
+        <Item href="/evidencias" exact active={false}>Evidencias</Item>
       </Section>
       <Section title="Análisis" active={analysisPath}>
         <Item href="/" active={currentPath === "/"}>Dashboard</Item>

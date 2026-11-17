@@ -13,12 +13,20 @@ export class IndicatorsService {
   async list(principal: AuthenticatedPrincipal, filters: AnalysisFilterDto, includeInactive = false) {
     if (filters.startDate && filters.endDate && filters.startDate.slice(0, 10) > filters.endDate.slice(0, 10)) throw new ConflictException("La fecha inicial no puede ser posterior a la fecha final.");
     const indicators = await this.prisma.indicator.findMany({
-      where: { area: principal.area, ...(includeInactive && principal.role === UserRole.administrador ? {} : { isActive: true }), ...(filters.projectId ? { OR: [{ projectId: filters.projectId }, { projectId: null }] } : {}) },
+      where: { area: principal.area, ...(principal.role === UserRole.user ? { isBackupImported: false } : {}), ...(includeInactive && principal.role === UserRole.administrador ? {} : { isActive: true }), ...(filters.projectId ? { OR: [{ projectId: filters.projectId }, { projectId: null }] } : {}) },
       include: { project: { select: { id: true, name: true, code: true } }, sex: { select: { name: true } } },
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }], take: 200,
     });
     const items = await Promise.all(indicators.map(async (indicator) => ({ ...indicator, value: await this.measure(principal, indicator, filters) })));
     return { items, filters: { ...filters, area: principal.area }, definitions: MEASURE_DEFINITIONS };
+  }
+
+  async dashboardProgress(principal: AuthenticatedPrincipal, filters: AnalysisFilterDto) {
+    const indicators = await this.prisma.indicator.findMany({
+      where: { area: principal.area, ...(principal.role === UserRole.user ? { isBackupImported: false } : {}), isActive: true, ...(filters.projectId ? { OR: [{ projectId: filters.projectId }, { projectId: null }] } : {}) },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }], take: 20,
+    });
+    return Promise.all(indicators.map(async (indicator) => ({ id: indicator.id, label: indicator.name, value: await this.measure(principal, indicator, filters), target: Number(indicator.target), unit: indicator.unit })));
   }
 
   async create(principal: AuthenticatedPrincipal, input: IndicatorWriteDto) {

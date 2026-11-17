@@ -15,7 +15,8 @@
     "prisma:migrate:deploy": "prisma migrate deploy",
     "prisma:migrate:psdel:deploy": "prisma migrate deploy --config prisma.psdel.config.ts",
     "admins:initialize": "node dist/scripts/initialize-admins.js",
-    "psdel:import-workbooks": "node dist/scripts/import-psdel-workbooks.js"
+    "psdel:import-workbooks": "node dist/scripts/import-psdel-workbooks.js",
+    "cade:import-backup": "node dist/scripts/import-cade-backup.js"
   },
   "dependencies": {
     "@nestjs/common": "12.4.2",

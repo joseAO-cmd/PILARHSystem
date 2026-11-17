@@ -3,7 +3,7 @@ import { ProjectStatus } from "../../../generated/prisma/client.js";
 import { PrismaService } from "../../../infrastructure/database/prisma.service.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { AuditLogService } from "../common/audit-log.service.js";
-import { dateValue, isUniqueViolation } from "../common/access-filters.js";
+import { activityAccessWhere, dateValue, isUniqueViolation } from "../common/access-filters.js";
 import type { ProjectWriteDto, RegistryListQueryDto } from "../registry.dto.js";
 
 const projectSelect = {
@@ -21,7 +21,7 @@ export class ProjectsService {
     const search = query.search.trim();
     const where = {
       area: principal.area,
-      ...(principal.role === "user" ? { status: ProjectStatus.active } : {}),
+      ...(principal.role === "user" ? { status: ProjectStatus.active, isBackupImported: false } : {}),
       ...(query.status === "active" ? { status: ProjectStatus.active } : {}),
       ...(query.status === "inactive" && principal.role === "administrador" ? { status: ProjectStatus.closed } : {}),
       ...(search ? { OR: [
@@ -39,7 +39,11 @@ export class ProjectsService {
   }
 
   async get(principal: AuthenticatedPrincipal, id: string) {
-    const project = await this.prisma.project.findFirst({ where: { id, area: principal.area }, select: projectSelect });
+    const project = await this.prisma.project.findFirst({ where: { id, area: principal.area, ...(principal.role === "user" ? { isBackupImported: false } : {}) }, select: {
+      ...projectSelect,
+      activities: { where: activityAccessWhere(principal), select: { id: true, activityCode: true, activityDate: true, type: { select: { name: true } }, leadTechnician: true }, orderBy: [{ activityDate: "desc" }, { activityCode: "asc" }], take: 50 },
+      _count: { select: { activities: { where: activityAccessWhere(principal) } } },
+    } });
     if (!project || (principal.role === "user" && project.status !== ProjectStatus.active)) {
       throw new NotFoundException("No se encontró el proyecto en tu ámbito.");
     }

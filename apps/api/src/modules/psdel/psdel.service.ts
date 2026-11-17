@@ -4,11 +4,11 @@ import { mkdir, unlink, writeFile } from "node:fs/promises";
 import { extname, join, resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 import { ProgramArea, UserRole } from "../../generated/prisma/client.js";
-import { ProgramArea as PsdelArea, UserRole as PsdelUserRole } from "../../generated/psdel/client.js";
+import { ProgramArea as PsdelArea, Prisma, UserRole as PsdelUserRole } from "../../generated/psdel/client.js";
 import { PsdelPrismaService } from "../../infrastructure/database/psdel-prisma.service.js";
 import type { AuthenticatedPrincipal } from "../auth/auth.types.js";
 import { detectFile, safeOriginalName, type EvidenceUpload, MAX_EVIDENCE_SIZE } from "../registry/evidences/evidences.service.js";
-import type { CreateAttendanceDto, CreateEducationParticipantDto, CreateEducationSessionDto, CreateGagDto, CreatePgagDto, CreateQuarterReportDto, CreateRetiredGroupDto, ListPsdelQueryDto } from "./psdel.dto.js";
+import type { CreateAttendanceDto, CreateEducationParticipantDto, CreateEducationSessionDto, CreateGagDto, CreatePgagDto, CreatePgagMembershipDto, CreateQuarterReportDto, CreateRetiredGroupDto, ListPsdelQueryDto } from "./psdel.dto.js";
 
 @Injectable()
 export class PsdelService {
@@ -65,18 +65,53 @@ export class PsdelService {
   async createGag(principal: AuthenticatedPrincipal, input: CreateGagDto) {
     this.assertArea(principal);
     const assignedUserId = await this.assertAssignable(principal, input.assignedUserId);
-    const { assignedUserId: _ignored, ...fields } = input;
-    const item = await this.psdel.gagGroup.create({ data: { ...fields, startedAt: input.startedAt ? new Date(input.startedAt) : undefined, createdById: principal.id, assignedUserId } });
+    const { assignedUserId: _ignored, representatives, ...fields } = input;
+    const item = await this.psdel.gagGroup.create({ data: { ...fields, representatives: representatives as Prisma.InputJsonValue | undefined, startedAt: input.startedAt ? new Date(input.startedAt) : undefined, createdById: principal.id, assignedUserId } });
     await this.audit(principal, "create", "gag_group", item.id);
+    return item;
+  }
+
+  async updateGag(principal: AuthenticatedPrincipal, id: string, input: CreateGagDto) {
+    this.assertArea(principal);
+    await this.findGag(principal, id);
+    const assignedUserId = await this.assertAssignable(principal, input.assignedUserId);
+    const { assignedUserId: _ignored, representatives, startedAt, ...fields } = input;
+    const item = await this.psdel.gagGroup.update({ where: { id }, data: { ...fields, representatives: representatives as Prisma.InputJsonValue | undefined, startedAt: startedAt ? new Date(startedAt) : null, assignedUserId } });
+    await this.audit(principal, "update", "gag_group", item.id);
     return item;
   }
 
   async createPgag(principal: AuthenticatedPrincipal, input: CreatePgagDto) {
     this.assertArea(principal);
     const assignedUserId = await this.assertAssignable(principal, input.assignedUserId);
-    const { assignedUserId: _ignored, createdOn, ...fields } = input;
-    const item = await this.psdel.pgag.create({ data: { ...fields, createdOn: createdOn ? new Date(createdOn) : undefined, createdById: principal.id, assignedUserId } });
+    const { assignedUserId: _ignored, createdOn, representatives, ...fields } = input;
+    const item = await this.psdel.pgag.create({ data: { ...fields, representatives: representatives as Prisma.InputJsonValue | undefined, createdOn: createdOn ? new Date(createdOn) : undefined, createdById: principal.id, assignedUserId } });
     await this.audit(principal, "create", "pgag", item.id);
+    return item;
+  }
+
+  async updatePgag(principal: AuthenticatedPrincipal, id: string, input: CreatePgagDto) {
+    this.assertArea(principal);
+    const existing = await this.psdel.pgag.findFirst({ where: { id, ...this.scope(principal) }, select: { id: true } });
+    if (!existing) throw new NotFoundException("No se encontró la PGAG dentro de tus registros autorizados.");
+    const assignedUserId = await this.assertAssignable(principal, input.assignedUserId);
+    const { assignedUserId: _ignored, createdOn, representatives, ...fields } = input;
+    const item = await this.psdel.pgag.update({ where: { id }, data: { ...fields, representatives: representatives as Prisma.InputJsonValue | undefined, createdOn: createdOn ? new Date(createdOn) : null, assignedUserId } });
+    await this.audit(principal, "update", "pgag", item.id);
+    return item;
+  }
+
+  async addPgagMembership(principal: AuthenticatedPrincipal, pgagId: string, input: CreatePgagMembershipDto) {
+    this.assertArea(principal);
+    const pgag = await this.psdel.pgag.findFirst({ where: { id: pgagId, ...this.scope(principal) }, select: { id: true } });
+    if (!pgag) throw new NotFoundException("No se encontró la PGAG dentro de tus registros autorizados.");
+    const gagGroup = await this.psdel.gagGroup.findFirst({ where: { name: { equals: input.sourceGagName, mode: "insensitive" }, ...this.scope(principal) }, select: { id: true } });
+    const item = await this.psdel.pgagMembership.upsert({
+      where: { pgagId_sourceGagName: { pgagId, sourceGagName: input.sourceGagName } },
+      create: { pgagId, sourceGagName: input.sourceGagName, gagGroupId: gagGroup?.id, womenCount: input.womenCount, monthlyFee: input.monthlyFee, roleNotes: input.roleNotes, representative: input.representative, phone: input.phone },
+      update: { gagGroupId: gagGroup?.id, womenCount: input.womenCount, monthlyFee: input.monthlyFee, roleNotes: input.roleNotes, representative: input.representative, phone: input.phone },
+    });
+    await this.audit(principal, "upsert", "pgag_membership", item.id);
     return item;
   }
 
@@ -89,10 +124,21 @@ export class PsdelService {
     return item;
   }
 
-  async listGagReports(principal: AuthenticatedPrincipal, gagGroupId: string) {
+  async updateRetired(principal: AuthenticatedPrincipal, id: string, input: CreateRetiredGroupDto) {
+    this.assertArea(principal);
+    const existing = await this.psdel.retiredGroup.findFirst({ where: { id, ...this.scope(principal) }, select: { id: true } });
+    if (!existing) throw new NotFoundException("No se encontró el registro dentro de tus registros autorizados.");
+    const assignedUserId = await this.assertAssignable(principal, input.assignedUserId);
+    const { assignedUserId: _ignored, startedAt, retiredAt, ...fields } = input;
+    const item = await this.psdel.retiredGroup.update({ where: { id }, data: { ...fields, startedAt: startedAt ? new Date(startedAt) : null, retiredAt: retiredAt ? new Date(retiredAt) : null, assignedUserId } });
+    await this.audit(principal, "update", "retired_group", item.id);
+    return item;
+  }
+
+  async listGagReports(principal: AuthenticatedPrincipal, gagGroupId: string, query: ListPsdelQueryDto) {
     this.assertArea(principal);
     await this.findGag(principal, gagGroupId);
-    return this.psdel.gagQuarterReport.findMany({ where: { gagGroupId }, orderBy: [{ year: "desc" }, { quarter: "desc" }], include: { months: { orderBy: { month: "asc" } } } });
+    return this.psdel.gagQuarterReport.findMany({ where: { gagGroupId, ...(query.year ? { year: query.year } : {}), ...(query.quarter ? { quarter: query.quarter } : {}) }, orderBy: [{ year: "desc" }, { quarter: "desc" }], include: { months: { orderBy: { month: "asc" } } } });
   }
 
   async createGagReport(principal: AuthenticatedPrincipal, gagGroupId: string, input: CreateQuarterReportDto) {
@@ -148,6 +194,17 @@ export class PsdelService {
     return item;
   }
 
+  async updateParticipant(principal: AuthenticatedPrincipal, id: string, input: CreateEducationParticipantDto) {
+    this.assertArea(principal);
+    const existing = await this.psdel.educationParticipant.findFirst({ where: { id, ...this.scope(principal) }, select: { id: true } });
+    if (!existing) throw new NotFoundException("No se encontró la persona dentro de tus registros autorizados.");
+    const assignedUserId = await this.assertAssignable(principal, input.assignedUserId);
+    const { assignedUserId: _ignored, ...fields } = input;
+    const item = await this.psdel.educationParticipant.update({ where: { id }, data: { ...fields, assignedUserId } });
+    await this.audit(principal, "update", "education_participant", item.id);
+    return item;
+  }
+
   async listSessions(principal: AuthenticatedPrincipal, query: ListPsdelQueryDto) {
     this.assertArea(principal);
     const search = query.search.trim();
@@ -167,6 +224,17 @@ export class PsdelService {
     return item;
   }
 
+  async updateSession(principal: AuthenticatedPrincipal, id: string, input: CreateEducationSessionDto) {
+    this.assertArea(principal);
+    const existing = await this.psdel.educationSession.findFirst({ where: { id, ...this.scope(principal) }, select: { id: true } });
+    if (!existing) throw new NotFoundException("No se encontró la jornada dentro de tus registros autorizados.");
+    const assignedUserId = await this.assertAssignable(principal, input.assignedUserId);
+    const { assignedUserId: _ignored, heldAt, ...fields } = input;
+    const item = await this.psdel.educationSession.update({ where: { id }, data: { ...fields, heldAt: heldAt ? new Date(heldAt) : null, assignedUserId } });
+    await this.audit(principal, "update", "education_session", item.id);
+    return item;
+  }
+
   async addAttendance(principal: AuthenticatedPrincipal, sessionId: string, input: CreateAttendanceDto) {
     this.assertArea(principal);
     const session = await this.psdel.educationSession.findFirst({ where: { id: sessionId, ...this.scope(principal) } });
@@ -180,6 +248,13 @@ export class PsdelService {
     });
     await this.audit(principal, "upsert", "education_attendance", item.id);
     return item;
+  }
+
+  async listAttendance(principal: AuthenticatedPrincipal, sessionId: string) {
+    this.assertArea(principal);
+    const session = await this.psdel.educationSession.findFirst({ where: { id: sessionId, ...this.scope(principal) }, select: { id: true } });
+    if (!session) throw new NotFoundException("No se encontró la jornada dentro de tus registros autorizados.");
+    return this.psdel.educationAttendance.findMany({ where: { sessionId }, include: { participant: { select: { id: true, fullName: true, gender: true, phone: true, location: true } } }, orderBy: { participant: { fullName: "asc" } } });
   }
 
   async listEvidence(principal: AuthenticatedPrincipal, entityType: string, entityId: string) {
@@ -249,10 +324,13 @@ export class PsdelService {
     let fileName: string;
     if (dataset === "gags") {
       fileName = "psdel-gags.csv";
-      rows = await this.psdel.gagGroup.findMany({ where: { AND: [this.scope(principal), ...(search ? [{ OR: [{ name: { contains: search, mode: "insensitive" as const } }, { municipality: { contains: search, mode: "insensitive" as const } }] }] : [])] }, orderBy: { name: "asc" }, take: 5000, select: { name: true, municipality: true, community: true, meetingDay: true, meetingTime: true, startedAt: true, womenCount: true, girlsCount: true, boysCount: true, weeklySavingsQuota: true, status: true } }) as unknown as Array<Record<string, unknown>>;
+      rows = await this.psdel.gagGroup.findMany({ where: { AND: [this.scope(principal), ...(search ? [{ OR: [{ name: { contains: search, mode: "insensitive" as const } }, { municipality: { contains: search, mode: "insensitive" as const } }] }] : [])] }, orderBy: { name: "asc" }, take: 5000, select: { name: true, municipality: true, community: true, meetingDay: true, meetingTime: true, startedAt: true, lifeYears: true, womenCount: true, girlsCount: true, boysCount: true, weeklySavingsQuota: true, representatives: true, volunteer: true, status: true } }) as unknown as Array<Record<string, unknown>>;
+    } else if (dataset === "gag-reports") {
+      fileName = "psdel-informes-gag.csv";
+      rows = await this.psdel.gagQuarterReport.findMany({ where: { ...(query.year ? { year: query.year } : {}), ...(query.quarter ? { quarter: query.quarter } : {}), gagGroup: { is: { AND: [this.scope(principal), ...(search ? [{ OR: [{ name: { contains: search, mode: "insensitive" as const } }, { municipality: { contains: search, mode: "insensitive" as const } }] }] : [])] } } }, orderBy: [{ year: "desc" }, { quarter: "desc" }], take: 5000, include: { gagGroup: { select: { name: true, municipality: true } }, months: { orderBy: { month: "asc" } } } }) as unknown as Array<Record<string, unknown>>;
     } else if (dataset === "pgags") {
       fileName = "psdel-pgags.csv";
-      rows = await this.psdel.pgag.findMany({ where: { AND: [this.scope(principal), ...(search ? [{ name: { contains: search, mode: "insensitive" as const } }] : [])] }, orderBy: { name: "asc" }, take: 5000, select: { name: true, location: true, createdOn: true, monthlyContribution: true, quarterlyIncome: true, investmentType: true, actionPlanProgress: true, managementActions: true, coordinatingActors: true, meetingDay: true, meetingTime: true, representatives: true, volunteer: true, observations: true } }) as unknown as Array<Record<string, unknown>>;
+      rows = await this.psdel.pgag.findMany({ where: { AND: [this.scope(principal), ...(search ? [{ name: { contains: search, mode: "insensitive" as const } }] : [])] }, orderBy: { name: "asc" }, take: 5000, select: { name: true, location: true, createdOn: true, monthlyContribution: true, quarterlyIncome: true, investmentType: true, actionPlanProgress: true, managementActions: true, managementRoles: true, coordinatingActors: true, meetingDay: true, meetingTime: true, representatives: true, volunteer: true, regulationFrequency: true, rubricScores: true, observations: true } }) as unknown as Array<Record<string, unknown>>;
     } else if (dataset === "retired-groups") {
       fileName = "psdel-grupos-retirados.csv";
       rows = await this.psdel.retiredGroup.findMany({ where: { AND: [this.scope(principal), ...(search ? [{ OR: [{ name: { contains: search, mode: "insensitive" as const } }, { municipality: { contains: search, mode: "insensitive" as const } }] }] : [])] }, orderBy: { name: "asc" }, take: 5000, select: { kind: true, name: true, municipality: true, community: true, startedAt: true, retiredAt: true, womenCount: true, girlsCount: true, boysCount: true, finalSavings: true, finalLoans: true, reason: true } }) as unknown as Array<Record<string, unknown>>;

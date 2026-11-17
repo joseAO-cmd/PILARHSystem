@@ -25,7 +25,15 @@ const csvCell = (input: unknown) => {
   return `"${value.replaceAll('"', '""')}"`;
 };
 
-function buildActivityWhere(principal: AuthenticatedPrincipal, filters: AnalysisFilterDto & { search?: string }): Prisma.ActivityWhereInput {
+function ageAtToday(birthDate: Date | null): number | "" {
+  if (!birthDate) return "";
+  const today = new Date();
+  let age = today.getFullYear() - birthDate.getFullYear();
+  if (today.getMonth() < birthDate.getMonth() || (today.getMonth() === birthDate.getMonth() && today.getDate() < birthDate.getDate())) age -= 1;
+  return age >= 0 ? age : "";
+}
+
+function buildActivityWhere(principal: AuthenticatedPrincipal, filters: AnalysisFilterDto & { search?: string; activityId?: string }): Prisma.ActivityWhereInput {
   if (filters.startDate && filters.endDate && filters.startDate.slice(0, 10) > filters.endDate.slice(0, 10)) throw new ConflictException("La fecha inicial no puede ser posterior a la fecha final.");
   const start = filters.startDate ? new Date(`${filters.startDate.slice(0, 10)}T00:00:00.000Z`) : undefined;
   const end = filters.endDate ? new Date(`${filters.endDate.slice(0, 10)}T00:00:00.000Z`) : undefined;
@@ -43,6 +51,7 @@ function buildActivityWhere(principal: AuthenticatedPrincipal, filters: Analysis
     AND: [
       activityAccessWhere(principal),
       { area: principal.area, status: ActivityStatus.active },
+      ...(filters.activityId ? [{ id: filters.activityId }] : []),
       ...(filters.projectId ? [{ projectId: filters.projectId }] : []),
       ...(start || end ? [{ activityDate: { ...(start ? { gte: start } : {}), ...(end ? { lte: end } : {}) } }] : []),
       ...(monthStart && monthEnd ? [{ activityDate: { gte: monthStart, lt: monthEnd } }] : []),
@@ -108,6 +117,12 @@ export class ReportsService {
       if (rows.length > limit) throw new PayloadTooLargeException("El reporte supera el límite de 5,000 filas. Aplica filtros para reducir los resultados.");
       rowCount = rows.length;
       csv = [["Actividad", "Fecha", "Proyecto", "Participante", "DNI", "Observación"], ...rows.map((row) => [row.activity.activityCode, row.activity.activityDate, row.activity.project.name, `${row.person.firstNames} ${row.person.lastNames}`, row.person.nationalId, row.observations])].map((row) => row.map(csvCell).join(",")).join("\r\n");
+    } else if (filters.entity === "attendance") {
+      if (!filters.activityId) throw new ConflictException("Selecciona una actividad para exportar la lista de asistencia.");
+      const rows = await this.prisma.participation.findMany({ where: { area: principal.area, status: ParticipationStatus.active, activity: activityWhere, ...(principal.role === "user" ? { createdById: principal.id } : {}), ...(hasPersonFilter ? { person: personWhere } : {}) }, select: { participationCode: true, participationDate: true, attended: true, signatureRecorded: true, observations: true, organization: true, person: { select: { firstNames: true, lastNames: true, nationalId: true, birthDate: true, organization: true, sex: { select: { name: true } } } }, activity: { select: { activityCode: true, activityDate: true, leadTechnician: true, fieldTechnicians: true, project: { select: { name: true } } } } }, orderBy: [{ participationDate: "asc" }, { participationCode: "asc" }], take: limit + 1 });
+      if (rows.length > limit) throw new PayloadTooLargeException("La lista supera el límite de 5,000 personas. Aplica filtros para reducir los resultados.");
+      rowCount = rows.length;
+      csv = [["Actividad", "Proyecto", "Fecha", "Técnicos", "N.º", "Nombre completo", "Identidad", "Sexo", "Edad", "Organización", "Asistencia", "Firma registrada", "Observaciones"], ...rows.map((row) => [row.activity.activityCode, row.activity.project.name, row.activity.activityDate, [row.activity.leadTechnician, ...row.activity.fieldTechnicians].filter(Boolean).join(", "), row.participationCode, `${row.person.firstNames} ${row.person.lastNames}`, row.person.nationalId, row.person.sex?.name, ageAtToday(row.person.birthDate), row.organization ?? row.person.organization, row.attended ? "Asistió" : "No asistió", row.signatureRecorded ? "Sí" : "No", row.observations])].map((row) => row.map(csvCell).join(",")).join("\r\n");
     } else if (filters.entity === "group_participations") {
       const groupedActivityWhere = { AND: [activityWhere, { rosterGroupId: { not: null } }, ...(filters.groupDepartment ? [{ rosterGroup: { is: { department: { contains: filters.groupDepartment, mode: "insensitive" as const } } } }] : []), ...(filters.opinion ? [{ rosterGroup: { is: { opinionName: { contains: filters.opinion, mode: "insensitive" as const } } } }] : [])] };
       const rows = await this.prisma.participation.findMany({ where: { area: principal.area, status: ParticipationStatus.active, activity: groupedActivityWhere, ...(principal.role === "user" ? { createdById: principal.id } : {}), ...(hasPersonFilter ? { person: personWhere } : {}), ...(filters.search ? { OR: [{ person: { personCode: { contains: filters.search, mode: "insensitive" as const } } }, { person: { firstNames: { contains: filters.search, mode: "insensitive" as const } } }, { person: { lastNames: { contains: filters.search, mode: "insensitive" as const } } }, { activity: { activityCode: { contains: filters.search, mode: "insensitive" as const } } }, { activity: { topic: { contains: filters.search, mode: "insensitive" as const } } }, { activity: { rosterGroup: { is: { recordId: { contains: filters.search, mode: "insensitive" as const } } } } }] } : {}) }, select: { participationCode: true, participationDate: true, attended: true, activity: { select: { activityCode: true, activityDate: true, leadTechnician: true, fieldTechnicians: true, project: { select: { name: true } }, rosterGroup: { select: { recordId: true, department: true, municipality: true, opinionName: true } } } }, person: { select: { personCode: true, firstNames: true, lastNames: true } } }, orderBy: [{ participationDate: "desc" }, { participationCode: "asc" }], take: limit + 1 });
@@ -120,7 +135,7 @@ export class ReportsService {
       rowCount = rows.length;
       csv = [["Código de participación", "Fecha", "Código de actividad", "Proyecto", "Código de persona", "Nombre de persona", "Organización", "Cargo", "Asistencia"], ...rows.map((row) => [row.participationCode, row.participationDate, row.activity.activityCode, row.activity.project.name, row.person.personCode, `${row.person.firstNames} ${row.person.lastNames}`, row.organization, row.jobRole, row.attended ? "Sí" : "No"])].map((row) => row.map(csvCell).join(",")).join("\r\n");
     }
-    const auditedFilters = [filters.projectId ? `projectId:${filters.projectId}` : null, filters.startDate ? `startDate:${filters.startDate.slice(0, 10)}` : null, filters.endDate ? `endDate:${filters.endDate.slice(0, 10)}` : null, filters.department ? `department:${filters.department.slice(0, 120)}` : null, filters.municipality ? `municipality:${filters.municipality.slice(0, 120)}` : null, filters.technician ? `technician:${filters.technician.slice(0, 120)}` : null, filters.opinion ? `opinion:${filters.opinion.slice(0, 255)}` : null, filters.groupDepartment ? `groupDepartment:${filters.groupDepartment.slice(0, 255)}` : null, `rows:${rowCount}`].filter((item): item is string => item !== null);
+    const auditedFilters = [filters.activityId ? `activityId:${filters.activityId}` : null, filters.projectId ? `projectId:${filters.projectId}` : null, filters.startDate ? `startDate:${filters.startDate.slice(0, 10)}` : null, filters.endDate ? `endDate:${filters.endDate.slice(0, 10)}` : null, filters.department ? `department:${filters.department.slice(0, 120)}` : null, filters.municipality ? `municipality:${filters.municipality.slice(0, 120)}` : null, filters.technician ? `technician:${filters.technician.slice(0, 120)}` : null, filters.opinion ? `opinion:${filters.opinion.slice(0, 255)}` : null, filters.groupDepartment ? `groupDepartment:${filters.groupDepartment.slice(0, 255)}` : null, `rows:${rowCount}`].filter((item): item is string => item !== null);
     await this.prisma.auditLog.create({ data: { area: principal.area, actorId: principal.id, entityType: "report", entityId: filters.entity, action: "exported_csv", fields: auditedFilters } });
     return `\uFEFF${csv}`;
   }

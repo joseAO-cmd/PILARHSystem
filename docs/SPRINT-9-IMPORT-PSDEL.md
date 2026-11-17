@@ -28,7 +28,7 @@ El administrador inicial PSDEL configurado localmente fue verificado. Se aplicar
 | Integrantes PGAG | 27 |
 | Participantes de jornadas | 561 |
 
-La base registra dos intentos de importación: el primero parcial, previo a la corrección del mapeo; el segundo contiene la carga completa. Los registros se actualizaron con claves de origen y no se duplicaron. El código de mapeo versionado permite volver a procesar los mismos libros tras una corrección.
+La base registra cuatro versiones/intentos de importación. El primero fue parcial; posteriormente el mapeo de columnas del GAG fue corregido y se reejecutaron las mismas fuentes en Sprint 11. La versión `v4` actualizó los registros existentes con claves de origen; no duplicó GAG, informes, grupos retirados, PGAG, membresías ni participantes. Se corrigió también el tipo textual de antigüedad del grupo.
 
 El importador registra la huella de ambos libros. Si se vuelve a ejecutar con los mismos archivos, no duplica ni sobrescribe. Si los libros cambian, se crea una nueva importación y los registros con clave de origen se actualizan; por eso se debe revisar el mapeo y respaldar la base antes de importar una versión distinta.
 

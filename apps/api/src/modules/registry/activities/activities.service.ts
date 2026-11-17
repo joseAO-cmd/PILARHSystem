@@ -5,7 +5,7 @@ import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { RecordAccessPolicy } from "../../auth/record-access.policy.js";
 import { AuditLogService } from "../common/audit-log.service.js";
 import { activityAccessWhere, isUniqueViolation, opaqueCode, personAccessWhere } from "../common/access-filters.js";
-import type { ActivityWriteDto, ParticipationUpdateDto, ParticipationWriteDto, RegistryListQueryDto } from "../registry.dto.js";
+import type { ActivityRosterParticipantDto, ActivityWriteDto, ParticipationUpdateDto, ParticipationWriteDto, RegistryListQueryDto } from "../registry.dto.js";
 
 const activitySelect = {
   id: true, area: true, activityCode: true, projectId: true, rosterGroupId: true, project: { select: { name: true, code: true } },
@@ -14,7 +14,7 @@ const activitySelect = {
   operationalPlanActivity: true, thematicArea: true, topic: true, subtopic: true,
   modalityCatalogId: true, modality: { select: { name: true } }, methodology: true,
   department: true, municipality: true, village: true, hamlet: true, community: true, microbasin: true,
-  latitude: true, longitude: true, objective: true, description: true, observations: true,
+  latitude: true, longitude: true, objective: true, description: true, observations: true, recordingResponsible: true,
   status: true, createdById: true, createdAt: true, updatedAt: true,
   assignments: { select: { userId: true } },
   activityIndicators: { select: { indicatorId: true } },
@@ -42,6 +42,12 @@ export class ActivitiesService {
     const where = {
       AND: [activityAccessWhere(principal),
         ...(query.projectId ? [{ projectId: query.projectId, area: principal.area }] : []),
+        ...(query.activityDate ? [{ activityDate: new Date(`${query.activityDate.slice(0, 10)}T00:00:00.000Z`) }] : []),
+        ...(query.department ? [{ department: { equals: query.department, mode: "insensitive" as const } }] : []),
+        ...(query.technician ? [{ OR: [
+          { leadTechnician: { contains: query.technician, mode: "insensitive" as const } },
+          { fieldTechnicians: { has: query.technician } },
+        ] }] : []),
         ...(status ? [{ status }] : []),
         ...(search ? [{ OR: [
           { activityCode: { contains: search, mode: "insensitive" as const } },
@@ -73,22 +79,27 @@ export class ActivitiesService {
     const assignments = await this.validateAssignments(principal, input.assignedUserIds);
     const indicatorIds = await this.validateIndicators(principal, input.indicatorIds, input.projectId);
     const rosterGroupId = await this.validateRosterGroup(principal, input.rosterGroupId);
-    const rosterPersonIds = await this.validateRosterPeople(principal, rosterGroupId, input.rosterPersonIds);
-    const data = this.activityData(input);
+    const requestedRosterParticipants: Array<{ personId: string; observations?: string; signatureRecorded?: boolean }> | undefined = input.rosterParticipants ?? input.rosterPersonIds?.map((personId) => ({ personId, signatureRecorded: false }));
+    if (principal.area === "CADE" && (!rosterGroupId || !requestedRosterParticipants?.length)) throw new ConflictException("Selecciona una organización y al menos una persona antes de registrar la actividad.");
+    const rosterPersonIds = principal.area === "CADE"
+      ? await this.validateRosterPeople(principal, rosterGroupId, requestedRosterParticipants?.map((participant) => participant.personId))
+      : [];
+    const data = this.activityData({ ...input, recordingResponsible: input.recordingResponsible?.trim() || principal.email });
     return this.prisma.$transaction(async (tx) => {
       const created = await tx.activity.create({
         data: {
           ...data, area: principal.area, activityCode: opaqueCode("ACT"), projectId: input.projectId, rosterGroupId,
-          status: ActivityStatus.draft, createdById: principal.id,
+          status: input.status ?? ActivityStatus.draft, createdById: principal.id,
         },
         select: activitySelect,
       });
       if (assignments.length) await tx.activityAssignment.createMany({ data: assignments.map((userId) => ({ activityId: created.id, area: principal.area, userId })) });
       if (indicatorIds.length) await tx.activityIndicator.createMany({ data: indicatorIds.map((indicatorId) => ({ activityId: created.id, area: principal.area, indicatorId })) });
-      if (rosterPersonIds.length) await tx.participation.createMany({ data: rosterPersonIds.map((personId) => ({
-        area: principal.area, participationCode: opaqueCode("PAR"), activityId: created.id, personId,
+      if (rosterPersonIds.length) await tx.participation.createMany({ data: requestedRosterParticipants!.map((participant) => ({
+        area: principal.area, participationCode: opaqueCode("PAR"), activityId: created.id, personId: participant.personId,
         participationDate: new Date(`${input.activityDate.slice(0, 10)}T00:00:00.000Z`), attended: false,
-        signatureRecorded: false, status: ParticipationStatus.active, createdById: principal.id,
+        signatureRecorded: participant.signatureRecorded ?? true, observations: participant.observations?.trim() || null,
+        status: ParticipationStatus.active, createdById: principal.id,
       })) });
       const activity = await tx.activity.findUniqueOrThrow({ where: { id: created.id }, select: activitySelect });
       await this.audit.record(tx, principal, "activity", activity.id, "created", [...Object.keys(data), "projectId", "status", ...(rosterPersonIds.length ? ["rosterParticipants"] : [])]);
@@ -187,6 +198,39 @@ export class ActivitiesService {
     }
   }
 
+  async createRosterParticipations(principal: AuthenticatedPrincipal, activityId: string, participants: ActivityRosterParticipantDto[]) {
+    const activity = await this.getAccessibleActivity(principal, activityId);
+    this.assertEditable(principal, activity);
+    if (activity.status === ActivityStatus.cancelled) throw new ConflictException("No se pueden agregar participantes a una actividad anulada.");
+    if (principal.area !== "CADE" || !activity.rosterGroupId) throw new ConflictException("Esta actividad no tiene un grupo del padrón asociado.");
+    if (!participants.length) throw new ConflictException("Selecciona al menos una persona de la lista.");
+    const ids = participants.map((participant) => participant.personId);
+    if (new Set(ids).size !== ids.length) throw new ConflictException("La lista contiene personas repetidas.");
+    const memberships = await this.prisma.rosterMembership.findMany({
+      where: { area: principal.area, rosterGroupId: activity.rosterGroupId, personId: { in: ids } },
+      select: { personId: true, person: { select: { organization: true, jobRole: true } } },
+    });
+    if (memberships.length !== ids.length) throw new ConflictException("Una o más personas no pertenecen al grupo autorizado de esta actividad.");
+    const existing = await this.prisma.participation.findMany({ where: { area: principal.area, activityId, status: ParticipationStatus.active, personId: { in: ids } }, select: { personId: true } });
+    if (existing.length) throw new ConflictException("Una o más personas ya están registradas en esta actividad. Selecciona sólo integrantes sin participación activa.");
+    const membershipByPerson = new Map(memberships.map((membership) => [membership.personId, membership.person]));
+    return this.prisma.$transaction(async (tx) => {
+      const created = [];
+      for (const input of participants) {
+        const person = membershipByPerson.get(input.personId)!;
+        const item = await tx.participation.create({ data: {
+          area: principal.area, participationCode: opaqueCode("PAR"), activityId, personId: input.personId,
+          participationDate: activity.activityDate, attended: false, signatureRecorded: input.signatureRecorded ?? true,
+          organization: person.organization, jobRole: person.jobRole, observations: input.observations?.trim() || null,
+          createdById: principal.id,
+        }, select: participationSelect });
+        await this.audit.record(tx, principal, "participation", item.id, "created_from_roster", ["personId", "participationDate", "signatureRecorded", "observations"]);
+        created.push(item);
+      }
+      return created;
+    });
+  }
+
   async updateParticipation(principal: AuthenticatedPrincipal, activityId: string, participationId: string, input: ParticipationUpdateDto) {
     const activity = await this.getAccessibleActivity(principal, activityId);
     this.assertEditable(principal, activity);
@@ -276,7 +320,7 @@ export class ActivitiesService {
   private async validateRosterGroup(principal: AuthenticatedPrincipal, id?: string | null, currentId?: string | null) {
     if (!id) return null;
     if (id === currentId) return id;
-    if (principal.role !== UserRole.administrador) throw new ForbiddenException("Sólo la administración puede vincular grupos de padrón a actividades.");
+    if (principal.area !== "CADE") throw new ForbiddenException("El padrón de CADE sólo está disponible dentro del ámbito CADE.");
     const group = await this.prisma.rosterGroup.findFirst({ where: { id, area: principal.area }, select: { id: true } });
     if (!group) throw new ConflictException("El grupo de padrón seleccionado no pertenece a este ámbito.");
     return group.id;
@@ -285,12 +329,16 @@ export class ActivitiesService {
   private async validateRosterPeople(principal: AuthenticatedPrincipal, groupId: string | null, personIds?: string[]) {
     const uniqueIds = [...new Set(personIds ?? [])];
     if (!uniqueIds.length) return uniqueIds;
-    if (principal.role !== UserRole.administrador) throw new ForbiddenException("Sólo una cuenta administradora puede agregar personas importadas del padrón.");
+    if (principal.area !== "CADE") throw new ForbiddenException("El padrón de CADE sólo está disponible dentro del ámbito CADE.");
     if (!groupId) throw new ConflictException("Selecciona el grupo del padrón antes de agregar a sus integrantes.");
+    const group = await this.prisma.rosterGroup.findFirst({ where: { id: groupId, area: principal.area }, select: { recordId: true, opinionName: true } });
+    if (!group) throw new ConflictException("No se encontró la organización seleccionada en este ámbito.");
+    const organizationName = group.opinionName?.trim() || group.recordId.trim();
     const members = await this.prisma.person.findMany({
       where: { id: { in: uniqueIds }, area: principal.area, status: PersonStatus.active, OR: [
         { importedMembership: { is: { rosterGroupId: groupId } } },
         { manualMembership: { is: { rosterGroupId: groupId, status: RegistryRecordStatus.active } } },
+        { organization: { equals: organizationName, mode: "insensitive" }, createdById: principal.id },
       ] },
       select: { id: true },
     });
@@ -299,7 +347,7 @@ export class ActivitiesService {
   }
 
   private activityData(input: ActivityWriteDto) {
-    const { assignedUserIds: _assignments, indicatorIds: _indicators, rosterGroupId: _rosterGroup, rosterPersonIds: _rosterPeople, projectId: _projectId, activityDate, ...fields } = input;
+    const { assignedUserIds: _assignments, indicatorIds: _indicators, rosterGroupId: _rosterGroup, rosterPersonIds: _rosterPeople, rosterParticipants: _rosterParticipants, status: _status, projectId: _projectId, activityDate, ...fields } = input;
     return {
       ...fields,
       activityDate: new Date(`${activityDate.slice(0, 10)}T00:00:00.000Z`),

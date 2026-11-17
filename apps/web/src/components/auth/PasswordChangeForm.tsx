@@ -12,7 +12,7 @@ type PasswordChangeFormProps = { firstAccess: boolean; returnTo?: string };
 
 export function PasswordChangeForm({ firstAccess, returnTo = "/" }: PasswordChangeFormProps) {
   const router = useRouter();
-  const { signIn } = useAuthSession();
+  const { signIn, beginWelcome } = useAuthSession();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -33,12 +33,16 @@ export function PasswordChangeForm({ firstAccess, returnTo = "/" }: PasswordChan
     setSubmitting(true);
     try {
       const result = await authApi.changePassword(firstAccess ? "/auth/password/first-change" : "/auth/password/change", currentPassword, newPassword);
-      signIn(result.user);
       setCurrentPassword("");
       setNewPassword("");
       setConfirmation("");
-      router.replace(returnTo === "/" && result.user.area === "PSDEL" ? "/psdel/gags" : returnTo);
-      router.refresh();
+      const destination = returnTo === "/" && result.user.area === "PSDEL" ? "/psdel/gags" : returnTo;
+      if (firstAccess) beginWelcome(result.user, destination);
+      else {
+        signIn(result.user);
+        router.replace(destination);
+        router.refresh();
+      }
     } catch {
       setError("No se pudo cambiar la contraseña. Comprueba la contraseña actual e inténtalo de nuevo.");
     } finally {

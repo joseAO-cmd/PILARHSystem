@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { ConfirmationDialog } from "@/components/ui/ConfirmationDialog";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
@@ -18,7 +19,7 @@ const projectForm = (project: Project): ProjectForm => ({
   geographicCoverage: project.geographicCoverage ?? "", monitoringLead: project.monitoringLead ?? "",
 });
 
-export function ProjectsContent() {
+export function ProjectsContent({ detailId }: { detailId?: string } = {}) {
   const { status, user } = useRegistryAccess();
   const admin = user?.role === "administrador";
   const [items, setItems] = useState<Project[]>([]);
@@ -29,7 +30,9 @@ export function ProjectsContent() {
   const [search, setSearch] = useState("");
   const [form, setForm] = useState<ProjectForm>(emptyForm);
   const [editing, setEditing] = useState<Project | null>(null);
+  const [selected, setSelected] = useState<Project | null>(null);
   const [closing, setClosing] = useState<Project | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,13 +50,22 @@ export function ProjectsContent() {
     } finally { setLoading(false); }
   }, [admin, filterStatus, page, search]);
 
-  useEffect(() => { if (status === "authenticated") void load(); }, [status, load]);
+  useEffect(() => { if (status === "authenticated" && !detailId) void load(); }, [detailId, status, load]);
+  useEffect(() => {
+    if (status !== "authenticated" || !detailId) return;
+    let cancelled = false;
+    setDetailLoading(true);
+    void registryApi.project(detailId).then((project) => { if (!cancelled) setSelected(project); })
+      .catch((cause: unknown) => { if (!cancelled) setError(cause instanceof Error ? cause.message : "No se pudo abrir el proyecto."); })
+      .finally(() => { if (!cancelled) setDetailLoading(false); });
+    return () => { cancelled = true; };
+  }, [detailId, status]);
 
   async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true); setError(null); setMessage(null);
     try {
-      if (editing) await registryApi.updateProject(editing.id, form);
+      if (editing) { const updated = await registryApi.updateProject(editing.id, form); setSelected((current) => current?.id === updated.id ? updated : current); }
       else await registryApi.createProject(form);
       setEditing(null); setForm(emptyForm); setMessage(editing ? "Se guardaron los cambios del proyecto." : "Se creó el proyecto.");
       await load();
@@ -68,6 +80,7 @@ export function ProjectsContent() {
     try {
       await registryApi.closeProject(closing.id);
       setMessage("Se cerró el proyecto. Su historial permanece disponible para consulta.");
+      setSelected((current) => current?.id === closing.id ? { ...current, status: "closed" } : current);
       setClosing(null); await load();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No se pudo cerrar el proyecto.");
@@ -80,17 +93,18 @@ export function ProjectsContent() {
     { key: "implementingOrganization", header: "Organización ejecutora" },
     { key: "startDate", header: "Período", render: (project) => `${project.startDate.slice(0, 10)}${project.endDate ? ` – ${project.endDate.slice(0, 10)}` : " en curso"}` },
     { key: "status", header: "Estado", render: (project) => <span className="status-pill">{project.status === "active" ? "Activo" : "Cerrado"}</span> },
-    { key: "id", header: "Acciones", render: (project) => admin && project.status === "active" ? <div className="registry-row-actions"><Button variant="secondary" onClick={() => { setEditing(project); setForm(projectForm(project)); }}>Editar</Button><Button variant="secondary" onClick={() => setClosing(project)}>Cerrar proyecto</Button></div> : null },
+    { key: "id", header: "Acciones", render: (project) => <div className="registry-row-actions"><Link className="button button-secondary" href={`/proyectos/${encodeURIComponent(project.id)}`}>Ver</Link>{admin && project.status === "active" ? <Button variant="secondary" onClick={() => { setEditing(project); setForm(projectForm(project)); }}>Editar</Button> : null}</div> },
   ];
 
   if (status !== "authenticated" || !user) return <RegistryAccessState status={status} />;
 
   return (
     <div className="registry-workspace">
-      <RegistryHeader eyebrow="Registro · proyectos" title="Proyectos" description="Consulta proyectos de tu ámbito. La administración puede crear, actualizar y cerrar proyectos sin eliminar su historial." area={user.area} />
+      <RegistryHeader eyebrow={detailId ? "Administración · proyecto" : "Registro · proyectos"} title={detailId ? "Ficha del proyecto" : "Proyectos"} description={detailId ? "Consulta el proyecto y sus actividades autorizadas." : "Consulta proyectos de tu ámbito. La administración puede crear, actualizar y cerrar proyectos sin eliminar su historial."} area={user.area} />
       {error ? <Notice tone="error" title="No se pudo completar la operación" announce>{error}</Notice> : null}
+      {detailId && detailLoading ? <Notice title="Cargando proyecto" announce>Estamos cargando la ficha y sus actividades autorizadas.</Notice> : null}
       {message ? <Notice tone="success" title="Proyecto actualizado" announce>{message}</Notice> : null}
-      {admin ? <section className="panel" aria-labelledby="project-form-title">
+      {admin && (!detailId || editing) ? <section className="panel" aria-labelledby="project-form-title">
         <h2 id="project-form-title" className="panel-heading">{editing ? "Editar proyecto" : "Crear proyecto"}</h2>
         <form className="registry-form" onSubmit={handleSave}>
           <div className="registry-form-grid">
@@ -108,12 +122,13 @@ export function ProjectsContent() {
           <div className="action-row"><Button type="submit" loading={saving}>{editing ? "Guardar cambios" : "Crear proyecto"}</Button>{editing ? <Button variant="secondary" onClick={() => { setEditing(null); setForm(emptyForm); }}>Cancelar edición</Button> : null}</div>
         </form>
       </section> : null}
-      <section className="panel" aria-labelledby="projects-list-title">
+      {!detailId ? <section className="panel" aria-labelledby="projects-list-title">
         <div className="registry-list-heading"><div><h2 id="projects-list-title" className="panel-heading">Proyectos de {user.area}</h2><p className="panel-description">{total} proyecto{total === 1 ? "" : "s"}</p></div><Button variant="secondary" onClick={() => void load()} loading={loading}>Actualizar</Button></div>
         <form className="registry-filters" onSubmit={(event) => { event.preventDefault(); setPage(1); setSearch(searchInput.trim()); }}><FormField label="Buscar proyecto" name="project-search" type="search" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} /><Button variant="secondary" type="submit">Buscar</Button>{admin ? <div className="field"><label className="field-label" htmlFor="project-status-filter">Estado</label><select id="project-status-filter" className="field-control" value={filterStatus} onChange={(event) => { setFilterStatus(event.target.value as typeof filterStatus); setPage(1); }}><option value="active">Activos</option><option value="inactive">Cerrados</option><option value="all">Todos</option></select></div> : null}</form>
         <DataTable caption={`Proyectos de ${user.area}`} columns={columns} rows={items} rowKey={(project) => project.id} emptyMessage={loading ? "Cargando proyectos…" : admin ? "Aún no hay proyectos en este ámbito. Puedes crear el primero arriba." : "No hay proyectos activos disponibles en este ámbito."} />
         {total > 20 ? <div className="registry-pagination"><Button variant="secondary" disabled={page === 1} onClick={() => setPage((value) => value - 1)}>Anterior</Button><span>Página {page} de {Math.ceil(total / 20)}</span><Button variant="secondary" disabled={page * 20 >= total} onClick={() => setPage((value) => value + 1)}>Siguiente</Button></div> : null}
-      </section>
+      </section> : null}
+      {selected && !editing ? <section className="panel" aria-labelledby="project-detail-title"><div className="registry-list-heading"><div><Link className="button button-secondary" href="/proyectos">← Volver a proyectos</Link><p className="eyebrow">Ficha del proyecto</p><h2 id="project-detail-title" className="panel-heading">{selected.name}</h2></div><div className="registry-row-actions">{admin && selected.status === "active" ? <><Button variant="secondary" onClick={() => { setEditing(selected); setForm(projectForm(selected)); }}>Editar</Button><Button variant="secondary" onClick={() => setClosing(selected)}>Cerrar proyecto</Button></> : null}{selected.status === "active" ? <Link className="button button-secondary" href={`/actividades/create?project=${encodeURIComponent(selected.id)}`}>Nueva actividad</Link> : null}</div></div><dl className="report-detail-list"><dt>Código</dt><dd>{selected.code || "—"}</dd><dt>Organización ejecutora</dt><dd>{selected.implementingOrganization}</dd><dt>Donante</dt><dd>{selected.donor || "—"}</dd><dt>Período</dt><dd>{selected.startDate.slice(0, 10)} – {selected.endDate?.slice(0, 10) ?? "En curso"}</dd><dt>Estado</dt><dd>{selected.status === "active" ? "Activo" : "Cerrado"}</dd><dt>Objetivo general</dt><dd>{selected.generalObjective || "—"}</dd><dt>Población objetivo</dt><dd>{selected.targetPopulation || "—"}</dd><dt>Cobertura geográfica</dt><dd>{selected.geographicCoverage || "—"}</dd><dt>Responsable de monitoreo</dt><dd>{selected.monitoringLead || "—"}</dd></dl><div className="registry-list-heading"><h3 className="panel-heading">Actividades registradas ({selected._count?.activities ?? selected.activities?.length ?? 0})</h3></div><DataTable caption={`Actividades del proyecto ${selected.name}`} columns={[{ key: "activityCode", header: "Código" }, { key: "activityDate", header: "Fecha", render: (activity) => activity.activityDate.slice(0, 10) }, { key: "type", header: "Tipo", render: (activity) => activity.type?.name ?? "—" }, { key: "leadTechnician", header: "Responsable técnico" }, { key: "id", header: "Acción", render: (activity) => <Link className="button button-secondary" href={`/actividades/${encodeURIComponent(activity.id)}`}>Ver</Link> }]} rows={selected.activities ?? []} rowKey={(activity) => activity.id} emptyMessage="No hay actividades autorizadas registradas para este proyecto." />{(selected._count?.activities ?? selected.activities?.length ?? 0) > 50 ? <p className="panel-description">Se muestran las 50 actividades más recientes.</p> : null}</section> : null}
       <ConfirmationDialog open={closing !== null} title="Cerrar proyecto" description={`El proyecto “${closing?.name ?? ""}” conservará actividades y registros vinculados. No se podrán crear nuevas actividades en él.`} confirmLabel="Cerrar proyecto" destructive onConfirm={() => void handleClose()} onCancel={() => setClosing(null)} />
     </div>
   );

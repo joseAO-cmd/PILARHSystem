@@ -111,7 +111,7 @@ export class RosterService {
   }
 
   async listGroups(principal: AuthenticatedPrincipal) {
-    this.assertAdmin(principal);
+    this.assertCade(principal);
     return this.prisma.rosterGroup.findMany({ where: { area: principal.area }, select: { id: true, recordId: true, organizationType: true, department: true, municipality: true, village: true, opinionName: true, _count: { select: { memberships: true } } }, orderBy: [{ recordId: "asc" }], take: 2000 });
   }
 
@@ -131,16 +131,16 @@ export class RosterService {
   }
 
   async listMemberships(principal: AuthenticatedPrincipal, groupId: string) {
-    this.assertAdmin(principal);
+    this.assertCade(principal);
     const group = await this.prisma.rosterGroup.findFirst({ where: { id: groupId, area: principal.area }, select: { id: true } });
     if (!group) throw new ConflictException("No se encontró el grupo del padrón en CADE.");
     const [imported, manual] = await Promise.all([
-      this.prisma.rosterMembership.findMany({ where: { rosterGroupId: groupId, area: principal.area, person: { is: { status: PersonStatus.active } } }, select: { id: true, memberName: true, sourceRow: true, createdAt: true, person: { select: { id: true, personCode: true, firstNames: true, lastNames: true } } }, orderBy: [{ person: { lastNames: "asc" } }] }),
-      this.prisma.manualRosterMembership.findMany({ where: { rosterGroupId: groupId, area: principal.area, status: RegistryRecordStatus.active, person: { is: { status: PersonStatus.active } } }, select: { id: true, memberName: true, createdAt: true, person: { select: { id: true, personCode: true, firstNames: true, lastNames: true } } }, orderBy: [{ person: { lastNames: "asc" } }] }),
+      this.prisma.rosterMembership.findMany({ where: { rosterGroupId: groupId, area: principal.area, person: { is: { status: PersonStatus.active } } }, select: { id: true, memberName: true, sourceRow: true, reportedAge: true, createdAt: true, person: { select: { id: true, personCode: true, firstNames: true, lastNames: true, nationalId: true, organization: true, birthDate: true } } }, orderBy: [{ person: { lastNames: "asc" } }] }),
+      this.prisma.manualRosterMembership.findMany({ where: { rosterGroupId: groupId, area: principal.area, status: RegistryRecordStatus.active, person: { is: { status: PersonStatus.active } } }, select: { id: true, memberName: true, createdAt: true, person: { select: { id: true, personCode: true, firstNames: true, lastNames: true, nationalId: true, organization: true, birthDate: true } } }, orderBy: [{ person: { lastNames: "asc" } }] }),
     ]);
     return [
       ...imported.map((membership) => ({ ...membership, source: "imported" as const })),
-      ...manual.map((membership) => ({ ...membership, source: "manual" as const, sourceRow: null })),
+      ...manual.map((membership) => ({ ...membership, source: "manual" as const, sourceRow: null, reportedAge: null })),
     ].sort((left, right) => `${left.person.lastNames} ${left.person.firstNames}`.localeCompare(`${right.person.lastNames} ${right.person.firstNames}`, "es"));
   }
 
@@ -191,6 +191,10 @@ export class RosterService {
 
   private assertAdmin(principal: AuthenticatedPrincipal) {
     if (principal.area !== "CADE" || principal.role !== UserRole.administrador) throw new ForbiddenException("La importación de padrón está habilitada sólo para administración de CADE.");
+  }
+
+  private assertCade(principal: AuthenticatedPrincipal) {
+    if (principal.area !== "CADE") throw new ForbiddenException("El padrón de CADE sólo está disponible dentro del ámbito CADE.");
   }
 }
 

@@ -4,7 +4,7 @@ import { CurrentUser } from "../../auth/auth.decorators.js";
 import { CadeModulesGuard } from "../../auth/cade-modules.guard.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { EvidenceReviewStatus } from "../../../generated/prisma/client.js";
-import { EvidenceStatusDto, EvidenceWriteDto } from "../registry.dto.js";
+import { EvidenceListQueryDto, EvidenceStatusDto, EvidenceWriteDto } from "../registry.dto.js";
 import { EvidencesService, MAX_EVIDENCE_SIZE, type EvidenceUpload } from "./evidences.service.js";
 
 @Controller("evidences")
@@ -13,12 +13,18 @@ export class EvidencesController {
   constructor(private readonly evidences: EvidencesService) {}
 
   @Get("activity/:activityId")
-  list(@CurrentUser() user: AuthenticatedPrincipal, @Param("activityId", ParseUUIDPipe) activityId: string) { return this.evidences.listForActivity(user, activityId); }
+  list(@CurrentUser() user: AuthenticatedPrincipal, @Param("activityId", ParseUUIDPipe) activityId: string, @Query() query: EvidenceListQueryDto) { return this.evidences.listForActivity(user, activityId, query.includeVoided); }
 
   @Post("activity/:activityId")
   @UseInterceptors(FileInterceptor("file", { limits: { fileSize: MAX_EVIDENCE_SIZE, files: 1, fields: 5, fieldSize: 16 * 1024, parts: 6 } }))
   create(@CurrentUser() user: AuthenticatedPrincipal, @Param("activityId", ParseUUIDPipe) activityId: string, @Body() body: EvidenceWriteDto, @UploadedFile() file?: EvidenceUpload) {
     return this.evidences.create(user, activityId, body, file);
+  }
+
+  @Patch(":id")
+  @UseInterceptors(FileInterceptor("file", { limits: { fileSize: MAX_EVIDENCE_SIZE, files: 1, fields: 5, fieldSize: 16 * 1024, parts: 6 } }))
+  update(@CurrentUser() user: AuthenticatedPrincipal, @Param("id", ParseUUIDPipe) id: string, @Body() body: EvidenceWriteDto, @UploadedFile() file?: EvidenceUpload) {
+    return this.evidences.update(user, id, body, file);
   }
 
   @Patch(":id/review")

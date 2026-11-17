@@ -9,7 +9,6 @@ import type { EvidenceUpload } from "../evidences/evidences.service.js";
 import { MAX_ROSTER_SIZE, RosterService } from "./roster.service.js";
 
 @Controller("roster")
-@Roles(UserRole.administrador)
 @UseGuards(new CadeModulesGuard())
 export class RosterController {
   constructor(private readonly roster: RosterService) {}
@@ -24,20 +23,25 @@ export class RosterController {
   memberships(@CurrentUser() user: AuthenticatedPrincipal, @Param("groupId", ParseUUIDPipe) groupId: string) { return this.roster.listMemberships(user, groupId); }
 
   @Post("groups/:groupId/manual-memberships")
+  @Roles(UserRole.administrador)
   addManualMembership(@CurrentUser() user: AuthenticatedPrincipal, @Param("groupId", ParseUUIDPipe) groupId: string, @Body() body: ManualRosterMembershipWriteDto) { return this.roster.addManualMembership(user, groupId, body); }
 
   @Patch("groups/:groupId/manual-memberships/:membershipId/status")
+  @Roles(UserRole.administrador)
   deactivateManualMembership(@CurrentUser() user: AuthenticatedPrincipal, @Param("groupId", ParseUUIDPipe) groupId: string, @Param("membershipId", ParseUUIDPipe) membershipId: string) { return this.roster.deactivateManualMembership(user, groupId, membershipId); }
 
   @Post("import/preview")
+  @Roles(UserRole.administrador)
   @UseInterceptors(FileInterceptor("file", { limits: { fileSize: MAX_ROSTER_SIZE, files: 1, fields: 0, parts: 1 } }))
   preview(@CurrentUser() user: AuthenticatedPrincipal, @UploadedFile() file: EvidenceUpload) { return this.roster.preview(user, file); }
 
   @Post("import/confirm")
+  @Roles(UserRole.administrador)
   @UseInterceptors(FileInterceptor("file", { limits: { fileSize: MAX_ROSTER_SIZE, files: 1, fields: 1, fieldSize: 1024, parts: 2 } }))
   confirm(@CurrentUser() user: AuthenticatedPrincipal, @Body() body: RosterImportConfirmDto, @UploadedFile() file: EvidenceUpload) { return this.roster.confirm(user, file, body.contentHash); }
 
   @Get("import/history")
+  @Roles(UserRole.administrador)
   history(@CurrentUser() user: AuthenticatedPrincipal) { return this.roster.history(user); }
 
   @Get("import/template")

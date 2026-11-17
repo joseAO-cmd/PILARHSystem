@@ -8,6 +8,7 @@ export function personAccessWhere(principal: AuthenticatedPrincipal): Prisma.Per
     OR: [
       { createdById: principal.id },
       { assignments: { some: { userId: principal.id, area: principal.area } } },
+      { importedMembership: { isNot: null } },
     ],
   };
 }

@@ -1,5 +1,5 @@
 import { Transform, Type } from "class-transformer";
-import { IsDateString, IsEnum, IsIn, IsInt, IsNumber, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from "class-validator";
+import { ArrayMaxSize, IsArray, IsDateString, IsEnum, IsIn, IsInt, IsNumber, IsObject, IsOptional, IsString, IsUUID, Max, MaxLength, Min, ValidateNested } from "class-validator";
 import { AttendanceStatus, Quarter } from "../../generated/psdel/client.js";
 
 const trim = ({ value }: { value: unknown }) => typeof value === "string" ? value.trim() : value;
@@ -10,6 +10,11 @@ export class ListPsdelQueryDto {
   @IsOptional() @Type(() => Number) @IsInt() @Min(2000) @Max(2200) year?: number;
 }
 
+export class PsdelRepresentativeDto {
+  @IsOptional() @Transform(trim) @IsString() @MaxLength(255) name?: string;
+  @IsOptional() @Transform(trim) @IsString() @MaxLength(40) phone?: string;
+}
+
 export class CreateGagDto {
   @Transform(trim) @IsString() @MaxLength(255) name!: string;
   @Transform(trim) @IsString() @MaxLength(150) municipality!: string;
@@ -17,10 +22,13 @@ export class CreateGagDto {
   @IsOptional() @Transform(trim) @IsString() @MaxLength(40) meetingDay?: string;
   @IsOptional() @Transform(trim) @IsString() @MaxLength(80) meetingTime?: string;
   @IsOptional() @IsDateString() startedAt?: string;
+  @IsOptional() @Transform(trim) @IsString() @MaxLength(120) lifeYears?: string;
   @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(32767) womenCount?: number;
   @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(32767) girlsCount?: number;
   @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(32767) boysCount?: number;
   @IsOptional() @Type(() => Number) @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) weeklySavingsQuota?: number;
+  @IsOptional() @IsArray() @ArrayMaxSize(2) @ValidateNested({ each: true }) @Type(() => PsdelRepresentativeDto) representatives?: PsdelRepresentativeDto[];
+  @IsOptional() @Transform(trim) @IsString() @MaxLength(255) volunteer?: string;
   @IsOptional() @IsUUID() assignedUserId?: string;
 }
 
@@ -42,7 +50,7 @@ export class CreateQuarterReportDto {
   @IsOptional() @Type(() => Number) @IsNumber() loansCumulative?: number;
   @IsOptional() @Type(() => Number) @IsNumber() groupRatio?: number;
   @IsOptional() @Type(() => Number) @IsNumber() @Min(0) averageAttendance?: number;
-  @IsOptional() rubricScores?: Record<string, number>;
+  @IsOptional() @IsObject() rubricScores?: Record<string, string | number>;
   @IsOptional() @Transform(trim) @IsString() @MaxLength(150) regulationReviewFrequency?: string;
   @IsOptional() @Transform(trim) @IsString() @MaxLength(4000) trainingTopics?: string;
   @IsOptional() @Transform(trim) @IsString() @MaxLength(255) trainingProvider?: string;
@@ -84,8 +92,18 @@ export class CreatePgagDto {
   @IsOptional() @Transform(trim) @IsString() @MaxLength(4000) coordinatingActors?: string;
   @IsOptional() @Transform(trim) @IsString() @MaxLength(40) meetingDay?: string;
   @IsOptional() @Transform(trim) @IsString() @MaxLength(80) meetingTime?: string;
-  @IsOptional() representatives?: Array<{ name: string; phone?: string }>;
+  @IsOptional() @IsArray() @ArrayMaxSize(2) @ValidateNested({ each: true }) @Type(() => PsdelRepresentativeDto) representatives?: PsdelRepresentativeDto[];
   @IsOptional() @IsUUID() assignedUserId?: string;
+  @IsOptional() @IsObject() rubricScores?: Record<string, string | number>;
+}
+
+export class CreatePgagMembershipDto {
+  @Transform(trim) @IsString() @MaxLength(255) sourceGagName!: string;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(32767) womenCount?: number;
+  @IsOptional() @Type(() => Number) @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) monthlyFee?: number;
+  @IsOptional() @Transform(trim) @IsString() @MaxLength(4000) roleNotes?: string;
+  @IsOptional() @Transform(trim) @IsString() @MaxLength(255) representative?: string;
+  @IsOptional() @Transform(trim) @IsString() @MaxLength(40) phone?: string;
 }
 
 export class CreateRetiredGroupDto {

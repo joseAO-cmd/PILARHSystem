@@ -14,6 +14,7 @@ export class QualityService {
     const start = query.startDate ? new Date(`${query.startDate.slice(0, 10)}T00:00:00.000Z`) : undefined;
     const end = query.endDate ? new Date(`${query.endDate.slice(0, 10)}T00:00:00.000Z`) : undefined;
     const where = { AND: [activityAccessWhere(principal), { area: principal.area, status: ActivityStatus.active },
+      ...(query.activityId ? [{ id: query.activityId }] : []),
       ...(query.projectId ? [{ projectId: query.projectId }] : []),
       ...(start || end ? [{ activityDate: { ...(start ? { gte: start } : {}), ...(end ? { lte: end } : {}) } }] : []),
     ] };

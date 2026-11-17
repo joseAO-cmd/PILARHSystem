@@ -72,7 +72,7 @@ export function ActivityCoordinateMap({ points, loading = false }: { points: Act
           </g>
         </svg>
       </div>
-      <details className="coordinate-map-data"><summary>Ver ubicaciones y cantidades en tabla</summary><div className="table-scroll-region" tabIndex={0}><table className="data-table"><caption className="sr-only">Actividades agregadas por coordenadas</caption><thead><tr><th scope="col">Latitud</th><th scope="col">Longitud</th><th scope="col">Actividades</th></tr></thead><tbody>{points.map((point, index) => <tr key={`${point.latitude}-${point.longitude}-${index}`}><td>{point.latitude.toFixed(5)}</td><td>{point.longitude.toFixed(5)}</td><td>{point.activities.toLocaleString("es-HN")}</td></tr>)}</tbody></table></div></details>
+      <details className="coordinate-map-data"><summary>Ver ubicaciones y cantidades en tabla</summary><div className="table-scroll-region" tabIndex={0}><table className="data-table"><caption className="sr-only">Actividades agregadas por coordenadas</caption><thead><tr><th scope="col">Latitud</th><th scope="col">Longitud</th><th scope="col">Actividades</th></tr></thead><tbody>{points.map((point, index) => <tr key={`${point.latitude}-${point.longitude}-${index}`}><td data-label="Latitud">{point.latitude.toFixed(5)}</td><td data-label="Longitud">{point.longitude.toFixed(5)}</td><td data-label="Actividades">{point.activities.toLocaleString("es-HN")}</td></tr>)}</tbody></table></div></details>
     </> : <p className="registry-empty-state" role={loading ? "status" : undefined}>{loading ? "Calculando ubicaciones para los filtros actuales…" : "No hay actividades con coordenadas dentro del área de cobertura para estos filtros."}</p>}
   </section>;
 }

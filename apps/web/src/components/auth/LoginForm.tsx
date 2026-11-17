@@ -17,7 +17,7 @@ export function LoginForm({ nextPath = "/" }: { nextPath?: string }) {
   const [area, setArea] = useState<"CADE" | "PSDEL">("CADE");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<"credentials" | "service" | "rate-limit" | null>(null);
-  const { signIn } = useAuthSession();
+  const { signIn, beginWelcome } = useAuthSession();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -25,14 +25,18 @@ export function LoginForm({ nextPath = "/" }: { nextPath?: string }) {
     setLoading(true);
     try {
       const result = await authApi.login(area, email, password);
-      signIn(result.user);
       setPassword("");
       const signedInDestination = nextPath === "/" && result.user.area === "PSDEL" ? "/psdel/gags" : nextPath;
       const destination = result.user.mustChangePassword
         ? `/cambiar-contrasena?next=${encodeURIComponent(signedInDestination)}`
         : signedInDestination;
-      router.replace(destination);
-      router.refresh();
+      if (result.user.mustChangePassword) {
+        signIn(result.user);
+        router.replace(destination);
+        router.refresh();
+      } else {
+        beginWelcome(result.user, destination);
+      }
     } catch (cause) {
       setPassword("");
       setError(cause instanceof ApiRequestError

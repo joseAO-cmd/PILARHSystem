@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export type DataTableColumn<Row> = {
   id?: string;
-  key: keyof Row;
+  key: string;
   header: string;
   render?: (row: Row) => ReactNode;
 };
@@ -19,7 +19,7 @@ export function DataTable<Row>({ caption, columns, rows, rowKey, emptyMessage }:
   const columnIdentity = (column: DataTableColumn<Row>, index: number) => column.id ?? `${String(column.key)}-${index}`;
 
   return (
-    <div className="table-scroll-region" role="region" aria-label={`${caption}. En pantallas pequeñas, desplaza sólo esta tabla si es necesario.`} tabIndex={0}>
+    <div className="table-scroll-region" role="region" aria-label={`${caption}. En pantallas pequeñas, cada fila se muestra como una tarjeta.`} tabIndex={0}>
       <table className="data-table">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -31,7 +31,7 @@ export function DataTable<Row>({ caption, columns, rows, rowKey, emptyMessage }:
           ) : rows.map((row) => (
             <tr key={rowKey(row)}>
               {columns.map((column, index) => (
-                <td key={columnIdentity(column, index)}>{column.render ? column.render(row) : String(row[column.key] ?? "—")}</td>
+                <td key={columnIdentity(column, index)} data-label={column.header} data-action-cell={column.id === "actions" ? "true" : undefined}>{column.render ? column.render(row) : String(row[column.key as keyof Row] ?? "—")}</td>
               ))}
             </tr>
           ))}

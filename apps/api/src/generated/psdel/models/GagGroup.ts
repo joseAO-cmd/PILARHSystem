@@ -49,6 +49,7 @@ export type GagGroupMinAggregateOutputType = {
   meetingDay: string | null
   meetingTime: string | null
   startedAt: Date | null
+  lifeYears: string | null
   womenCount: number | null
   girlsCount: number | null
   boysCount: number | null
@@ -70,6 +71,7 @@ export type GagGroupMaxAggregateOutputType = {
   meetingDay: string | null
   meetingTime: string | null
   startedAt: Date | null
+  lifeYears: string | null
   womenCount: number | null
   girlsCount: number | null
   boysCount: number | null
@@ -91,6 +93,7 @@ export type GagGroupCountAggregateOutputType = {
   meetingDay: number
   meetingTime: number
   startedAt: number
+  lifeYears: number
   womenCount: number
   girlsCount: number
   boysCount: number
@@ -129,6 +132,7 @@ export type GagGroupMinAggregateInputType = {
   meetingDay?: true
   meetingTime?: true
   startedAt?: true
+  lifeYears?: true
   womenCount?: true
   girlsCount?: true
   boysCount?: true
@@ -150,6 +154,7 @@ export type GagGroupMaxAggregateInputType = {
   meetingDay?: true
   meetingTime?: true
   startedAt?: true
+  lifeYears?: true
   womenCount?: true
   girlsCount?: true
   boysCount?: true
@@ -171,6 +176,7 @@ export type GagGroupCountAggregateInputType = {
   meetingDay?: true
   meetingTime?: true
   startedAt?: true
+  lifeYears?: true
   womenCount?: true
   girlsCount?: true
   boysCount?: true
@@ -280,6 +286,7 @@ export type GagGroupGroupByOutputType = {
   meetingDay: string | null
   meetingTime: string | null
   startedAt: Date | null
+  lifeYears: string | null
   womenCount: number | null
   girlsCount: number | null
   boysCount: number | null
@@ -325,6 +332,7 @@ export type GagGroupWhereInput = {
   meetingDay?: Prisma.StringNullableFilter<"GagGroup"> | string | null
   meetingTime?: Prisma.StringNullableFilter<"GagGroup"> | string | null
   startedAt?: Prisma.DateTimeNullableFilter<"GagGroup"> | Date | string | null
+  lifeYears?: Prisma.StringNullableFilter<"GagGroup"> | string | null
   womenCount?: Prisma.IntNullableFilter<"GagGroup"> | number | null
   girlsCount?: Prisma.IntNullableFilter<"GagGroup"> | number | null
   boysCount?: Prisma.IntNullableFilter<"GagGroup"> | number | null
@@ -349,6 +357,7 @@ export type GagGroupOrderByWithRelationInput = {
   meetingDay?: Prisma.SortOrderInput | Prisma.SortOrder
   meetingTime?: Prisma.SortOrderInput | Prisma.SortOrder
   startedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  lifeYears?: Prisma.SortOrderInput | Prisma.SortOrder
   womenCount?: Prisma.SortOrderInput | Prisma.SortOrder
   girlsCount?: Prisma.SortOrderInput | Prisma.SortOrder
   boysCount?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -376,6 +385,7 @@ export type GagGroupWhereUniqueInput = Prisma.AtLeast<{
   meetingDay?: Prisma.StringNullableFilter<"GagGroup"> | string | null
   meetingTime?: Prisma.StringNullableFilter<"GagGroup"> | string | null
   startedAt?: Prisma.DateTimeNullableFilter<"GagGroup"> | Date | string | null
+  lifeYears?: Prisma.StringNullableFilter<"GagGroup"> | string | null
   womenCount?: Prisma.IntNullableFilter<"GagGroup"> | number | null
   girlsCount?: Prisma.IntNullableFilter<"GagGroup"> | number | null
   boysCount?: Prisma.IntNullableFilter<"GagGroup"> | number | null
@@ -400,6 +410,7 @@ export type GagGroupOrderByWithAggregationInput = {
   meetingDay?: Prisma.SortOrderInput | Prisma.SortOrder
   meetingTime?: Prisma.SortOrderInput | Prisma.SortOrder
   startedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  lifeYears?: Prisma.SortOrderInput | Prisma.SortOrder
   womenCount?: Prisma.SortOrderInput | Prisma.SortOrder
   girlsCount?: Prisma.SortOrderInput | Prisma.SortOrder
   boysCount?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -430,6 +441,7 @@ export type GagGroupScalarWhereWithAggregatesInput = {
   meetingDay?: Prisma.StringNullableWithAggregatesFilter<"GagGroup"> | string | null
   meetingTime?: Prisma.StringNullableWithAggregatesFilter<"GagGroup"> | string | null
   startedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"GagGroup"> | Date | string | null
+  lifeYears?: Prisma.StringNullableWithAggregatesFilter<"GagGroup"> | string | null
   womenCount?: Prisma.IntNullableWithAggregatesFilter<"GagGroup"> | number | null
   girlsCount?: Prisma.IntNullableWithAggregatesFilter<"GagGroup"> | number | null
   boysCount?: Prisma.IntNullableWithAggregatesFilter<"GagGroup"> | number | null
@@ -452,6 +464,7 @@ export type GagGroupCreateInput = {
   meetingDay?: string | null
   meetingTime?: string | null
   startedAt?: Date | string | null
+  lifeYears?: string | null
   womenCount?: number | null
   girlsCount?: number | null
   boysCount?: number | null
@@ -476,6 +489,7 @@ export type GagGroupUncheckedCreateInput = {
   meetingDay?: string | null
   meetingTime?: string | null
   startedAt?: Date | string | null
+  lifeYears?: string | null
   womenCount?: number | null
   girlsCount?: number | null
   boysCount?: number | null
@@ -500,6 +514,7 @@ export type GagGroupUpdateInput = {
   meetingDay?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lifeYears?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   womenCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   girlsCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   boysCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -524,6 +539,7 @@ export type GagGroupUncheckedUpdateInput = {
   meetingDay?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lifeYears?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   womenCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   girlsCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   boysCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -548,6 +564,7 @@ export type GagGroupCreateManyInput = {
   meetingDay?: string | null
   meetingTime?: string | null
   startedAt?: Date | string | null
+  lifeYears?: string | null
   womenCount?: number | null
   girlsCount?: number | null
   boysCount?: number | null
@@ -570,6 +587,7 @@ export type GagGroupUpdateManyMutationInput = {
   meetingDay?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lifeYears?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   womenCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   girlsCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   boysCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -592,6 +610,7 @@ export type GagGroupUncheckedUpdateManyInput = {
   meetingDay?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lifeYears?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   womenCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   girlsCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   boysCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -614,6 +633,7 @@ export type GagGroupCountOrderByAggregateInput = {
   meetingDay?: Prisma.SortOrder
   meetingTime?: Prisma.SortOrder
   startedAt?: Prisma.SortOrder
+  lifeYears?: Prisma.SortOrder
   womenCount?: Prisma.SortOrder
   girlsCount?: Prisma.SortOrder
   boysCount?: Prisma.SortOrder
@@ -643,6 +663,7 @@ export type GagGroupMaxOrderByAggregateInput = {
   meetingDay?: Prisma.SortOrder
   meetingTime?: Prisma.SortOrder
   startedAt?: Prisma.SortOrder
+  lifeYears?: Prisma.SortOrder
   womenCount?: Prisma.SortOrder
   girlsCount?: Prisma.SortOrder
   boysCount?: Prisma.SortOrder
@@ -664,6 +685,7 @@ export type GagGroupMinOrderByAggregateInput = {
   meetingDay?: Prisma.SortOrder
   meetingTime?: Prisma.SortOrder
   startedAt?: Prisma.SortOrder
+  lifeYears?: Prisma.SortOrder
   womenCount?: Prisma.SortOrder
   girlsCount?: Prisma.SortOrder
   boysCount?: Prisma.SortOrder
@@ -752,6 +774,7 @@ export type GagGroupCreateWithoutReportsInput = {
   meetingDay?: string | null
   meetingTime?: string | null
   startedAt?: Date | string | null
+  lifeYears?: string | null
   womenCount?: number | null
   girlsCount?: number | null
   boysCount?: number | null
@@ -775,6 +798,7 @@ export type GagGroupUncheckedCreateWithoutReportsInput = {
   meetingDay?: string | null
   meetingTime?: string | null
   startedAt?: Date | string | null
+  lifeYears?: string | null
   womenCount?: number | null
   girlsCount?: number | null
   boysCount?: number | null
@@ -814,6 +838,7 @@ export type GagGroupUpdateWithoutReportsInput = {
   meetingDay?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lifeYears?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   womenCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   girlsCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   boysCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -837,6 +862,7 @@ export type GagGroupUncheckedUpdateWithoutReportsInput = {
   meetingDay?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lifeYears?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   womenCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   girlsCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   boysCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -860,6 +886,7 @@ export type GagGroupCreateWithoutPgagMembershipsInput = {
   meetingDay?: string | null
   meetingTime?: string | null
   startedAt?: Date | string | null
+  lifeYears?: string | null
   womenCount?: number | null
   girlsCount?: number | null
   boysCount?: number | null
@@ -883,6 +910,7 @@ export type GagGroupUncheckedCreateWithoutPgagMembershipsInput = {
   meetingDay?: string | null
   meetingTime?: string | null
   startedAt?: Date | string | null
+  lifeYears?: string | null
   womenCount?: number | null
   girlsCount?: number | null
   boysCount?: number | null
@@ -922,6 +950,7 @@ export type GagGroupUpdateWithoutPgagMembershipsInput = {
   meetingDay?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lifeYears?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   womenCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   girlsCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   boysCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -945,6 +974,7 @@ export type GagGroupUncheckedUpdateWithoutPgagMembershipsInput = {
   meetingDay?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lifeYears?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   womenCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   girlsCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   boysCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1008,6 +1038,7 @@ export type GagGroupSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   meetingDay?: boolean
   meetingTime?: boolean
   startedAt?: boolean
+  lifeYears?: boolean
   womenCount?: boolean
   girlsCount?: boolean
   boysCount?: boolean
@@ -1033,6 +1064,7 @@ export type GagGroupSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   meetingDay?: boolean
   meetingTime?: boolean
   startedAt?: boolean
+  lifeYears?: boolean
   womenCount?: boolean
   girlsCount?: boolean
   boysCount?: boolean
@@ -1055,6 +1087,7 @@ export type GagGroupSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   meetingDay?: boolean
   meetingTime?: boolean
   startedAt?: boolean
+  lifeYears?: boolean
   womenCount?: boolean
   girlsCount?: boolean
   boysCount?: boolean
@@ -1077,6 +1110,7 @@ export type GagGroupSelectScalar = {
   meetingDay?: boolean
   meetingTime?: boolean
   startedAt?: boolean
+  lifeYears?: boolean
   womenCount?: boolean
   girlsCount?: boolean
   boysCount?: boolean
@@ -1090,7 +1124,7 @@ export type GagGroupSelectScalar = {
   updatedAt?: boolean
 }
 
-export type GagGroupOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sourceKey" | "name" | "municipality" | "community" | "meetingDay" | "meetingTime" | "startedAt" | "womenCount" | "girlsCount" | "boysCount" | "weeklySavingsQuota" | "representatives" | "volunteer" | "status" | "createdById" | "assignedUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["gagGroup"]>
+export type GagGroupOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sourceKey" | "name" | "municipality" | "community" | "meetingDay" | "meetingTime" | "startedAt" | "lifeYears" | "womenCount" | "girlsCount" | "boysCount" | "weeklySavingsQuota" | "representatives" | "volunteer" | "status" | "createdById" | "assignedUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["gagGroup"]>
 export type GagGroupInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   reports?: boolean | Prisma.GagGroup$reportsArgs<ExtArgs>
   pgagMemberships?: boolean | Prisma.GagGroup$pgagMembershipsArgs<ExtArgs>
@@ -1114,6 +1148,7 @@ export type $GagGroupPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     meetingDay: string | null
     meetingTime: string | null
     startedAt: Date | null
+    lifeYears: string | null
     womenCount: number | null
     girlsCount: number | null
     boysCount: number | null
@@ -1558,6 +1593,7 @@ export interface GagGroupFieldRefs {
   readonly meetingDay: Prisma.FieldRef<"GagGroup", 'String'>
   readonly meetingTime: Prisma.FieldRef<"GagGroup", 'String'>
   readonly startedAt: Prisma.FieldRef<"GagGroup", 'DateTime'>
+  readonly lifeYears: Prisma.FieldRef<"GagGroup", 'String'>
   readonly womenCount: Prisma.FieldRef<"GagGroup", 'Int'>
   readonly girlsCount: Prisma.FieldRef<"GagGroup", 'Int'>
   readonly boysCount: Prisma.FieldRef<"GagGroup", 'Int'>

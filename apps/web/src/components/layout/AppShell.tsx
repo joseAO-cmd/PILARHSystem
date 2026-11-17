@@ -15,6 +15,7 @@ import { SessionIndicator } from "./SessionIndicator";
 import { ThemeToggle } from "./ThemeToggle";
 import { RouteLoadingOverlay } from "./RouteLoadingOverlay";
 import { ScrollEdgeShadows } from "./ScrollEdgeShadows";
+import { PostLoginWelcome } from "./PostLoginWelcome";
 
 type AppShellProps = { children: ReactNode };
 
@@ -29,14 +30,21 @@ export function AppShell({ children }: AppShellProps) {
 function SessionAwareShell({ children }: AppShellProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const { status, user } = useAuthSession();
+  const { status, user, welcome, sessionNotice, finishWelcome } = useAuthSession();
   const isLogin = pathname === "/login";
   const isRecovery = pathname === "/recuperar-contrasena";
   const isAuthPage = isLogin || isRecovery;
   const mustChangePassword = status === "authenticated" && Boolean(user?.mustChangePassword);
   const isPasswordChange = pathname === "/cambiar-contrasena";
+  const connectionNotice = status === "unavailable" && sessionNotice
+    ? <div className="auth-connection-notice"><Notice title="No se pudo verificar la sesión" tone="error" announce>{sessionNotice}</Notice></div>
+    : null;
 
   useEffect(() => {
+    if (welcome) {
+      if (pathname !== "/login" && pathname !== "/cambiar-contrasena") finishWelcome();
+      return;
+    }
     if ((status === "anonymous" || status === "unavailable") && !isAuthPage) {
       const returnPath = safeLocalPath(`${window.location.pathname}${window.location.search}`);
       router.replace(`/login?next=${encodeURIComponent(returnPath)}`);
@@ -58,16 +66,18 @@ function SessionAwareShell({ children }: AppShellProps) {
       const returnPath = safeLocalPath(`${window.location.pathname}${window.location.search}`);
       router.replace(`/cambiar-contrasena?next=${encodeURIComponent(returnPath)}`);
     }
-  }, [isAuthPage, isLogin, isPasswordChange, isRecovery, mustChangePassword, pathname, router, status, user]);
+  }, [finishWelcome, isAuthPage, isLogin, isPasswordChange, isRecovery, mustChangePassword, pathname, router, status, user, welcome]);
 
   if (isRecovery) return <AuthOnlyLayout>{children}</AuthOnlyLayout>;
+
+  if (welcome) return <PostLoginWelcome transition={welcome} onComplete={() => router.replace(welcome.destination)} />;
 
   if (status === "checking") return <AuthOnlyLayout><SessionValidation /></AuthOnlyLayout>;
   if (status === "authenticated" && isLogin) return <AuthOnlyLayout><Notice title="Abriendo tu espacio" announce>Te dirigimos a los módulos autorizados.</Notice></AuthOnlyLayout>;
 
   if (status === "anonymous" || status === "unavailable") {
-    if (isLogin) return <AuthOnlyLayout>{children}</AuthOnlyLayout>;
-    return <AuthOnlyLayout><LoginForm nextPath={safeLocalPath(pathname)} /></AuthOnlyLayout>;
+    if (isLogin) return <AuthOnlyLayout>{connectionNotice}{children}</AuthOnlyLayout>;
+    return <AuthOnlyLayout>{connectionNotice}<LoginForm nextPath={safeLocalPath(pathname)} /></AuthOnlyLayout>;
   }
 
   if (mustChangePassword && isPasswordChange) return <AuthOnlyLayout>{children}</AuthOnlyLayout>;

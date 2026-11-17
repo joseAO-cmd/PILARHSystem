@@ -35,8 +35,10 @@ export class GroupsService {
       { area: principal.area },
       ...(query.status === "active" ? [{ status: RegistryRecordStatus.active }] : query.status === "inactive" ? [{ status: RegistryRecordStatus.inactive }] : []),
       ...(query.projectId ? [{ projectId: query.projectId }] : []),
+      ...(query.department ? [{ department: { contains: query.department, mode: "insensitive" as const } }] : []),
+      ...(query.opinionId ? [{ opinionId: query.opinionId }] : []),
       ...(principal.role === UserRole.user ? [{ OR: [{ createdById: principal.id }, { assignments: { some: { userId: principal.id, area: principal.area } } }] }] : []),
-      ...(search ? [{ OR: [{ name: { contains: search, mode: "insensitive" as const } }, { municipality: { contains: search, mode: "insensitive" as const } }, { department: { contains: search, mode: "insensitive" as const } }] }] : []),
+      ...(search ? [{ OR: [{ name: { contains: search, mode: "insensitive" as const } }, { municipality: { contains: search, mode: "insensitive" as const } }, { department: { contains: search, mode: "insensitive" as const } }, { observations: { contains: search, mode: "insensitive" as const } }] }] : []),
     ] };
     const pageSize = 20;
     const [items, total] = await this.prisma.$transaction([
@@ -121,7 +123,7 @@ export class GroupsService {
 
   async listMembers(principal: AuthenticatedPrincipal, groupId: string) {
     await this.get(principal, groupId);
-    return this.prisma.localGroupMembership.findMany({ where: { groupId, area: principal.area, status: RegistryRecordStatus.active, person: { is: personAccessWhere(principal) } }, select: { id: true, nameInGroup: true, createdAt: true, person: { select: { id: true, personCode: true, firstNames: true, lastNames: true, nationalId: true, birthDate: true, sex: { select: { name: true } }, organization: true, jobRole: true, _count: { select: { participations: { where: { status: "active" } } } } } } }, orderBy: [{ person: { lastNames: "asc" } }, { person: { firstNames: "asc" } }] });
+    return this.prisma.localGroupMembership.findMany({ where: { groupId, area: principal.area, status: RegistryRecordStatus.active, person: { is: personAccessWhere(principal) } }, select: { id: true, nameInGroup: true, createdAt: true, person: { select: { id: true, personCode: true, firstNames: true, lastNames: true, nationalId: true, birthDate: true, importedMembership: { select: { id: true } }, sex: { select: { name: true } }, organization: true, jobRole: true, _count: { select: { participations: { where: { area: principal.area, status: "active" } } } } } } }, orderBy: [{ person: { lastNames: "asc" } }, { person: { firstNames: "asc" } }] });
   }
 
   async removeMember(principal: AuthenticatedPrincipal, groupId: string, memberId: string) {

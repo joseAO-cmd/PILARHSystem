@@ -119,6 +119,7 @@ model GagGroup {
   meetingDay          String?               @map("meeting_day") @db.VarChar(40)
   meetingTime         String?               @map("meeting_time") @db.VarChar(80)
   startedAt           DateTime?             @map("started_at") @db.Date
+  lifeYears           String?               @map("life_years") @db.VarChar(120)
   womenCount          Int?                  @map("women_count") @db.SmallInt
   girlsCount          Int?                  @map("girls_count") @db.SmallInt
   boysCount           Int?                  @map("boys_count") @db.SmallInt

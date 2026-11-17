@@ -28,29 +28,41 @@ export class ApiRequestError extends Error {
   }
 }
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    credentials: "include",
-    headers: {
-      ...(options.body ? { "Content-Type": "application/json" } : {}),
-      ...(options.method && !["GET", "HEAD", "OPTIONS"].includes(options.method.toUpperCase()) ? { "X-Dcm-Request": "1" } : {}),
-      ...options.headers,
-    },
-  });
+async function request<T>(path: string, options: RequestInit = {}, timeoutMs?: number): Promise<T> {
+  const controller = timeoutMs ? new AbortController() : null;
+  const timeout = timeoutMs && controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    const response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      ...(controller ? { signal: controller.signal } : {}),
+      credentials: "include",
+      headers: {
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        ...(options.method && !["GET", "HEAD", "OPTIONS"].includes(options.method.toUpperCase()) ? { "X-Dcm-Request": "1" } : {}),
+        ...options.headers,
+      },
+    });
 
-  const payload = response.status === 204 ? undefined : await response.json().catch(() => undefined);
-  if (!response.ok) {
-    const message = payload && typeof payload === "object" && "message" in payload && typeof payload.message === "string"
-      ? payload.message
-      : "No se pudo completar la solicitud.";
-    throw new ApiRequestError(message, response.status);
+    const payload = response.status === 204 ? undefined : await response.json().catch(() => undefined);
+    if (!response.ok) {
+      const message = payload && typeof payload === "object" && "message" in payload && typeof payload.message === "string"
+        ? payload.message
+        : "No se pudo completar la solicitud.";
+      throw new ApiRequestError(message, response.status);
+    }
+    return payload as T;
+  } catch (error) {
+    if (controller?.signal.aborted) {
+      throw new ApiRequestError("La API no respondió en 12 segundos. Comprueba la conexión de red y vuelve a intentarlo.", 0);
+    }
+    throw error;
+  } finally {
+    if (timeout) clearTimeout(timeout);
   }
-  return payload as T;
 }
 
 export const authApi = {
-  me: () => request<{ user: SignedInUser }>("/auth/me"),
+  me: () => request<{ user: SignedInUser }>("/auth/me", {}, 12_000),
   login: (area: "CADE" | "PSDEL", email: string, password: string) => request<{ user: SignedInUser }>("/auth/login", {
     method: "POST",
     body: JSON.stringify({ area, email, password }),

@@ -1,5 +1,5 @@
-import { Transform } from "class-transformer";
-import { ArrayMaxSize, IsArray, IsBoolean, IsDateString, IsEmail, IsEnum, IsIn, IsInt, IsNumber, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength } from "class-validator";
+import { Transform, Type } from "class-transformer";
+import { ArrayMaxSize, IsArray, IsBoolean, IsDateString, IsEmail, IsEnum, IsIn, IsInt, IsNumber, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, MinLength, ValidateNested } from "class-validator";
 import { ActivityStatus, CatalogType, EvidenceReviewStatus, IndicatorMeasurement, ParticipationStatus, PersonStatus, ProjectStatus, RegistryRecordStatus } from "../../generated/prisma/client.js";
 
 const clean = ({ value }: { value: unknown }) => typeof value === "string" ? value.trim().normalize("NFC") : value;
@@ -7,10 +7,24 @@ const clean = ({ value }: { value: unknown }) => typeof value === "string" ? val
 export class RegistryListQueryDto {
   @IsOptional() @Transform(clean) @IsString() @MaxLength(100)
   search = "";
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(40)
+  nationalId?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  organization?: string;
+  @IsOptional() @IsIn(["new", "old"])
+  registrationType?: "new" | "old";
   @IsOptional() @IsIn(["all", "active", "inactive"])
   status: "all" | "active" | "inactive" = "all";
   @IsOptional() @IsUUID()
   projectId?: string;
+  @IsOptional() @IsDateString()
+  activityDate?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  technician?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  department?: string;
+  @IsOptional() @IsUUID()
+  opinionId?: string;
   @IsOptional() @Transform(({ value }) => Number(value ?? 1)) @IsInt() @Min(1) @Max(10000)
   page = 1;
 }
@@ -95,6 +109,20 @@ export class PersonWriteDto {
   assignedUserIds?: string[];
 }
 
+export class ActivityRosterParticipantDto {
+  @IsUUID()
+  personId!: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(5000)
+  observations?: string;
+  @IsOptional() @IsBoolean()
+  signatureRecorded = true;
+}
+
+export class ParticipationRosterBatchDto {
+  @IsArray() @ArrayMaxSize(1000) @ValidateNested({ each: true }) @Type(() => ActivityRosterParticipantDto)
+  participants!: ActivityRosterParticipantDto[];
+}
+
 export class ActivityWriteDto {
   @IsUUID()
   projectId!: string;
@@ -148,14 +176,20 @@ export class ActivityWriteDto {
   description?: string;
   @IsOptional() @Transform(clean) @IsString() @MaxLength(10000)
   observations?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
+  recordingResponsible?: string;
   @IsOptional() @IsArray() @ArrayMaxSize(500) @IsUUID("all", { each: true })
   assignedUserIds?: string[];
   @IsOptional() @IsArray() @ArrayMaxSize(100) @IsUUID("all", { each: true })
   indicatorIds?: string[];
   @IsOptional() @IsUUID()
   rosterGroupId?: string | null;
+  @IsOptional() @IsIn([ActivityStatus.draft, ActivityStatus.active])
+  status?: ActivityStatus;
   @IsOptional() @IsArray() @ArrayMaxSize(1000) @IsUUID("all", { each: true })
   rosterPersonIds?: string[];
+  @IsOptional() @IsArray() @ArrayMaxSize(1000) @ValidateNested({ each: true }) @Type(() => ActivityRosterParticipantDto)
+  rosterParticipants?: ActivityRosterParticipantDto[];
 }
 
 export class ParticipationWriteDto {
@@ -293,6 +327,11 @@ export class EvidenceStatusDto {
   reviewStatus!: EvidenceReviewStatus;
 }
 
+export class EvidenceListQueryDto {
+  @IsOptional() @Transform(({ value }) => value === true || value === "true") @IsBoolean()
+  includeVoided = false;
+}
+
 export class GroupStateDto {
   @IsEnum(RegistryRecordStatus)
   status!: RegistryRecordStatus;
@@ -332,6 +371,8 @@ export class AnalysisFilterDto {
 }
 
 export class QualityListQueryDto extends AnalysisFilterDto {
+  @IsOptional() @IsUUID()
+  activityId?: string;
   @IsOptional() @Transform(({ value }) => Number(value ?? 1)) @IsInt() @Min(1) @Max(10000)
   page = 1;
 }
@@ -376,8 +417,10 @@ export class ReportActivitiesQueryDto extends AnalysisFilterDto {
 }
 
 export class ReportQueryDto extends AnalysisFilterDto {
-  @IsIn(["activities", "participations", "observations", "group_participations"])
-  entity!: "activities" | "participations" | "observations" | "group_participations";
+  @IsIn(["activities", "participations", "observations", "group_participations", "attendance"])
+  entity!: "activities" | "participations" | "observations" | "group_participations" | "attendance";
+  @IsOptional() @IsUUID()
+  activityId?: string;
   @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
   search?: string;
   declare technician?: string;

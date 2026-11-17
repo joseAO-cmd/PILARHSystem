@@ -1,9 +1,9 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
-import { CatalogType, PersonStatus, UserRole } from "../../../generated/prisma/client.js";
+import { CatalogType, ParticipationStatus, PersonStatus, UserRole } from "../../../generated/prisma/client.js";
 import { PrismaService } from "../../../infrastructure/database/prisma.service.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { AuditLogService } from "../common/audit-log.service.js";
-import { isUniqueViolation, opaqueCode, personAccessWhere } from "../common/access-filters.js";
+import { activityAccessWhere, isUniqueViolation, opaqueCode, personAccessWhere } from "../common/access-filters.js";
 import type { PersonWriteDto, RegistryListQueryDto } from "../registry.dto.js";
 import { RecordAccessPolicy } from "../../auth/record-access.policy.js";
 
@@ -30,6 +30,12 @@ export class PeopleService {
     const where = {
       AND: [scope,
         ...(query.status === "all" ? [] : [{ status: query.status === "active" ? PersonStatus.active : PersonStatus.inactive }]),
+        ...(query.nationalId ? [{ nationalId: query.nationalId }] : []),
+        ...(query.registrationType === "old" ? [{ importedMembership: { isNot: null } }] : query.registrationType === "new" ? [{ importedMembership: { is: null } }] : []),
+        ...(query.organization ? [{ OR: [
+          { organization: { contains: query.organization, mode: "insensitive" as const } },
+          { participations: { some: { area: principal.area, status: ParticipationStatus.active, organization: { contains: query.organization, mode: "insensitive" as const } } } },
+        ] }] : []),
         ...(search ? [{ OR: [
           { firstNames: { contains: search, mode: "insensitive" as const } },
           { lastNames: { contains: search, mode: "insensitive" as const } },
@@ -40,8 +46,8 @@ export class PeopleService {
     const pageSize = 20;
     const [items, total] = await this.prisma.$transaction([
       this.prisma.person.findMany({
-        where, select: { id: true, personCode: true, firstNames: true, lastNames: true, nationalId: true, organization: true, status: true, createdAt: true },
-        orderBy: [{ lastNames: "asc" }, { firstNames: "asc" }], skip: (query.page - 1) * pageSize, take: pageSize,
+        where, select: { id: true, personCode: true, firstNames: true, lastNames: true, nationalId: true, organization: true, status: true, createdById: true, assignments: { select: { userId: true } }, createdAt: true, birthDate: true, sex: { select: { name: true } }, _count: { select: { participations: { where: { area: principal.area, status: ParticipationStatus.active } } } } },
+        orderBy: [{ participations: { _count: "desc" } }, { createdAt: "desc" }, { id: "desc" }], skip: (query.page - 1) * pageSize, take: pageSize,
       }),
       this.prisma.person.count({ where }),
     ]);
@@ -53,7 +59,12 @@ export class PeopleService {
     if (!person) throw new NotFoundException("No se encontró la persona entre tus registros autorizados.");
     const scoped = { area: person.area, createdById: person.createdById, assignedUserIds: person.assignments.map((assignment) => assignment.userId) };
     if (!this.accessPolicy.canRead(principal, scoped)) throw new NotFoundException("No se encontró la persona entre tus registros autorizados.");
-    return person;
+    const participations = await this.prisma.participation.findMany({
+      where: { area: principal.area, personId: person.id, status: "active", activity: activityAccessWhere(principal) },
+      select: { id: true, participationDate: true, attended: true, organization: true, activity: { select: { id: true, activityCode: true, activityDate: true, project: { select: { name: true } } } } },
+      orderBy: [{ participationDate: "desc" }, { participationCode: "asc" }], take: 25,
+    });
+    return { ...person, participations };
   }
 
   async create(principal: AuthenticatedPrincipal, input: PersonWriteDto) {

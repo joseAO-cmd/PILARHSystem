@@ -8,7 +8,19 @@ try {
 } catch {
   apiOrigin = "'self'";
 }
-const developmentConnectSources = process.env.NODE_ENV === "production" ? "" : " ws://localhost:8100 ws://127.0.0.1:8100";
+const websiteOrigin = process.env.WEB_ORIGIN ?? "";
+let developmentHostname = "localhost";
+try {
+  developmentHostname = new URL(websiteOrigin || "http://localhost:8100").hostname;
+} catch {
+  developmentHostname = "localhost";
+}
+const additionalDevOrigins = process.env.NODE_ENV === "production"
+  ? []
+  : [...new Set(["localhost", "127.0.0.1", developmentHostname])];
+const developmentConnectSources = process.env.NODE_ENV === "production"
+  ? ""
+  : ` ws://localhost:8100 ws://127.0.0.1:8100 ws://${developmentHostname}:8100`;
 const contentSecurityPolicy = [
   "default-src 'self'",
   "base-uri 'self'",
@@ -22,9 +34,9 @@ const contentSecurityPolicy = [
   `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"}`,
   `connect-src 'self'${apiOrigin === "'self'" ? "" : ` ${apiOrigin}`}${developmentConnectSources}`,
 ].join("; ");
-const websiteOrigin = process.env.WEB_ORIGIN ?? "";
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: additionalDevOrigins,
   poweredByHeader: false,
   reactStrictMode: true,
   output: "standalone",

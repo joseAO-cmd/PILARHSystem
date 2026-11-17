@@ -125,6 +125,7 @@ model Project {
   targetPopulation         String?       @map("target_population") @db.Text
   geographicCoverage       String?       @map("geographic_coverage") @db.Text
   monitoringLead           String?       @map("monitoring_lead") @db.VarChar(255)
+  isBackupImported         Boolean       @default(false) @map("is_backup_imported")
   status                   ProjectStatus @default(active)
   closedAt                 DateTime?     @map("closed_at") @db.Timestamptz(3)
   createdById              String        @map("created_by_id") @db.Uuid
@@ -252,6 +253,7 @@ model Activity {
   objective               String?              @db.Text
   description             String?              @db.Text
   observations            String?              @db.Text
+  recordingResponsible    String?              @map("recording_responsible") @db.VarChar(255)
   status                  ActivityStatus       @default(draft)
   createdById             String               @map("created_by_id") @db.Uuid
   updatedById             String?              @map("updated_by_id") @db.Uuid
@@ -339,6 +341,7 @@ model GroupOpinion {
   area        ProgramArea
   name        String       @db.VarChar(255)
   department  String?      @db.VarChar(120)
+  isBackupImported Boolean @default(false) @map("is_backup_imported")
   createdById String       @map("created_by_id") @db.Uuid
   createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -516,6 +519,7 @@ model Indicator {
   projectId    String?              @map("project_id") @db.Uuid
   sortOrder    Int                  @default(0) @map("sort_order")
   isActive     Boolean              @default(true) @map("is_active")
+  isBackupImported Boolean          @default(false) @map("is_backup_imported")
   createdById  String               @map("created_by_id") @db.Uuid
   updatedById  String?              @map("updated_by_id") @db.Uuid
   createdAt    DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)

@@ -16,7 +16,6 @@ import { IndicatorsModule } from "./modules/registry/indicators/indicators.modul
 import { EvidencesModule } from "./modules/registry/evidences/evidences.module.js";
 import { RosterModule } from "./modules/registry/roster/roster.module.js";
 import { QualityModule } from "./modules/registry/quality/quality.module.js";
-import { ConsultationModule } from "./modules/registry/consultation/consultation.module.js";
 import { AnalysisModule } from "./modules/registry/analysis/analysis.module.js";
 import { ReportsModule } from "./modules/registry/reports/reports.module.js";
 import { PsdelModule } from "./modules/psdel/psdel.module.js";
@@ -54,7 +53,6 @@ import { PsdelModule } from "./modules/psdel/psdel.module.js";
     EvidencesModule,
     RosterModule,
     QualityModule,
-    ConsultationModule,
     AnalysisModule,
     ReportsModule,
     PsdelModule,

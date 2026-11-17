@@ -19,9 +19,9 @@ export class EvidencesService {
   private readonly storageRoot = resolve(process.env.EVIDENCE_STORAGE_PATH || join(process.cwd(), "private", "evidence"));
   constructor(private readonly prisma: PrismaService, private readonly audit: AuditLogService, private readonly access: RecordAccessPolicy) {}
 
-  async listForActivity(principal: AuthenticatedPrincipal, activityId: string) {
+  async listForActivity(principal: AuthenticatedPrincipal, activityId: string, includeVoided = false) {
     await this.getActivity(principal, activityId, false);
-    const rows = await this.prisma.evidence.findMany({ where: { activityId, area: principal.area, isVoided: false }, select: evidenceSelect, orderBy: [{ createdAt: "desc" }] });
+    const rows = await this.prisma.evidence.findMany({ where: { activityId, area: principal.area, ...(includeVoided ? {} : { isVoided: false }) }, select: evidenceSelect, orderBy: [{ createdAt: "desc" }] });
     return rows.map(serializeEvidence);
   }
 
@@ -56,6 +56,46 @@ export class EvidencesService {
         return item;
       });
       return serializeEvidence(item);
+    } catch (error) {
+      if (storagePath) await unlink(storagePath).catch(() => undefined);
+      throw error;
+    }
+  }
+
+  async update(principal: AuthenticatedPrincipal, id: string, input: EvidenceWriteDto, file?: EvidenceUpload) {
+    const current = await this.prisma.evidence.findFirst({ where: { id, area: principal.area, isVoided: false }, include: { activity: { include: { assignments: true } } } });
+    if (!current || !this.canReadActivity(principal, current.activity)) throw new NotFoundException("No se encontró la evidencia entre tus registros autorizados.");
+    if (!this.access.canEdit(principal, { area: current.activity.area, createdById: current.activity.createdById, assignedUserIds: current.activity.assignments.map((assignment) => assignment.userId) })) throw new ForbiddenException("No tienes permiso para modificar esta evidencia.");
+    if (current.activity.status === "cancelled") throw new ConflictException("No se pueden modificar evidencias de una actividad anulada.");
+    if (input.reviewStatus !== undefined && input.reviewStatus !== current.reviewStatus && principal.role !== UserRole.administrador) throw new ForbiddenException("Sólo un administrador puede cambiar el estado de revisión.");
+    if (input.reviewStatus === EvidenceReviewStatus.complete && principal.role !== UserRole.administrador) throw new ForbiddenException("Sólo un administrador puede marcar una evidencia como completa.");
+    const externalUrl = this.validateUrl(input.externalUrl);
+    if (file && externalUrl) throw new ConflictException("Registra un archivo o un enlace por evidencia, no ambos.");
+    if (!file && !externalUrl && !current.storageKey) throw new ConflictException("La evidencia debe conservar un archivo o enlace de soporte.");
+    const evidenceType = await this.prisma.catalogItem.findFirst({ where: { area: principal.area, type: "evidence_type", name: input.type.trim(), isActive: true }, select: { id: true } });
+    if (!evidenceType) throw new ConflictException("Selecciona un tipo de evidencia activo en los catálogos de tu ámbito.");
+    if (file && file.size > MAX_EVIDENCE_SIZE) throw new ConflictException("El archivo supera el máximo de 30 MB.");
+    const detected = file ? detectFile(file) : null;
+    const storageKey = detected ? `${randomUUID()}${detected.extension}` : undefined;
+    const storagePath = storageKey ? join(this.storageRoot, storageKey) : null;
+    if (file && storagePath) {
+      await mkdir(this.storageRoot, { recursive: true });
+      await writeFile(storagePath, file.buffer, { flag: "wx", mode: 0o600 });
+    }
+    try {
+      const updated = await this.prisma.$transaction(async (tx) => {
+        const item = await tx.evidence.update({ where: { id, area: principal.area }, data: {
+          name: input.name.trim(), type: input.type.trim(),
+          ...(input.reviewStatus !== undefined ? { reviewStatus: input.reviewStatus } : {}),
+          externalUrl: file ? null : externalUrl,
+          ...(file ? { storageKey, originalName: safeOriginalName(file.originalname), mimeType: detected!.mimeType, fileSize: BigInt(file.size) } : externalUrl ? { storageKey: null, originalName: null, mimeType: null, fileSize: null } : {}),
+          observations: input.observations?.trim() || null, updatedById: principal.id,
+        }, select: evidenceSelect });
+        await this.audit.record(tx, principal, "evidence", id, "updated", ["name", "type", "reviewStatus", "externalUrl", "observations", ...(file ? ["file"] : [])]);
+        return item;
+      });
+      if ((file || externalUrl) && current.storageKey) await unlink(join(this.storageRoot, current.storageKey)).catch(() => undefined);
+      return serializeEvidence(updated);
     } catch (error) {
       if (storagePath) await unlink(storagePath).catch(() => undefined);
       throw error;

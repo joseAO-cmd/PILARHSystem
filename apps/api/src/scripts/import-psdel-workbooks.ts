@@ -52,7 +52,7 @@ async function main(): Promise<void> {
   const payloadPath = resolve(process.cwd(), "../../PSDEL/psdel-import.json");
   const payload = JSON.parse(await readFile(payloadPath, "utf8")) as Payload;
   if (payload.version !== 1 || !payload.sourceHashes || Object.keys(payload.sourceHashes).length !== 2) throw new Error("El archivo preparado no tiene el formato PSDEL esperado.");
-  const contentHash = key(`psdel-workbook-mapping-v2|${Object.entries(payload.sourceHashes).sort(([a], [b]) => a.localeCompare(b)).map(([name, hash]) => `${name}:${hash}`).join("|")}`);
+  const contentHash = key(`psdel-workbook-mapping-v4|${Object.entries(payload.sourceHashes).sort(([a], [b]) => a.localeCompare(b)).map(([name, hash]) => `${name}:${hash}`).join("|")}`);
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: databaseUrl }) });
   try {
     await prisma.$connect();
@@ -76,24 +76,45 @@ async function main(): Promise<void> {
       reportRows.set(`${identity}|${row.quarter}`, row);
       if (groupIds.has(identity)) continue;
       const sourceKey = key(`gag:${identity}`);
+      const groupFields = { name, municipality, community, meetingDay: text(at(row.cells, 4)), meetingTime: text(at(row.cells, 5)), startedAt: date(at(row.cells, 6)), lifeYears: text(at(row.cells, 7)), womenCount: int(at(row.cells, 8)), girlsCount: int(at(row.cells, 9)), boysCount: int(at(row.cells, 10)), weeklySavingsQuota: num(at(row.cells, 11)), representatives: [{ name: text(at(row.cells, 38)), phone: text(at(row.cells, 39)) }, { name: text(at(row.cells, 40)), phone: text(at(row.cells, 41)) }], volunteer: text(at(row.cells, 42)) };
       const group = await prisma.gagGroup.upsert({
         where: { sourceKey },
-        create: { sourceKey, name, municipality, community, meetingDay: text(at(row.cells, 4)), meetingTime: text(at(row.cells, 5)), startedAt: date(at(row.cells, 6)), womenCount: int(at(row.cells, 8)), girlsCount: int(at(row.cells, 9)), boysCount: int(at(row.cells, 10)), weeklySavingsQuota: num(at(row.cells, 11)), representatives: [at(row.cells, 40), at(row.cells, 41), at(row.cells, 42), at(row.cells, 43)].map(text), volunteer: text(at(row.cells, 44)), status: GroupStatus.active, createdById: admin.id },
-        update: { name, municipality, community, meetingDay: text(at(row.cells, 4)), meetingTime: text(at(row.cells, 5)), startedAt: date(at(row.cells, 6)), womenCount: int(at(row.cells, 8)), girlsCount: int(at(row.cells, 9)), boysCount: int(at(row.cells, 10)), weeklySavingsQuota: num(at(row.cells, 11)), representatives: [at(row.cells, 40), at(row.cells, 41), at(row.cells, 42), at(row.cells, 43)].map(text), volunteer: text(at(row.cells, 44)) },
+        create: { sourceKey, ...groupFields, status: GroupStatus.active, createdById: admin.id },
+        update: groupFields,
         select: { id: true },
       });
       groupIds.set(identity, group.id);
     }
 
-    const monthlyValues = [[12, 19, 25, 33], [13, 20, 26, 34], [14, 21, 27, 35]];
+    const monthlyValues = [[12, 18, 24, 31], [13, 19, 25, 32], [14, 20, 26, 33]];
     for (const [compound, row] of reportRows) {
       const identity = compound.slice(0, compound.lastIndexOf("|"));
       const gagGroupId = groupIds.get(identity);
       if (!gagGroupId || !row.year) continue;
+      const rubricScores = Object.fromEntries([
+        ["weeklyMeeting", 43], ["womenTakeTurnsFacilitating", 45], ["womenSaveEqually", 46], ["loansRepaidOnTime", 47],
+        ["businessesSupportedByLoans", 48], ["booksUpToDate", 49], ["regulationsFollowed", 50],
+        ["womenAchievingGoals", 52], ["selfEvaluationCompleted", 53], ["actionPlanExecuted", 54], ["partOfPgag", 55],
+      ].flatMap(([field, index]) => {
+        const raw = text(at(row.cells, Number(index)));
+        if (!raw) return [];
+        const parsed = num(raw);
+        return [[String(field), parsed ?? raw]];
+      }));
+      const reportFields = {
+        previousSavingsBalance: num(at(row.cells, 16)), savingsQuarterTotal: num(at(row.cells, 15)), savingsCumulative: num(at(row.cells, 17)),
+        previousInterestBalance: num(at(row.cells, 22)), interestQuarterTotal: num(at(row.cells, 21)), interestCumulative: num(at(row.cells, 23)),
+        previousFinesBalance: num(at(row.cells, 28)), finesQuarterTotal: num(at(row.cells, 27)), finesCumulative: num(at(row.cells, 29)),
+        totalCapital: num(at(row.cells, 30)), previousLoansBalance: num(at(row.cells, 35)), loansQuarterTotal: num(at(row.cells, 34)),
+        loansCumulative: num(at(row.cells, 36)), groupRatio: num(at(row.cells, 37)), averageAttendance: num(at(row.cells, 44)),
+        rubricScores, regulationReviewFrequency: text(at(row.cells, 51)), trainingTopics: text(at(row.cells, 56)),
+        trainingProvider: text(at(row.cells, 57)), volunteer: text(at(row.cells, 42)), monthlyVisits: text(at(row.cells, 58)),
+        observations: text(at(row.cells, 59)),
+      };
       const report = await prisma.gagQuarterReport.upsert({
         where: { gagGroupId_year_quarter: { gagGroupId, year: row.year, quarter: row.quarter } },
-        create: { gagGroupId, year: row.year, quarter: row.quarter, previousSavingsBalance: num(at(row.cells, 16)), savingsQuarterTotal: num(at(row.cells, 15)), savingsCumulative: num(at(row.cells, 17)), previousInterestBalance: num(at(row.cells, 23)), interestQuarterTotal: num(at(row.cells, 22)), interestCumulative: num(at(row.cells, 24)), previousFinesBalance: num(at(row.cells, 29)), finesQuarterTotal: num(at(row.cells, 28)), finesCumulative: num(at(row.cells, 30)), totalCapital: num(at(row.cells, 31)), previousLoansBalance: num(at(row.cells, 37)), loansQuarterTotal: num(at(row.cells, 36)), loansCumulative: num(at(row.cells, 38)), groupRatio: num(at(row.cells, 39)), averageAttendance: num(at(row.cells, 46)), createdById: admin.id },
-        update: { previousSavingsBalance: num(at(row.cells, 16)), savingsQuarterTotal: num(at(row.cells, 15)), savingsCumulative: num(at(row.cells, 17)), previousInterestBalance: num(at(row.cells, 23)), interestQuarterTotal: num(at(row.cells, 22)), interestCumulative: num(at(row.cells, 24)), previousFinesBalance: num(at(row.cells, 29)), finesQuarterTotal: num(at(row.cells, 28)), finesCumulative: num(at(row.cells, 30)), totalCapital: num(at(row.cells, 31)), previousLoansBalance: num(at(row.cells, 37)), loansQuarterTotal: num(at(row.cells, 36)), loansCumulative: num(at(row.cells, 38)), groupRatio: num(at(row.cells, 39)), averageAttendance: num(at(row.cells, 46)) },
+        create: { gagGroupId, year: row.year, quarter: row.quarter, ...reportFields, createdById: admin.id },
+        update: reportFields,
         select: { id: true },
       });
       await prisma.gagMonthlyReport.deleteMany({ where: { reportId: report.id } });
@@ -115,7 +136,14 @@ async function main(): Promise<void> {
       const name = text(at(row.cells, 1));
       if (!name) continue;
       const sourceKey = key(`pgag:${name}`);
-      const pgag = await prisma.pgag.upsert({ where: { sourceKey }, create: { sourceKey, name, location: text(at(row.cells, 2)), createdOn: date(at(row.cells, 3)), monthlyContribution: num(at(row.cells, 6)), quarterlyIncome: num(at(row.cells, 7)), investmentType: text(at(row.cells, 8)), actionPlanProgress: text(at(row.cells, 9)), managementActions: text(at(row.cells, 10)), managementRoles: text(at(row.cells, 11)), coordinatingActors: text(at(row.cells, 12)), meetingDay: text(at(row.cells, 13)), meetingTime: text(at(row.cells, 14)), representatives: [at(row.cells, 15), at(row.cells, 16)].map(text), volunteer: text(at(row.cells, 17)), regulationFrequency: text(at(row.cells, 22)), observations: text(at(row.cells, 26)), createdById: admin.id }, update: { name, location: text(at(row.cells, 2)), createdOn: date(at(row.cells, 3)), monthlyContribution: num(at(row.cells, 6)), quarterlyIncome: num(at(row.cells, 7)), investmentType: text(at(row.cells, 8)), actionPlanProgress: text(at(row.cells, 9)), managementActions: text(at(row.cells, 10)), managementRoles: text(at(row.cells, 11)), coordinatingActors: text(at(row.cells, 12)), meetingDay: text(at(row.cells, 13)), meetingTime: text(at(row.cells, 14)), representatives: [at(row.cells, 15), at(row.cells, 16)].map(text), volunteer: text(at(row.cells, 17)), regulationFrequency: text(at(row.cells, 22)), observations: text(at(row.cells, 26)) }, select: { id: true } });
+      const rubricScores = Object.fromEntries([["monthlyMeeting", 18], ["feesPaidOnTime", 19], ["recordsComplete", 20], ["regulationFollowed", 21], ["actionPlanWithSevenRoles", 23], ["financialAudits", 24], ["actionPlansEvaluated", 25]].flatMap(([field, index]) => {
+        const raw = text(at(row.cells, Number(index)));
+        if (!raw) return [];
+        const parsed = num(raw);
+        return [[String(field), parsed ?? raw]];
+      }));
+      const pgagFields = { name, location: text(at(row.cells, 2)), createdOn: date(at(row.cells, 3)), monthlyContribution: num(at(row.cells, 6)), quarterlyIncome: num(at(row.cells, 7)), investmentType: text(at(row.cells, 8)), actionPlanProgress: text(at(row.cells, 9)), managementActions: text(at(row.cells, 10)), managementRoles: text(at(row.cells, 11)), coordinatingActors: text(at(row.cells, 12)), meetingDay: text(at(row.cells, 13)), meetingTime: text(at(row.cells, 14)), representatives: [at(row.cells, 15), at(row.cells, 16)].map(text), volunteer: text(at(row.cells, 17)), regulationFrequency: text(at(row.cells, 22)), observations: text(at(row.cells, 26)), rubricScores };
+      const pgag = await prisma.pgag.upsert({ where: { sourceKey }, create: { sourceKey, ...pgagFields, createdById: admin.id }, update: pgagFields, select: { id: true } });
       pgagIds.set(name.normalize("NFC").trim().toLocaleLowerCase("es-HN"), pgag.id);
     }
     for (const row of payload.pgagMemberships) {
