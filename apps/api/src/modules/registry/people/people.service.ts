@@ -1,10 +1,12 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
-import { CatalogType, ParticipationStatus, PersonStatus, UserRole } from "../../../generated/prisma/client.js";
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { CatalogType, ParticipationStatus, PersonStatus, Prisma, UserRole } from "../../../generated/prisma/client.js";
 import { PrismaService } from "../../../infrastructure/database/prisma.service.js";
+import { csvCell } from "../../../infrastructure/files/csv.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { AuditLogService } from "../common/audit-log.service.js";
 import { activityAccessWhere, isUniqueViolation, opaqueCode, personAccessWhere } from "../common/access-filters.js";
-import type { PersonWriteDto, RegistryListQueryDto } from "../registry.dto.js";
+import { ageAtToday } from "../common/age-at-today.js";
+import type { PeopleListQueryDto, PersonWriteDto } from "../registry.dto.js";
 import { RecordAccessPolicy } from "../../auth/record-access.policy.js";
 
 const personSelect = {
@@ -24,18 +26,27 @@ export class PeopleService {
     private readonly accessPolicy: RecordAccessPolicy,
   ) {}
 
-  async list(principal: AuthenticatedPrincipal, query: RegistryListQueryDto) {
-    const scope = personAccessWhere(principal);
+  async organizations(principal: AuthenticatedPrincipal) {
+    const rows = await this.prisma.person.findMany({
+      where: { AND: [personAccessWhere(principal), { organization: { not: null } }] },
+      select: { organization: true },
+      distinct: ["organization"],
+      orderBy: { organization: "asc" },
+    });
+    return rows.flatMap(({ organization }) => organization ? [organization] : []);
+  }
+
+  private peopleWhere(principal: AuthenticatedPrincipal, query: PeopleListQueryDto): Prisma.PersonWhereInput {
     const search = query.search.trim();
-    const where = {
-      AND: [scope,
+    if (query.nationalId && !/^\d{4}/.test(query.nationalId)) {
+      throw new BadRequestException("Ingresa al menos los primeros cuatro dígitos del DNI.");
+    }
+    return {
+      AND: [personAccessWhere(principal),
         ...(query.status === "all" ? [] : [{ status: query.status === "active" ? PersonStatus.active : PersonStatus.inactive }]),
-        ...(query.nationalId ? [{ nationalId: query.nationalId }] : []),
+        ...(query.nationalId ? [{ nationalId: { startsWith: query.nationalId } }] : []),
         ...(query.registrationType === "old" ? [{ importedMembership: { isNot: null } }] : query.registrationType === "new" ? [{ importedMembership: { is: null } }] : []),
-        ...(query.organization ? [{ OR: [
-          { organization: { contains: query.organization, mode: "insensitive" as const } },
-          { participations: { some: { area: principal.area, status: ParticipationStatus.active, organization: { contains: query.organization, mode: "insensitive" as const } } } },
-        ] }] : []),
+        ...(query.organization ? [{ organization: { equals: query.organization, mode: "insensitive" as const } }] : []),
         ...(search ? [{ OR: [
           { firstNames: { contains: search, mode: "insensitive" as const } },
           { lastNames: { contains: search, mode: "insensitive" as const } },
@@ -43,22 +54,56 @@ export class PeopleService {
         ] }] : []),
       ],
     };
+  }
+
+  private async searchPeople(principal: AuthenticatedPrincipal, query: PeopleListQueryDto, pagination?: { skip: number; take: number }) {
+    const baseWhere = this.peopleWhere(principal, query);
+    const participations = { area: principal.area, status: ParticipationStatus.active, activity: activityAccessWhere(principal) };
+    const { participationCount } = query;
+    return this.prisma.$transaction(async (tx) => {
+      const where: Prisma.PersonWhereInput = { ...baseWhere };
+      if (participationCount === 0) {
+        where.participations = { none: participations };
+      } else if (participationCount !== undefined) {
+        const matches = await tx.participation.groupBy({
+          by: ["personId"],
+          where: { ...participations, person: baseWhere },
+          having: { personId: { _count: { equals: participationCount } } },
+        });
+        where.id = { in: matches.map(({ personId }) => personId) };
+      }
+      const items = await tx.person.findMany({
+        where, select: { id: true, personCode: true, firstNames: true, lastNames: true, nationalId: true, organization: true, status: true, createdById: true, assignments: { select: { userId: true } }, importedMembership: { select: { id: true } }, createdAt: true, birthDate: true, sex: { select: { name: true } }, _count: { select: { participations: { where: participations } } } },
+        orderBy: [{ participations: { _count: "desc" } }, { createdAt: "desc" }, { id: "desc" }],
+        ...pagination,
+      });
+      const total = pagination ? await tx.person.count({ where }) : items.length;
+      return { items, total };
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
+  }
+
+  async list(principal: AuthenticatedPrincipal, query: PeopleListQueryDto) {
     const pageSize = 20;
-    const [items, total] = await this.prisma.$transaction([
-      this.prisma.person.findMany({
-        where, select: { id: true, personCode: true, firstNames: true, lastNames: true, nationalId: true, organization: true, status: true, createdById: true, assignments: { select: { userId: true } }, createdAt: true, birthDate: true, sex: { select: { name: true } }, _count: { select: { participations: { where: { area: principal.area, status: ParticipationStatus.active } } } } },
-        orderBy: [{ participations: { _count: "desc" } }, { createdAt: "desc" }, { id: "desc" }], skip: (query.page - 1) * pageSize, take: pageSize,
-      }),
-      this.prisma.person.count({ where }),
+    const { items, total } = await this.searchPeople(principal, query, { skip: (query.page - 1) * pageSize, take: pageSize });
+    return { items: items.map(({ importedMembership, ...person }) => ({ ...person, registrationType: importedMembership ? "old" : "new" })), total, page: query.page, pageSize };
+  }
+
+  async exportCsv(principal: AuthenticatedPrincipal, query: PeopleListQueryDto) {
+    const { items } = await this.searchPeople(principal, query);
+    const rows = items.map((person) => [
+      `${person.firstNames} ${person.lastNames}`, person.nationalId, person.sex?.name,
+      ageAtToday(person.birthDate), person.organization, person._count.participations,
+      person.status === PersonStatus.active ? "Activa" : "Inactiva",
     ]);
-    return { items, total, page: query.page, pageSize };
+    return [["Nombre", "Documento", "Sexo", "Edad", "Organización", "Participaciones", "Estado"], ...rows]
+      .map((row) => row.map(csvCell).join(",")).join("\r\n");
   }
 
   async get(principal: AuthenticatedPrincipal, id: string) {
     const person = await this.prisma.person.findFirst({ where: { AND: [personAccessWhere(principal), { id, area: principal.area }] }, select: personSelect });
     if (!person) throw new NotFoundException("No se encontró la persona entre tus registros autorizados.");
     const scoped = { area: person.area, createdById: person.createdById, assignedUserIds: person.assignments.map((assignment) => assignment.userId) };
-    if (!this.accessPolicy.canRead(principal, scoped)) throw new NotFoundException("No se encontró la persona entre tus registros autorizados.");
+    if (principal.area !== "CADE" && !this.accessPolicy.canRead(principal, scoped)) throw new NotFoundException("No se encontró la persona entre tus registros autorizados.");
     const participations = await this.prisma.participation.findMany({
       where: { area: principal.area, personId: person.id, status: "active", activity: activityAccessWhere(principal) },
       select: { id: true, participationDate: true, attended: true, organization: true, activity: { select: { id: true, activityCode: true, activityDate: true, project: { select: { name: true } } } } },

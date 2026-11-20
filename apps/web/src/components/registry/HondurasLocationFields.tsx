@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { FormField } from "@/components/ui/FormField";
 type Coordinate = number[];
 type Feature = { properties: { shapeName: string; departmentName?: string }; geometry: { type: "Polygon" | "MultiPolygon"; coordinates: Coordinate[][] | Coordinate[][][] } };
 type Collection = { features: Feature[] };
-type Props = { department: string; municipality: string; onDepartmentChange(value: string): void; onMunicipalityChange(value: string): void; prefix: string };
+type Props = { department: string; municipality: string; onDepartmentChange(value: string): void; onMunicipalityChange(value: string): void; prefix: string; municipalityAsText?: boolean };
 
 function rings(feature: Feature): Coordinate[][] {
   const coordinates = feature.geometry.coordinates;
@@ -23,10 +24,10 @@ function contains(ring: Coordinate[], [x, y]: Coordinate) {
   return inside;
 }
 
-export function HondurasLocationFields({ department, municipality, onDepartmentChange, onMunicipalityChange, prefix }: Props) {
+export function HondurasLocationFields({ department, municipality, onDepartmentChange, onMunicipalityChange, prefix, municipalityAsText = false }: Props) {
   const [departments, setDepartments] = useState<Collection | null>(null);
   const [municipalities, setMunicipalities] = useState<Collection | null>(null);
-  useEffect(() => { let live = true; void Promise.all([fetch("/maps/honduras-departments.geojson").then((r) => { if (!r.ok) throw new Error("No se cargó el GeoJSON de departamentos."); return r.json() as Promise<Collection>; }), fetch("/maps/honduras-municipalities.geojson").then((r) => { if (!r.ok) throw new Error("No se cargó el GeoJSON de municipios."); return r.json() as Promise<Collection>; })]).then(([d, m]) => { if (live) { setDepartments(d); setMunicipalities(m); } }).catch(() => undefined); return () => { live = false; }; }, []);
+  useEffect(() => { let live = true; void Promise.all([fetch("/maps/honduras-departments.geojson").then((r) => { if (!r.ok) throw new Error("No se cargó el GeoJSON de departamentos."); return r.json() as Promise<Collection>; }), municipalityAsText ? Promise.resolve(null) : fetch("/maps/honduras-municipalities.geojson").then((r) => { if (!r.ok) throw new Error("No se cargó el GeoJSON de municipios."); return r.json() as Promise<Collection>; })]).then(([d, m]) => { if (live) { setDepartments(d); setMunicipalities(m); } }).catch(() => undefined); return () => { live = false; }; }, [municipalityAsText]);
   const options = useMemo(() => {
     if (!department || !departments || !municipalities) return [];
     const chosen = departments.features.find((feature) => feature.properties.shapeName.localeCompare(department, "es-HN", { sensitivity: "base" }) === 0);
@@ -42,7 +43,10 @@ export function HondurasLocationFields({ department, municipality, onDepartmentC
     return municipalities.features.filter((feature) => parent(feature).localeCompare(chosen.properties.shapeName, "es-HN", { sensitivity: "base" }) === 0).map((feature) => feature.properties.shapeName).sort((a, b) => a.localeCompare(b, "es-HN"));
   }, [department, departments, municipalities]);
   return <>
-    <div className="field"><label className="field-label" htmlFor={`${prefix}-department`}>Departamento</label><select id={`${prefix}-department`} className="field-control" value={department} onChange={(event) => { onDepartmentChange(event.target.value); onMunicipalityChange(""); }}><option value="">Selecciona un departamento</option>{department && !departments?.features.some((feature) => feature.properties.shapeName.localeCompare(department, "es-HN", { sensitivity: "base" }) === 0) ? <option value={department}>{department} · ubicación guardada</option> : null}{(departments?.features ?? []).map((feature) => <option key={feature.properties.shapeName}>{feature.properties.shapeName}</option>)}</select></div>
-    <div className="field"><label className="field-label" htmlFor={`${prefix}-municipality`}>Municipio</label><select id={`${prefix}-municipality`} className="field-control" value={municipality} disabled={!department} onChange={(event) => onMunicipalityChange(event.target.value)}><option value="">{department ? "Selecciona un municipio" : "Primero selecciona un departamento"}</option>{options.map((name) => <option key={name}>{name}</option>)}{municipality && !options.some((name) => name.localeCompare(municipality, "es-HN", { sensitivity: "base" }) === 0) ? <option value={municipality}>{municipality}</option> : null}</select></div>
+    <div className="field"><label className="field-label" htmlFor={`${prefix}-department`}>Departamento</label><select id={`${prefix}-department`} className="field-control" value={department} onChange={(event) => { onDepartmentChange(event.target.value); if (!municipalityAsText) onMunicipalityChange(""); }}><option value="">Selecciona un departamento</option>{department && !departments?.features.some((feature) => feature.properties.shapeName.localeCompare(department, "es-HN", { sensitivity: "base" }) === 0) ? <option value={department}>{department} · ubicación guardada</option> : null}{(departments?.features ?? []).map((feature) => <option key={feature.properties.shapeName}>{feature.properties.shapeName}</option>)}</select></div>
+    {municipalityAsText ? (
+      <FormField id={`${prefix}-municipality`} name="municipality" label="Municipio" type="text" maxLength={120}
+        value={municipality} onChange={(event) => onMunicipalityChange(event.target.value)} />
+    ) : <div className="field"><label className="field-label" htmlFor={`${prefix}-municipality`}>Municipio</label><select id={`${prefix}-municipality`} className="field-control" value={municipality} disabled={!department} onChange={(event) => onMunicipalityChange(event.target.value)}><option value="">{department ? "Selecciona un municipio" : "Primero selecciona un departamento"}</option>{options.map((name) => <option key={name}>{name}</option>)}{municipality && !options.some((name) => name.localeCompare(municipality, "es-HN", { sensitivity: "base" }) === 0) ? <option value={municipality}>{municipality}</option> : null}</select></div>}
   </>;
 }

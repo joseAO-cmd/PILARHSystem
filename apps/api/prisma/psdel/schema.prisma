@@ -43,7 +43,15 @@ enum ProgramArea {
   @@map("program_area")
 }
 
+enum PsdelModule {
+  education
+  gag
+  rse
+}
+
 model User {
+  psdelModule PsdelModule? @map("psdel_module")
+  monitoringRecords MonitoringRecord[]
   id                 String                 @id @default(uuid()) @db.Uuid
   email              String                 @unique @db.VarChar(254)
   passwordHash       String                 @map("password_hash") @db.VarChar(255)
@@ -133,6 +141,7 @@ model GagGroup {
   updatedAt           DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
   reports             GagQuarterReport[]
   pgagMemberships     PgagMembership[]
+  registrationSession EducationSession?
 
   @@index([status, municipality, name])
   @@index([createdById])
@@ -217,7 +226,9 @@ model Pgag {
   createdAt             DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt             DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
   memberships           PgagMembership[]
+  registrationSession   EducationSession?
 
+  quarterReports PsdelPgagQuarter[]
   @@index([createdById])
   @@index([assignedUserId])
   @@map("pgags")
@@ -266,6 +277,7 @@ model RetiredGroup {
 }
 
 model EducationParticipant {
+  archivedAt         DateTime?            @map("archived_at") @db.Timestamptz(3)
   id                 String               @id @default(uuid()) @db.Uuid
   sourceKey          String?              @unique @map("source_key") @db.Char(64)
   fullName           String               @map("full_name") @db.VarChar(255)
@@ -288,6 +300,13 @@ model EducationParticipant {
 }
 
 model EducationSession {
+  pgagId String? @unique @map("pgag_id") @db.Uuid
+  pgag Pgag? @relation(fields: [pgagId], references: [id], onDelete: Restrict)
+  gagGroupId String? @unique @map("gag_group_id") @db.Uuid
+  gagGroup GagGroup? @relation(fields: [gagGroupId], references: [id], onDelete: Restrict)
+  registrationSource String @default("education") @map("registration_source") @db.VarChar(20)
+  projectName String? @map("project_name") @db.VarChar(255)
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
   id             String                 @id @default(uuid()) @db.Uuid
   title          String                 @db.VarChar(255)
   heldAt         DateTime?              @map("held_at") @db.Date
@@ -367,4 +386,53 @@ model PsdelDataImport {
 
   @@index([importedAt])
   @@map("psdel_data_imports")
+}
+
+model PsdelPeriod {
+  workbookSummary Json? @map("workbook_summary")
+  year Int
+  quarter Quarter
+  municipality String? @db.VarChar(255)
+  programLead String? @map("program_lead") @db.VarChar(255)
+  sponsor String? @db.VarChar(255)
+  @@id([year, quarter])
+  @@map("psdel_periods")
+}
+
+model PsdelProject {
+  name String @id @db.VarChar(255)
+  @@map("psdel_projects")
+}
+
+model PsdelPgagQuarter {
+  pgagId String @map("pgag_id") @db.Uuid
+  year Int
+  quarter Quarter
+  income Decimal @db.Decimal(14, 2)
+  expenses Decimal @db.Decimal(14, 2)
+  investments String? @db.Text
+  challenges String? @db.Text
+  positives String? @db.Text
+  pgag Pgag @relation(fields: [pgagId], references: [id], onDelete: Restrict)
+  @@id([pgagId, year, quarter])
+  @@map("psdel_pgag_quarters")
+}
+
+model MonitoringRecord {
+  id         String   @id @default(uuid()) @db.Uuid
+  kind       String   @db.VarChar(24)
+  data       Json
+  createdById String? @map("created_by_id") @db.Uuid
+  createdBy  User? @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  parentId   String?  @map("parent_id") @db.Uuid
+  parent     MonitoringRecord? @relation("MonitoringHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
+  children   MonitoringRecord[] @relation("MonitoringHierarchy")
+  amount     Decimal? @db.Decimal(16, 2)
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([kind, archivedAt])
+  @@index([parentId, archivedAt])
+  @@map("monitoring_records")
 }

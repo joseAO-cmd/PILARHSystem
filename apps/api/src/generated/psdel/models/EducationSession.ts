@@ -25,6 +25,11 @@ export type AggregateEducationSession = {
 }
 
 export type EducationSessionMinAggregateOutputType = {
+  pgagId: string | null
+  gagGroupId: string | null
+  registrationSource: string | null
+  projectName: string | null
+  archivedAt: Date | null
   id: string | null
   title: string | null
   heldAt: Date | null
@@ -40,6 +45,11 @@ export type EducationSessionMinAggregateOutputType = {
 }
 
 export type EducationSessionMaxAggregateOutputType = {
+  pgagId: string | null
+  gagGroupId: string | null
+  registrationSource: string | null
+  projectName: string | null
+  archivedAt: Date | null
   id: string | null
   title: string | null
   heldAt: Date | null
@@ -55,6 +65,11 @@ export type EducationSessionMaxAggregateOutputType = {
 }
 
 export type EducationSessionCountAggregateOutputType = {
+  pgagId: number
+  gagGroupId: number
+  registrationSource: number
+  projectName: number
+  archivedAt: number
   id: number
   title: number
   heldAt: number
@@ -72,6 +87,11 @@ export type EducationSessionCountAggregateOutputType = {
 
 
 export type EducationSessionMinAggregateInputType = {
+  pgagId?: true
+  gagGroupId?: true
+  registrationSource?: true
+  projectName?: true
+  archivedAt?: true
   id?: true
   title?: true
   heldAt?: true
@@ -87,6 +107,11 @@ export type EducationSessionMinAggregateInputType = {
 }
 
 export type EducationSessionMaxAggregateInputType = {
+  pgagId?: true
+  gagGroupId?: true
+  registrationSource?: true
+  projectName?: true
+  archivedAt?: true
   id?: true
   title?: true
   heldAt?: true
@@ -102,6 +127,11 @@ export type EducationSessionMaxAggregateInputType = {
 }
 
 export type EducationSessionCountAggregateInputType = {
+  pgagId?: true
+  gagGroupId?: true
+  registrationSource?: true
+  projectName?: true
+  archivedAt?: true
   id?: true
   title?: true
   heldAt?: true
@@ -190,6 +220,11 @@ export type EducationSessionGroupByArgs<ExtArgs extends runtime.Types.Extensions
 }
 
 export type EducationSessionGroupByOutputType = {
+  pgagId: string | null
+  gagGroupId: string | null
+  registrationSource: string
+  projectName: string | null
+  archivedAt: Date | null
   id: string
   title: string
   heldAt: Date | null
@@ -226,6 +261,11 @@ export type EducationSessionWhereInput = {
   AND?: Prisma.EducationSessionWhereInput | Prisma.EducationSessionWhereInput[]
   OR?: Prisma.EducationSessionWhereInput[]
   NOT?: Prisma.EducationSessionWhereInput | Prisma.EducationSessionWhereInput[]
+  pgagId?: Prisma.UuidNullableFilter<"EducationSession"> | string | null
+  gagGroupId?: Prisma.UuidNullableFilter<"EducationSession"> | string | null
+  registrationSource?: Prisma.StringFilter<"EducationSession"> | string
+  projectName?: Prisma.StringNullableFilter<"EducationSession"> | string | null
+  archivedAt?: Prisma.DateTimeNullableFilter<"EducationSession"> | Date | string | null
   id?: Prisma.UuidFilter<"EducationSession"> | string
   title?: Prisma.StringFilter<"EducationSession"> | string
   heldAt?: Prisma.DateTimeNullableFilter<"EducationSession"> | Date | string | null
@@ -238,10 +278,17 @@ export type EducationSessionWhereInput = {
   assignedUserId?: Prisma.UuidNullableFilter<"EducationSession"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EducationSession"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EducationSession"> | Date | string
+  pgag?: Prisma.XOR<Prisma.PgagNullableScalarRelationFilter, Prisma.PgagWhereInput> | null
+  gagGroup?: Prisma.XOR<Prisma.GagGroupNullableScalarRelationFilter, Prisma.GagGroupWhereInput> | null
   attendances?: Prisma.EducationAttendanceListRelationFilter
 }
 
 export type EducationSessionOrderByWithRelationInput = {
+  pgagId?: Prisma.SortOrderInput | Prisma.SortOrder
+  gagGroupId?: Prisma.SortOrderInput | Prisma.SortOrder
+  registrationSource?: Prisma.SortOrder
+  projectName?: Prisma.SortOrderInput | Prisma.SortOrder
+  archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   heldAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -254,14 +301,21 @@ export type EducationSessionOrderByWithRelationInput = {
   assignedUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  pgag?: Prisma.PgagOrderByWithRelationInput
+  gagGroup?: Prisma.GagGroupOrderByWithRelationInput
   attendances?: Prisma.EducationAttendanceOrderByRelationAggregateInput
 }
 
 export type EducationSessionWhereUniqueInput = Prisma.AtLeast<{
+  pgagId?: string
+  gagGroupId?: string
   id?: string
   AND?: Prisma.EducationSessionWhereInput | Prisma.EducationSessionWhereInput[]
   OR?: Prisma.EducationSessionWhereInput[]
   NOT?: Prisma.EducationSessionWhereInput | Prisma.EducationSessionWhereInput[]
+  registrationSource?: Prisma.StringFilter<"EducationSession"> | string
+  projectName?: Prisma.StringNullableFilter<"EducationSession"> | string | null
+  archivedAt?: Prisma.DateTimeNullableFilter<"EducationSession"> | Date | string | null
   title?: Prisma.StringFilter<"EducationSession"> | string
   heldAt?: Prisma.DateTimeNullableFilter<"EducationSession"> | Date | string | null
   municipality?: Prisma.StringNullableFilter<"EducationSession"> | string | null
@@ -273,10 +327,17 @@ export type EducationSessionWhereUniqueInput = Prisma.AtLeast<{
   assignedUserId?: Prisma.UuidNullableFilter<"EducationSession"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EducationSession"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EducationSession"> | Date | string
+  pgag?: Prisma.XOR<Prisma.PgagNullableScalarRelationFilter, Prisma.PgagWhereInput> | null
+  gagGroup?: Prisma.XOR<Prisma.GagGroupNullableScalarRelationFilter, Prisma.GagGroupWhereInput> | null
   attendances?: Prisma.EducationAttendanceListRelationFilter
-}, "id">
+}, "id" | "pgagId" | "gagGroupId">
 
 export type EducationSessionOrderByWithAggregationInput = {
+  pgagId?: Prisma.SortOrderInput | Prisma.SortOrder
+  gagGroupId?: Prisma.SortOrderInput | Prisma.SortOrder
+  registrationSource?: Prisma.SortOrder
+  projectName?: Prisma.SortOrderInput | Prisma.SortOrder
+  archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   heldAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -298,6 +359,11 @@ export type EducationSessionScalarWhereWithAggregatesInput = {
   AND?: Prisma.EducationSessionScalarWhereWithAggregatesInput | Prisma.EducationSessionScalarWhereWithAggregatesInput[]
   OR?: Prisma.EducationSessionScalarWhereWithAggregatesInput[]
   NOT?: Prisma.EducationSessionScalarWhereWithAggregatesInput | Prisma.EducationSessionScalarWhereWithAggregatesInput[]
+  pgagId?: Prisma.UuidNullableWithAggregatesFilter<"EducationSession"> | string | null
+  gagGroupId?: Prisma.UuidNullableWithAggregatesFilter<"EducationSession"> | string | null
+  registrationSource?: Prisma.StringWithAggregatesFilter<"EducationSession"> | string
+  projectName?: Prisma.StringNullableWithAggregatesFilter<"EducationSession"> | string | null
+  archivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EducationSession"> | Date | string | null
   id?: Prisma.UuidWithAggregatesFilter<"EducationSession"> | string
   title?: Prisma.StringWithAggregatesFilter<"EducationSession"> | string
   heldAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EducationSession"> | Date | string | null
@@ -313,6 +379,9 @@ export type EducationSessionScalarWhereWithAggregatesInput = {
 }
 
 export type EducationSessionCreateInput = {
+  registrationSource?: string
+  projectName?: string | null
+  archivedAt?: Date | string | null
   id?: string
   title: string
   heldAt?: Date | string | null
@@ -325,10 +394,17 @@ export type EducationSessionCreateInput = {
   assignedUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  pgag?: Prisma.PgagCreateNestedOneWithoutRegistrationSessionInput
+  gagGroup?: Prisma.GagGroupCreateNestedOneWithoutRegistrationSessionInput
   attendances?: Prisma.EducationAttendanceCreateNestedManyWithoutSessionInput
 }
 
 export type EducationSessionUncheckedCreateInput = {
+  pgagId?: string | null
+  gagGroupId?: string | null
+  registrationSource?: string
+  projectName?: string | null
+  archivedAt?: Date | string | null
   id?: string
   title: string
   heldAt?: Date | string | null
@@ -345,6 +421,9 @@ export type EducationSessionUncheckedCreateInput = {
 }
 
 export type EducationSessionUpdateInput = {
+  registrationSource?: Prisma.StringFieldUpdateOperationsInput | string
+  projectName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -357,10 +436,17 @@ export type EducationSessionUpdateInput = {
   assignedUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pgag?: Prisma.PgagUpdateOneWithoutRegistrationSessionNestedInput
+  gagGroup?: Prisma.GagGroupUpdateOneWithoutRegistrationSessionNestedInput
   attendances?: Prisma.EducationAttendanceUpdateManyWithoutSessionNestedInput
 }
 
 export type EducationSessionUncheckedUpdateInput = {
+  pgagId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gagGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationSource?: Prisma.StringFieldUpdateOperationsInput | string
+  projectName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -377,6 +463,11 @@ export type EducationSessionUncheckedUpdateInput = {
 }
 
 export type EducationSessionCreateManyInput = {
+  pgagId?: string | null
+  gagGroupId?: string | null
+  registrationSource?: string
+  projectName?: string | null
+  archivedAt?: Date | string | null
   id?: string
   title: string
   heldAt?: Date | string | null
@@ -392,6 +483,9 @@ export type EducationSessionCreateManyInput = {
 }
 
 export type EducationSessionUpdateManyMutationInput = {
+  registrationSource?: Prisma.StringFieldUpdateOperationsInput | string
+  projectName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -407,6 +501,11 @@ export type EducationSessionUpdateManyMutationInput = {
 }
 
 export type EducationSessionUncheckedUpdateManyInput = {
+  pgagId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gagGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationSource?: Prisma.StringFieldUpdateOperationsInput | string
+  projectName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -421,7 +520,17 @@ export type EducationSessionUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type EducationSessionNullableScalarRelationFilter = {
+  is?: Prisma.EducationSessionWhereInput | null
+  isNot?: Prisma.EducationSessionWhereInput | null
+}
+
 export type EducationSessionCountOrderByAggregateInput = {
+  pgagId?: Prisma.SortOrder
+  gagGroupId?: Prisma.SortOrder
+  registrationSource?: Prisma.SortOrder
+  projectName?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   heldAt?: Prisma.SortOrder
@@ -437,6 +546,11 @@ export type EducationSessionCountOrderByAggregateInput = {
 }
 
 export type EducationSessionMaxOrderByAggregateInput = {
+  pgagId?: Prisma.SortOrder
+  gagGroupId?: Prisma.SortOrder
+  registrationSource?: Prisma.SortOrder
+  projectName?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   heldAt?: Prisma.SortOrder
@@ -452,6 +566,11 @@ export type EducationSessionMaxOrderByAggregateInput = {
 }
 
 export type EducationSessionMinOrderByAggregateInput = {
+  pgagId?: Prisma.SortOrder
+  gagGroupId?: Prisma.SortOrder
+  registrationSource?: Prisma.SortOrder
+  projectName?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   heldAt?: Prisma.SortOrder
@@ -471,6 +590,70 @@ export type EducationSessionScalarRelationFilter = {
   isNot?: Prisma.EducationSessionWhereInput
 }
 
+export type EducationSessionCreateNestedOneWithoutGagGroupInput = {
+  create?: Prisma.XOR<Prisma.EducationSessionCreateWithoutGagGroupInput, Prisma.EducationSessionUncheckedCreateWithoutGagGroupInput>
+  connectOrCreate?: Prisma.EducationSessionCreateOrConnectWithoutGagGroupInput
+  connect?: Prisma.EducationSessionWhereUniqueInput
+}
+
+export type EducationSessionUncheckedCreateNestedOneWithoutGagGroupInput = {
+  create?: Prisma.XOR<Prisma.EducationSessionCreateWithoutGagGroupInput, Prisma.EducationSessionUncheckedCreateWithoutGagGroupInput>
+  connectOrCreate?: Prisma.EducationSessionCreateOrConnectWithoutGagGroupInput
+  connect?: Prisma.EducationSessionWhereUniqueInput
+}
+
+export type EducationSessionUpdateOneWithoutGagGroupNestedInput = {
+  create?: Prisma.XOR<Prisma.EducationSessionCreateWithoutGagGroupInput, Prisma.EducationSessionUncheckedCreateWithoutGagGroupInput>
+  connectOrCreate?: Prisma.EducationSessionCreateOrConnectWithoutGagGroupInput
+  upsert?: Prisma.EducationSessionUpsertWithoutGagGroupInput
+  disconnect?: Prisma.EducationSessionWhereInput | boolean
+  delete?: Prisma.EducationSessionWhereInput | boolean
+  connect?: Prisma.EducationSessionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EducationSessionUpdateToOneWithWhereWithoutGagGroupInput, Prisma.EducationSessionUpdateWithoutGagGroupInput>, Prisma.EducationSessionUncheckedUpdateWithoutGagGroupInput>
+}
+
+export type EducationSessionUncheckedUpdateOneWithoutGagGroupNestedInput = {
+  create?: Prisma.XOR<Prisma.EducationSessionCreateWithoutGagGroupInput, Prisma.EducationSessionUncheckedCreateWithoutGagGroupInput>
+  connectOrCreate?: Prisma.EducationSessionCreateOrConnectWithoutGagGroupInput
+  upsert?: Prisma.EducationSessionUpsertWithoutGagGroupInput
+  disconnect?: Prisma.EducationSessionWhereInput | boolean
+  delete?: Prisma.EducationSessionWhereInput | boolean
+  connect?: Prisma.EducationSessionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EducationSessionUpdateToOneWithWhereWithoutGagGroupInput, Prisma.EducationSessionUpdateWithoutGagGroupInput>, Prisma.EducationSessionUncheckedUpdateWithoutGagGroupInput>
+}
+
+export type EducationSessionCreateNestedOneWithoutPgagInput = {
+  create?: Prisma.XOR<Prisma.EducationSessionCreateWithoutPgagInput, Prisma.EducationSessionUncheckedCreateWithoutPgagInput>
+  connectOrCreate?: Prisma.EducationSessionCreateOrConnectWithoutPgagInput
+  connect?: Prisma.EducationSessionWhereUniqueInput
+}
+
+export type EducationSessionUncheckedCreateNestedOneWithoutPgagInput = {
+  create?: Prisma.XOR<Prisma.EducationSessionCreateWithoutPgagInput, Prisma.EducationSessionUncheckedCreateWithoutPgagInput>
+  connectOrCreate?: Prisma.EducationSessionCreateOrConnectWithoutPgagInput
+  connect?: Prisma.EducationSessionWhereUniqueInput
+}
+
+export type EducationSessionUpdateOneWithoutPgagNestedInput = {
+  create?: Prisma.XOR<Prisma.EducationSessionCreateWithoutPgagInput, Prisma.EducationSessionUncheckedCreateWithoutPgagInput>
+  connectOrCreate?: Prisma.EducationSessionCreateOrConnectWithoutPgagInput
+  upsert?: Prisma.EducationSessionUpsertWithoutPgagInput
+  disconnect?: Prisma.EducationSessionWhereInput | boolean
+  delete?: Prisma.EducationSessionWhereInput | boolean
+  connect?: Prisma.EducationSessionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EducationSessionUpdateToOneWithWhereWithoutPgagInput, Prisma.EducationSessionUpdateWithoutPgagInput>, Prisma.EducationSessionUncheckedUpdateWithoutPgagInput>
+}
+
+export type EducationSessionUncheckedUpdateOneWithoutPgagNestedInput = {
+  create?: Prisma.XOR<Prisma.EducationSessionCreateWithoutPgagInput, Prisma.EducationSessionUncheckedCreateWithoutPgagInput>
+  connectOrCreate?: Prisma.EducationSessionCreateOrConnectWithoutPgagInput
+  upsert?: Prisma.EducationSessionUpsertWithoutPgagInput
+  disconnect?: Prisma.EducationSessionWhereInput | boolean
+  delete?: Prisma.EducationSessionWhereInput | boolean
+  connect?: Prisma.EducationSessionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EducationSessionUpdateToOneWithWhereWithoutPgagInput, Prisma.EducationSessionUpdateWithoutPgagInput>, Prisma.EducationSessionUncheckedUpdateWithoutPgagInput>
+}
+
 export type EducationSessionCreateNestedOneWithoutAttendancesInput = {
   create?: Prisma.XOR<Prisma.EducationSessionCreateWithoutAttendancesInput, Prisma.EducationSessionUncheckedCreateWithoutAttendancesInput>
   connectOrCreate?: Prisma.EducationSessionCreateOrConnectWithoutAttendancesInput
@@ -485,7 +668,10 @@ export type EducationSessionUpdateOneRequiredWithoutAttendancesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.EducationSessionUpdateToOneWithWhereWithoutAttendancesInput, Prisma.EducationSessionUpdateWithoutAttendancesInput>, Prisma.EducationSessionUncheckedUpdateWithoutAttendancesInput>
 }
 
-export type EducationSessionCreateWithoutAttendancesInput = {
+export type EducationSessionCreateWithoutGagGroupInput = {
+  registrationSource?: string
+  projectName?: string | null
+  archivedAt?: Date | string | null
   id?: string
   title: string
   heldAt?: Date | string | null
@@ -498,9 +684,208 @@ export type EducationSessionCreateWithoutAttendancesInput = {
   assignedUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  pgag?: Prisma.PgagCreateNestedOneWithoutRegistrationSessionInput
+  attendances?: Prisma.EducationAttendanceCreateNestedManyWithoutSessionInput
+}
+
+export type EducationSessionUncheckedCreateWithoutGagGroupInput = {
+  pgagId?: string | null
+  registrationSource?: string
+  projectName?: string | null
+  archivedAt?: Date | string | null
+  id?: string
+  title: string
+  heldAt?: Date | string | null
+  municipality?: string | null
+  community?: string | null
+  topics?: string | null
+  technician?: string | null
+  observations?: string | null
+  createdById: string
+  assignedUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  attendances?: Prisma.EducationAttendanceUncheckedCreateNestedManyWithoutSessionInput
+}
+
+export type EducationSessionCreateOrConnectWithoutGagGroupInput = {
+  where: Prisma.EducationSessionWhereUniqueInput
+  create: Prisma.XOR<Prisma.EducationSessionCreateWithoutGagGroupInput, Prisma.EducationSessionUncheckedCreateWithoutGagGroupInput>
+}
+
+export type EducationSessionUpsertWithoutGagGroupInput = {
+  update: Prisma.XOR<Prisma.EducationSessionUpdateWithoutGagGroupInput, Prisma.EducationSessionUncheckedUpdateWithoutGagGroupInput>
+  create: Prisma.XOR<Prisma.EducationSessionCreateWithoutGagGroupInput, Prisma.EducationSessionUncheckedCreateWithoutGagGroupInput>
+  where?: Prisma.EducationSessionWhereInput
+}
+
+export type EducationSessionUpdateToOneWithWhereWithoutGagGroupInput = {
+  where?: Prisma.EducationSessionWhereInput
+  data: Prisma.XOR<Prisma.EducationSessionUpdateWithoutGagGroupInput, Prisma.EducationSessionUncheckedUpdateWithoutGagGroupInput>
+}
+
+export type EducationSessionUpdateWithoutGagGroupInput = {
+  registrationSource?: Prisma.StringFieldUpdateOperationsInput | string
+  projectName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  municipality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  community?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  topics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  technician?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pgag?: Prisma.PgagUpdateOneWithoutRegistrationSessionNestedInput
+  attendances?: Prisma.EducationAttendanceUpdateManyWithoutSessionNestedInput
+}
+
+export type EducationSessionUncheckedUpdateWithoutGagGroupInput = {
+  pgagId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationSource?: Prisma.StringFieldUpdateOperationsInput | string
+  projectName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  municipality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  community?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  topics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  technician?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attendances?: Prisma.EducationAttendanceUncheckedUpdateManyWithoutSessionNestedInput
+}
+
+export type EducationSessionCreateWithoutPgagInput = {
+  registrationSource?: string
+  projectName?: string | null
+  archivedAt?: Date | string | null
+  id?: string
+  title: string
+  heldAt?: Date | string | null
+  municipality?: string | null
+  community?: string | null
+  topics?: string | null
+  technician?: string | null
+  observations?: string | null
+  createdById: string
+  assignedUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  gagGroup?: Prisma.GagGroupCreateNestedOneWithoutRegistrationSessionInput
+  attendances?: Prisma.EducationAttendanceCreateNestedManyWithoutSessionInput
+}
+
+export type EducationSessionUncheckedCreateWithoutPgagInput = {
+  gagGroupId?: string | null
+  registrationSource?: string
+  projectName?: string | null
+  archivedAt?: Date | string | null
+  id?: string
+  title: string
+  heldAt?: Date | string | null
+  municipality?: string | null
+  community?: string | null
+  topics?: string | null
+  technician?: string | null
+  observations?: string | null
+  createdById: string
+  assignedUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  attendances?: Prisma.EducationAttendanceUncheckedCreateNestedManyWithoutSessionInput
+}
+
+export type EducationSessionCreateOrConnectWithoutPgagInput = {
+  where: Prisma.EducationSessionWhereUniqueInput
+  create: Prisma.XOR<Prisma.EducationSessionCreateWithoutPgagInput, Prisma.EducationSessionUncheckedCreateWithoutPgagInput>
+}
+
+export type EducationSessionUpsertWithoutPgagInput = {
+  update: Prisma.XOR<Prisma.EducationSessionUpdateWithoutPgagInput, Prisma.EducationSessionUncheckedUpdateWithoutPgagInput>
+  create: Prisma.XOR<Prisma.EducationSessionCreateWithoutPgagInput, Prisma.EducationSessionUncheckedCreateWithoutPgagInput>
+  where?: Prisma.EducationSessionWhereInput
+}
+
+export type EducationSessionUpdateToOneWithWhereWithoutPgagInput = {
+  where?: Prisma.EducationSessionWhereInput
+  data: Prisma.XOR<Prisma.EducationSessionUpdateWithoutPgagInput, Prisma.EducationSessionUncheckedUpdateWithoutPgagInput>
+}
+
+export type EducationSessionUpdateWithoutPgagInput = {
+  registrationSource?: Prisma.StringFieldUpdateOperationsInput | string
+  projectName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  municipality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  community?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  topics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  technician?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  gagGroup?: Prisma.GagGroupUpdateOneWithoutRegistrationSessionNestedInput
+  attendances?: Prisma.EducationAttendanceUpdateManyWithoutSessionNestedInput
+}
+
+export type EducationSessionUncheckedUpdateWithoutPgagInput = {
+  gagGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationSource?: Prisma.StringFieldUpdateOperationsInput | string
+  projectName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  municipality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  community?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  topics?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  technician?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attendances?: Prisma.EducationAttendanceUncheckedUpdateManyWithoutSessionNestedInput
+}
+
+export type EducationSessionCreateWithoutAttendancesInput = {
+  registrationSource?: string
+  projectName?: string | null
+  archivedAt?: Date | string | null
+  id?: string
+  title: string
+  heldAt?: Date | string | null
+  municipality?: string | null
+  community?: string | null
+  topics?: string | null
+  technician?: string | null
+  observations?: string | null
+  createdById: string
+  assignedUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  pgag?: Prisma.PgagCreateNestedOneWithoutRegistrationSessionInput
+  gagGroup?: Prisma.GagGroupCreateNestedOneWithoutRegistrationSessionInput
 }
 
 export type EducationSessionUncheckedCreateWithoutAttendancesInput = {
+  pgagId?: string | null
+  gagGroupId?: string | null
+  registrationSource?: string
+  projectName?: string | null
+  archivedAt?: Date | string | null
   id?: string
   title: string
   heldAt?: Date | string | null
@@ -532,6 +917,9 @@ export type EducationSessionUpdateToOneWithWhereWithoutAttendancesInput = {
 }
 
 export type EducationSessionUpdateWithoutAttendancesInput = {
+  registrationSource?: Prisma.StringFieldUpdateOperationsInput | string
+  projectName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -544,9 +932,16 @@ export type EducationSessionUpdateWithoutAttendancesInput = {
   assignedUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pgag?: Prisma.PgagUpdateOneWithoutRegistrationSessionNestedInput
+  gagGroup?: Prisma.GagGroupUpdateOneWithoutRegistrationSessionNestedInput
 }
 
 export type EducationSessionUncheckedUpdateWithoutAttendancesInput = {
+  pgagId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gagGroupId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationSource?: Prisma.StringFieldUpdateOperationsInput | string
+  projectName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   heldAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -593,6 +988,11 @@ export type EducationSessionCountOutputTypeCountAttendancesArgs<ExtArgs extends 
 
 
 export type EducationSessionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  pgagId?: boolean
+  gagGroupId?: boolean
+  registrationSource?: boolean
+  projectName?: boolean
+  archivedAt?: boolean
   id?: boolean
   title?: boolean
   heldAt?: boolean
@@ -605,11 +1005,18 @@ export type EducationSessionSelect<ExtArgs extends runtime.Types.Extensions.Inte
   assignedUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  pgag?: boolean | Prisma.EducationSession$pgagArgs<ExtArgs>
+  gagGroup?: boolean | Prisma.EducationSession$gagGroupArgs<ExtArgs>
   attendances?: boolean | Prisma.EducationSession$attendancesArgs<ExtArgs>
   _count?: boolean | Prisma.EducationSessionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["educationSession"]>
 
 export type EducationSessionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  pgagId?: boolean
+  gagGroupId?: boolean
+  registrationSource?: boolean
+  projectName?: boolean
+  archivedAt?: boolean
   id?: boolean
   title?: boolean
   heldAt?: boolean
@@ -622,9 +1029,16 @@ export type EducationSessionSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   assignedUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  pgag?: boolean | Prisma.EducationSession$pgagArgs<ExtArgs>
+  gagGroup?: boolean | Prisma.EducationSession$gagGroupArgs<ExtArgs>
 }, ExtArgs["result"]["educationSession"]>
 
 export type EducationSessionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  pgagId?: boolean
+  gagGroupId?: boolean
+  registrationSource?: boolean
+  projectName?: boolean
+  archivedAt?: boolean
   id?: boolean
   title?: boolean
   heldAt?: boolean
@@ -637,9 +1051,16 @@ export type EducationSessionSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   assignedUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  pgag?: boolean | Prisma.EducationSession$pgagArgs<ExtArgs>
+  gagGroup?: boolean | Prisma.EducationSession$gagGroupArgs<ExtArgs>
 }, ExtArgs["result"]["educationSession"]>
 
 export type EducationSessionSelectScalar = {
+  pgagId?: boolean
+  gagGroupId?: boolean
+  registrationSource?: boolean
+  projectName?: boolean
+  archivedAt?: boolean
   id?: boolean
   title?: boolean
   heldAt?: boolean
@@ -654,20 +1075,35 @@ export type EducationSessionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type EducationSessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "heldAt" | "municipality" | "community" | "topics" | "technician" | "observations" | "createdById" | "assignedUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["educationSession"]>
+export type EducationSessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"pgagId" | "gagGroupId" | "registrationSource" | "projectName" | "archivedAt" | "id" | "title" | "heldAt" | "municipality" | "community" | "topics" | "technician" | "observations" | "createdById" | "assignedUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["educationSession"]>
 export type EducationSessionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  pgag?: boolean | Prisma.EducationSession$pgagArgs<ExtArgs>
+  gagGroup?: boolean | Prisma.EducationSession$gagGroupArgs<ExtArgs>
   attendances?: boolean | Prisma.EducationSession$attendancesArgs<ExtArgs>
   _count?: boolean | Prisma.EducationSessionCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type EducationSessionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type EducationSessionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type EducationSessionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  pgag?: boolean | Prisma.EducationSession$pgagArgs<ExtArgs>
+  gagGroup?: boolean | Prisma.EducationSession$gagGroupArgs<ExtArgs>
+}
+export type EducationSessionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  pgag?: boolean | Prisma.EducationSession$pgagArgs<ExtArgs>
+  gagGroup?: boolean | Prisma.EducationSession$gagGroupArgs<ExtArgs>
+}
 
 export type $EducationSessionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "EducationSession"
   objects: {
+    pgag: Prisma.$PgagPayload<ExtArgs> | null
+    gagGroup: Prisma.$GagGroupPayload<ExtArgs> | null
     attendances: Prisma.$EducationAttendancePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    pgagId: string | null
+    gagGroupId: string | null
+    registrationSource: string
+    projectName: string | null
+    archivedAt: Date | null
     id: string
     title: string
     heldAt: Date | null
@@ -763,8 +1199,8 @@ export interface EducationSessionDelegate<ExtArgs extends runtime.Types.Extensio
    * // Get first 10 EducationSessions
    * const educationSessions = await prisma.educationSession.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const educationSessionWithIdOnly = await prisma.educationSession.findMany({ select: { id: true } })
+   * // Only select the `pgagId`
+   * const educationSessionWithPgagIdOnly = await prisma.educationSession.findMany({ select: { pgagId: true } })
    * 
    */
   findMany<T extends EducationSessionFindManyArgs>(args?: Prisma.SelectSubset<T, EducationSessionFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EducationSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -808,9 +1244,9 @@ export interface EducationSessionDelegate<ExtArgs extends runtime.Types.Extensio
    *   ]
    * })
    * 
-   * // Create many EducationSessions and only return the `id`
-   * const educationSessionWithIdOnly = await prisma.educationSession.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many EducationSessions and only return the `pgagId`
+   * const educationSessionWithPgagIdOnly = await prisma.educationSession.createManyAndReturn({
+   *   select: { pgagId: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -899,9 +1335,9 @@ export interface EducationSessionDelegate<ExtArgs extends runtime.Types.Extensio
    *   ]
    * })
    * 
-   * // Update zero or more EducationSessions and only return the `id`
-   * const educationSessionWithIdOnly = await prisma.educationSession.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more EducationSessions and only return the `pgagId`
+   * const educationSessionWithPgagIdOnly = await prisma.educationSession.updateManyAndReturn({
+   *   select: { pgagId: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1074,6 +1510,8 @@ readonly fields: EducationSessionFieldRefs;
  */
 export interface Prisma__EducationSessionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  pgag<T extends Prisma.EducationSession$pgagArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EducationSession$pgagArgs<ExtArgs>>): Prisma.Prisma__PgagClient<runtime.Types.Result.GetResult<Prisma.$PgagPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  gagGroup<T extends Prisma.EducationSession$gagGroupArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EducationSession$gagGroupArgs<ExtArgs>>): Prisma.Prisma__GagGroupClient<runtime.Types.Result.GetResult<Prisma.$GagGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   attendances<T extends Prisma.EducationSession$attendancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EducationSession$attendancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EducationAttendancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1104,6 +1542,11 @@ export interface Prisma__EducationSessionClient<T, Null = never, ExtArgs extends
  * Fields of the EducationSession model
  */
 export interface EducationSessionFieldRefs {
+  readonly pgagId: Prisma.FieldRef<"EducationSession", 'String'>
+  readonly gagGroupId: Prisma.FieldRef<"EducationSession", 'String'>
+  readonly registrationSource: Prisma.FieldRef<"EducationSession", 'String'>
+  readonly projectName: Prisma.FieldRef<"EducationSession", 'String'>
+  readonly archivedAt: Prisma.FieldRef<"EducationSession", 'DateTime'>
   readonly id: Prisma.FieldRef<"EducationSession", 'String'>
   readonly title: Prisma.FieldRef<"EducationSession", 'String'>
   readonly heldAt: Prisma.FieldRef<"EducationSession", 'DateTime'>
@@ -1370,6 +1813,10 @@ export type EducationSessionCreateManyAndReturnArgs<ExtArgs extends runtime.Type
    */
   data: Prisma.EducationSessionCreateManyInput | Prisma.EducationSessionCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EducationSessionIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1440,6 +1887,10 @@ export type EducationSessionUpdateManyAndReturnArgs<ExtArgs extends runtime.Type
    * Limit how many EducationSessions to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EducationSessionIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1506,6 +1957,44 @@ export type EducationSessionDeleteManyArgs<ExtArgs extends runtime.Types.Extensi
    * Limit how many EducationSessions to delete.
    */
   limit?: number
+}
+
+/**
+ * EducationSession.pgag
+ */
+export type EducationSession$pgagArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Pgag
+   */
+  select?: Prisma.PgagSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Pgag
+   */
+  omit?: Prisma.PgagOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PgagInclude<ExtArgs> | null
+  where?: Prisma.PgagWhereInput
+}
+
+/**
+ * EducationSession.gagGroup
+ */
+export type EducationSession$gagGroupArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GagGroup
+   */
+  select?: Prisma.GagGroupSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GagGroup
+   */
+  omit?: Prisma.GagGroupOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GagGroupInclude<ExtArgs> | null
+  where?: Prisma.GagGroupWhereInput
 }
 
 /**

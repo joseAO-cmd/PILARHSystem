@@ -5,10 +5,13 @@ import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { RecordAccessPolicy } from "../../auth/record-access.policy.js";
 import { AuditLogService } from "../common/audit-log.service.js";
 import { activityAccessWhere, isUniqueViolation, opaqueCode, personAccessWhere } from "../common/access-filters.js";
-import type { ActivityRosterParticipantDto, ActivityWriteDto, ParticipationUpdateDto, ParticipationWriteDto, RegistryListQueryDto } from "../registry.dto.js";
+import type { ActivityWriteDto, RegistryListQueryDto } from "../registry.dto.js";
+
+import { groupMemberWhere } from "../common/group-member-filter.js";
 
 const activitySelect = {
   id: true, area: true, activityCode: true, projectId: true, rosterGroupId: true, project: { select: { name: true, code: true } },
+  rosterGroup: { select: { opinionName: true, recordId: true } },
   activityDate: true, startTime: true, endTime: true, leadTechnician: true, fieldTechnicians: true,
   typeCatalogId: true, type: { select: { name: true } }, component: true, result: true,
   operationalPlanActivity: true, thematicArea: true, topic: true, subtopic: true,
@@ -17,15 +20,7 @@ const activitySelect = {
   latitude: true, longitude: true, objective: true, description: true, observations: true, recordingResponsible: true,
   status: true, createdById: true, createdAt: true, updatedAt: true,
   assignments: { select: { userId: true } },
-  activityIndicators: { select: { indicatorId: true } },
-} as const;
-
-const participationSelect = {
-  id: true, area: true, participationCode: true, activityId: true, personId: true,
-  participationDate: true, attended: true, signatureRecorded: true, duplicateConfirmed: true,
-  duplicateReason: true, status: true, organization: true, jobRole: true, observations: true,
-  createdById: true, createdAt: true, updatedAt: true,
-  person: { select: { personCode: true, firstNames: true, lastNames: true, nationalId: true, organization: true, jobRole: true } },
+  activityIndicators: { select: { indicatorId: true, indicator: { select: { name: true } } } },
 } as const;
 
 @Injectable()
@@ -36,18 +31,43 @@ export class ActivitiesService {
     private readonly accessPolicy: RecordAccessPolicy,
   ) {}
 
+  async filterOptions(principal: AuthenticatedPrincipal) {
+    const activities = await this.prisma.activity.findMany({
+      where: activityAccessWhere(principal),
+      select: { department: true, fieldTechnicians: true },
+      distinct: ["department", "fieldTechnicians"],
+    });
+    const sorted = (values: (string | null)[]) =>
+      [...new Set(values.filter((value): value is string => Boolean(value)))].sort((a, b) => a.localeCompare(b, "es"));
+    return {
+      departments: sorted(activities.map((activity) => activity.department)),
+      groups: await this.prisma.localGroup.findMany({
+        where: { area: principal.area, ...(principal.role === UserRole.user && principal.area !== "CADE" ? { OR: [{ createdById: principal.id }, { assignments: { some: { userId: principal.id } } }] } : {}) },
+        select: { id: true, name: true }, orderBy: { name: "asc" },
+      }),
+      technicians: sorted(activities.flatMap((activity) => activity.fieldTechnicians)),
+    };
+  }
+
   async list(principal: AuthenticatedPrincipal, query: RegistryListQueryDto) {
     const search = query.search.trim();
     const status = query.status === "active" ? ActivityStatus.active : query.status === "inactive" ? ActivityStatus.cancelled : undefined;
+    const groupScope = principal.role === UserRole.administrador || principal.area === "CADE" ? {} : { OR: [{ createdById: principal.id }, { assignments: { some: { userId: principal.id } } }] };
+    const group = query.groupId ? await this.prisma.localGroup.findFirst({
+      where: { id: query.groupId, area: principal.area, ...groupScope },
+      select: { id: true, name: true },
+    }) : null;
     const where = {
       AND: [activityAccessWhere(principal),
+        ...(query.groupId ? [group ? { participations: { some: {
+          area: principal.area, status: ParticipationStatus.active,
+          ...(principal.role === UserRole.user ? { createdById: principal.id } : {}),
+          person: groupMemberWhere(principal, group),
+        } } } : { id: { in: [] } }] : []),
         ...(query.projectId ? [{ projectId: query.projectId, area: principal.area }] : []),
         ...(query.activityDate ? [{ activityDate: new Date(`${query.activityDate.slice(0, 10)}T00:00:00.000Z`) }] : []),
         ...(query.department ? [{ department: { equals: query.department, mode: "insensitive" as const } }] : []),
-        ...(query.technician ? [{ OR: [
-          { leadTechnician: { contains: query.technician, mode: "insensitive" as const } },
-          { fieldTechnicians: { has: query.technician } },
-        ] }] : []),
+        ...(query.technician ? [{ fieldTechnicians: { has: query.technician } }] : []),
         ...(status ? [{ status }] : []),
         ...(search ? [{ OR: [
           { activityCode: { contains: search, mode: "insensitive" as const } },
@@ -152,135 +172,19 @@ export class ActivitiesService {
     });
   }
 
-  async listParticipations(principal: AuthenticatedPrincipal, activityId: string) {
-    const activity = await this.getAccessibleActivity(principal, activityId);
-    this.assertReadable(principal, activity);
-    return this.prisma.participation.findMany({
-      where: { activityId, area: principal.area },
-      select: participationSelect,
-      orderBy: [{ createdAt: "asc" }],
-    });
-  }
-
-  async createParticipation(principal: AuthenticatedPrincipal, activityId: string, input: ParticipationWriteDto) {
-    const activity = await this.getAccessibleActivity(principal, activityId);
-    this.assertEditable(principal, activity);
-    if (activity.status === ActivityStatus.cancelled) throw new ConflictException("No se pueden agregar participantes a una actividad anulada.");
-    const person = await this.prisma.person.findFirst({
-      where: { AND: [personAccessWhere(principal), { id: input.personId, area: principal.area, status: PersonStatus.active }] },
-      select: { id: true, personCode: true, organization: true, jobRole: true },
-    });
-    if (!person) throw new NotFoundException("No se encontró la persona entre tus registros autorizados.");
-    if (input.participationDate.slice(0, 10) !== activity.activityDate.toISOString().slice(0, 10)) {
-      throw new ConflictException("La fecha de participación debe coincidir con la fecha de la actividad.");
-    }
-    if (input.duplicateConfirmed && principal.role !== UserRole.administrador) throw new ForbiddenException("Sólo un administrador puede autorizar duplicados.");
-    if (input.duplicateConfirmed && !input.duplicateReason?.trim()) throw new ConflictException("Indica el motivo para confirmar esta participación duplicada.");
-    try {
-      return await this.prisma.$transaction(async (tx) => {
-        const participation = await tx.participation.create({
-          data: {
-            area: principal.area, participationCode: opaqueCode("PAR"), activityId, personId: person.id,
-            participationDate: new Date(`${input.participationDate.slice(0, 10)}T00:00:00.000Z`),
-            attended: input.attended ?? true, signatureRecorded: input.signatureRecorded ?? false,
-            duplicateConfirmed: input.duplicateConfirmed ?? false, duplicateReason: input.duplicateReason || null,
-            organization: input.organization || person.organization, jobRole: input.jobRole || person.jobRole,
-            observations: input.observations || null, createdById: principal.id,
-          },
-          select: participationSelect,
-        });
-        await this.audit.record(tx, principal, "participation", participation.id, "created", ["personId", "participationDate", "attended", "signatureRecorded", "duplicateConfirmed"]);
-        return participation;
-      });
-    } catch (error) {
-      if (isUniqueViolation(error)) throw new ConflictException("Esta persona ya está registrada en la actividad. Solicita al administrador confirmar un duplicado si corresponde.");
-      throw error;
-    }
-  }
-
-  async createRosterParticipations(principal: AuthenticatedPrincipal, activityId: string, participants: ActivityRosterParticipantDto[]) {
-    const activity = await this.getAccessibleActivity(principal, activityId);
-    this.assertEditable(principal, activity);
-    if (activity.status === ActivityStatus.cancelled) throw new ConflictException("No se pueden agregar participantes a una actividad anulada.");
-    if (principal.area !== "CADE" || !activity.rosterGroupId) throw new ConflictException("Esta actividad no tiene un grupo del padrón asociado.");
-    if (!participants.length) throw new ConflictException("Selecciona al menos una persona de la lista.");
-    const ids = participants.map((participant) => participant.personId);
-    if (new Set(ids).size !== ids.length) throw new ConflictException("La lista contiene personas repetidas.");
-    const memberships = await this.prisma.rosterMembership.findMany({
-      where: { area: principal.area, rosterGroupId: activity.rosterGroupId, personId: { in: ids } },
-      select: { personId: true, person: { select: { organization: true, jobRole: true } } },
-    });
-    if (memberships.length !== ids.length) throw new ConflictException("Una o más personas no pertenecen al grupo autorizado de esta actividad.");
-    const existing = await this.prisma.participation.findMany({ where: { area: principal.area, activityId, status: ParticipationStatus.active, personId: { in: ids } }, select: { personId: true } });
-    if (existing.length) throw new ConflictException("Una o más personas ya están registradas en esta actividad. Selecciona sólo integrantes sin participación activa.");
-    const membershipByPerson = new Map(memberships.map((membership) => [membership.personId, membership.person]));
-    return this.prisma.$transaction(async (tx) => {
-      const created = [];
-      for (const input of participants) {
-        const person = membershipByPerson.get(input.personId)!;
-        const item = await tx.participation.create({ data: {
-          area: principal.area, participationCode: opaqueCode("PAR"), activityId, personId: input.personId,
-          participationDate: activity.activityDate, attended: false, signatureRecorded: input.signatureRecorded ?? true,
-          organization: person.organization, jobRole: person.jobRole, observations: input.observations?.trim() || null,
-          createdById: principal.id,
-        }, select: participationSelect });
-        await this.audit.record(tx, principal, "participation", item.id, "created_from_roster", ["personId", "participationDate", "signatureRecorded", "observations"]);
-        created.push(item);
-      }
-      return created;
-    });
-  }
-
-  async updateParticipation(principal: AuthenticatedPrincipal, activityId: string, participationId: string, input: ParticipationUpdateDto) {
-    const activity = await this.getAccessibleActivity(principal, activityId);
-    this.assertEditable(principal, activity);
-    const current = await this.prisma.participation.findFirst({ where: { id: participationId, activityId, area: principal.area, status: ParticipationStatus.active } });
-    if (!current) throw new NotFoundException("No se encontró la participación activa en esta actividad.");
-    if (input.participationDate && input.participationDate.slice(0, 10) !== activity.activityDate.toISOString().slice(0, 10)) {
-      throw new ConflictException("La fecha de participación debe coincidir con la fecha de la actividad.");
-    }
-    const fields = Object.keys(input);
-    const data = {
-      ...(input.participationDate ? { participationDate: new Date(`${input.participationDate.slice(0, 10)}T00:00:00.000Z`) } : {}),
-      ...(input.attended === undefined ? {} : { attended: input.attended }),
-      ...(input.signatureRecorded === undefined ? {} : { signatureRecorded: input.signatureRecorded }),
-      ...(input.organization === undefined ? {} : { organization: input.organization || null }),
-      ...(input.jobRole === undefined ? {} : { jobRole: input.jobRole || null }),
-      ...(input.observations === undefined ? {} : { observations: input.observations || null }),
-    };
-    return this.prisma.$transaction(async (tx) => {
-      const participation = await tx.participation.update({ where: { id: participationId, area: principal.area, activityId }, data, select: participationSelect });
-      await this.audit.record(tx, principal, "participation", participationId, "updated", fields);
-      return participation;
-    });
-  }
-
-  async setParticipationStatus(principal: AuthenticatedPrincipal, activityId: string, participationId: string, status: ParticipationStatus) {
-    const activity = await this.getAccessibleActivity(principal, activityId);
-    this.assertEditable(principal, activity);
-    const current = await this.prisma.participation.findFirst({ where: { id: participationId, activityId, area: principal.area } });
-    if (!current) throw new NotFoundException("No se encontró la participación en esta actividad.");
-    if (current.status === ParticipationStatus.cancelled && status === ParticipationStatus.active) throw new ForbiddenException("Una participación anulada conserva el historial y no se puede reactivar.");
-    return this.prisma.$transaction(async (tx) => {
-      const participation = await tx.participation.update({ where: { id: participationId, area: principal.area, activityId }, data: { status }, select: participationSelect });
-      await this.audit.record(tx, principal, "participation", participationId, status === ParticipationStatus.cancelled ? "cancelled" : "reactivated", ["status"]);
-      return participation;
-    });
-  }
-
-  private async getAccessibleActivity(principal: AuthenticatedPrincipal, id: string) {
+  async getAccessibleActivity(principal: AuthenticatedPrincipal, id: string) {
     const activity = await this.prisma.activity.findFirst({ where: { AND: [activityAccessWhere(principal), { id, area: principal.area }] }, include: { assignments: true, project: true } });
     if (!activity) throw new NotFoundException("No se encontró la actividad entre tus registros autorizados.");
     return activity;
   }
 
-  private assertReadable(principal: AuthenticatedPrincipal, record: { area: typeof principal.area; createdById: string; assignments: { userId: string }[] }) {
+  assertReadable(principal: AuthenticatedPrincipal, record: { area: typeof principal.area; createdById: string; assignments: { userId: string }[] }) {
     if (!this.accessPolicy.canRead(principal, { area: record.area, createdById: record.createdById, assignedUserIds: record.assignments.map((assignment) => assignment.userId) })) {
       throw new NotFoundException("No se encontró la actividad entre tus registros autorizados.");
     }
   }
 
-  private assertEditable(principal: AuthenticatedPrincipal, record: { area: typeof principal.area; createdById: string; assignments: { userId: string }[] }) {
+  assertEditable(principal: AuthenticatedPrincipal, record: { area: typeof principal.area; createdById: string; assignments: { userId: string }[] }) {
     if (!this.accessPolicy.canEdit(principal, { area: record.area, createdById: record.createdById, assignedUserIds: record.assignments.map((assignment) => assignment.userId) })) {
       throw new NotFoundException("No se encontró la actividad entre tus registros autorizados.");
     }

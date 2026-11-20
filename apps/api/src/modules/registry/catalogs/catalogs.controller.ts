@@ -1,5 +1,5 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from "@nestjs/common";
-import { CurrentUser, Roles } from "../../auth/auth.decorators.js";
+import { Body, Controller, ForbiddenException, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from "@nestjs/common";
+import { CurrentUser, GeneralAdminAccess, Roles } from "../../auth/auth.decorators.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { UserRole } from "../../../generated/prisma/client.js";
 import { CatalogListQueryDto, CatalogWriteDto } from "../registry.dto.js";
@@ -11,8 +11,12 @@ import { CadeModulesGuard } from "../../auth/cade-modules.guard.js";
 export class CatalogsController {
   constructor(private readonly catalogs: CatalogsService) {}
 
+  @GeneralAdminAccess("CADE")
   @Get()
   list(@CurrentUser() principal: AuthenticatedPrincipal, @Query() query: CatalogListQueryDto) {
+    if (principal.generalAnalysis && query.type !== "activity_type" && query.type !== "sex") {
+      throw new ForbiddenException("Este catálogo no está disponible en los filtros de análisis.");
+    }
     return this.catalogs.list(principal, query);
   }
 

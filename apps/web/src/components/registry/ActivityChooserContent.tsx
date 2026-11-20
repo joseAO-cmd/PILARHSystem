@@ -55,7 +55,7 @@ export function ActivityChooserContent({ flow, initialActivityId }: ActivityChoo
     { id: "date", key: "activityDate", header: "Fecha", render: (row) => new Date(`${row.activityDate.slice(0, 10)}T00:00:00`).toLocaleDateString("es-HN") },
     { id: "project", key: "projectId", header: "Proyecto", render: (row) => row.project.name },
     { id: "topic", key: "topic", header: "Tema", render: (row) => row.topic || "—" },
-    { id: "technician", key: "leadTechnician", header: "Técnico responsable" },
+    { id: "technician", key: "leadTechnician", header: "Técnico principal" },
     { id: "actions", key: "id", header: "Acción", render: (row) => <Link className="button button-secondary" href={attendanceFlow ? `/analisis/reportes/${encodeURIComponent(row.id)}` : `/actividades/${encodeURIComponent(row.id)}`}>{attendanceFlow ? "Ver y exportar asistencia" : "Agregar participantes"}</Link> },
   ];
 

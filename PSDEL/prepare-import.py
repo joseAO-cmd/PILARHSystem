@@ -119,6 +119,30 @@ def main():
                 continue
             gag_rows.append({"quarter": quarter, "year": report_year, "row": row_number, "cells": {str(k): v for k, v in record.items()}})
 
+    summary_sheet = gag_workbook["INFORME 84031 GAG"]
+    if shared_year is None:
+        raise SystemExit("No se pudo identificar el año del informe trimestral.")
+    summary_rows = list(summary_sheet.iter_rows(min_row=6, max_row=33, max_col=5, values_only=True))
+    indicator_keys = [
+        "newGags", "totalGags", "retired", "women", "girls", "boys", "weeklyQuota",
+        "savingsQuarter", "savings", "loansQuarter", "loans", "ratio", "capital",
+        "gagBusinesses", "gagPositives", "gagChallenges", None, None, None,
+        "newPgags", "pgags", "linkedGags", "pgagIncome", "pgagCumulative",
+        "pgagCapital", "investments", "challenges", "positives",
+    ]
+    quarter_summaries = [
+        {
+            "year": shared_year,
+            "quarter": quarter,
+            "indicators": {
+                key: value(row[column])
+                for key, row in zip(indicator_keys, summary_rows, strict=True)
+                if key is not None
+            },
+        }
+        for column, quarter in enumerate(quarter_by_sheet.values(), start=1)
+    ]
+
     retired = []
     if "GAG retirados" in gag_workbook.sheetnames:
         for row_number, record in rows(gag_workbook["GAG retirados"], lambda values: any("nombre del gag" in item for item in values)):
@@ -152,6 +176,7 @@ def main():
             EDUCATION_BOOK.name: hashlib.sha256(EDUCATION_BOOK.read_bytes()).hexdigest(),
         },
         "gagReports": gag_rows,
+        "quarterSummaries": quarter_summaries,
         "retiredGroups": retired,
         "pgags": pgags,
         "pgagMemberships": memberships,

@@ -4,7 +4,6 @@ import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { AuthModule } from "./modules/auth/auth.module.js";
 import { AuthSessionGuard } from "./modules/auth/auth-session.guard.js";
 import { CsrfGuard } from "./modules/auth/csrf.guard.js";
-import { PrismaModule } from "./infrastructure/database/prisma.module.js";
 import { StatusModule } from "./modules/status/status.module.js";
 import { AccountsModule } from "./modules/accounts/accounts.module.js";
 import { ProjectsModule } from "./modules/registry/projects/projects.module.js";
@@ -40,7 +39,6 @@ import { PsdelModule } from "./modules/psdel/psdel.module.js";
         },
       ],
     }),
-    PrismaModule,
     AuthModule,
     StatusModule,
     AccountsModule,

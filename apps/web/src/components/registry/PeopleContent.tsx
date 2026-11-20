@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
@@ -10,6 +10,7 @@ import { FormField } from "@/components/ui/FormField";
 import { Notice } from "@/components/ui/Notice";
 import { AssignmentPicker } from "@/components/registry/AssignmentPicker";
 import { HondurasLocationFields } from "@/components/registry/HondurasLocationFields";
+import { ReportExportActions } from "@/components/registry/ReportExportActions";
 import { RegistryAccessState, RegistryHeader, useRegistryAccess } from "@/components/registry/RegistryAccess";
 import { registryApi, type CatalogItem, type GroupOpinion, type Person, type PersonRow } from "@/lib/registry-api";
 
@@ -18,7 +19,7 @@ const blank: PersonForm = { firstNames: "", lastNames: "", nationalId: "", sexCa
 function toForm(person: Person): PersonForm { return { firstNames: person.firstNames, lastNames: person.lastNames, nationalId: person.nationalId ?? "", sexCatalogId: person.sexCatalogId ?? "", birthDate: person.birthDate?.slice(0, 10) ?? "", ethnicGroup: person.ethnicGroup ?? "", disability: person.disability ?? "", phone: person.phone ?? "", email: person.email ?? "", department: person.department ?? "", municipality: person.municipality ?? "", village: person.village ?? "", hamlet: person.hamlet ?? "", community: person.community ?? "", organization: person.organization ?? "", jobRole: person.jobRole ?? "", observations: person.observations ?? "", assignedUserIds: person.assignments.map((assignment) => assignment.userId) }; }
 function calculateAge(birthDate: string) { const birth = new Date(`${birthDate.slice(0, 10)}T00:00:00`); const today = new Date(); let age = today.getFullYear() - birth.getFullYear(); if (today.getMonth() < birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate())) age--; return age >= 0 ? age : "—"; }
 
-export function PeopleContent({ mode = "consult", detailId }: { mode?: "register" | "consult"; detailId?: string }) {
+export function PeopleContent({ mode = "consult", detailId, activityRosterId }: { activityRosterId?: string; mode?: "register" | "consult" | "edit"; detailId?: string }) {
   const router = useRouter();
   const { status, user } = useRegistryAccess();
   const admin = user?.role === "administrador";
@@ -29,11 +30,15 @@ export function PeopleContent({ mode = "consult", detailId }: { mode?: "register
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [documentInput, setDocumentInput] = useState("");
+  const [documentError, setDocumentError] = useState<string>();
+  const [organizations, setOrganizations] = useState<string[]>([]);
   const [documentFilter, setDocumentFilter] = useState("");
   const [organizationInput, setOrganizationInput] = useState("");
   const [organizationFilter, setOrganizationFilter] = useState("");
   const [registrationTypeInput, setRegistrationTypeInput] = useState<"" | "new" | "old">("");
   const [registrationTypeFilter, setRegistrationTypeFilter] = useState<"" | "new" | "old">("");
+  const [participationCountInput, setParticipationCountInput] = useState("");
+  const [participationCount, setParticipationCount] = useState("");
   const [sexCatalog, setSexCatalog] = useState<CatalogItem[]>([]);
   const [opinions, setOpinions] = useState<GroupOpinion[]>([]);
   const [form, setForm] = useState<PersonForm>(blank);
@@ -47,17 +52,27 @@ export function PeopleContent({ mode = "consult", detailId }: { mode?: "register
   const [message, setMessage] = useState<string | null>(null);
   const [queryPersonHandled, setQueryPersonHandled] = useState(false);
 
+  const peopleFilters = useMemo(() => ({
+    nationalId: documentFilter,
+    organization: organizationFilter,
+    registrationType: registrationTypeFilter || undefined,
+    participationCount: participationCount || undefined,
+  }), [documentFilter, organizationFilter, registrationTypeFilter, participationCount]);
+
   const load = useCallback(async () => {
     setLoading(true);
-    try { const result = await registryApi.people(search, filterStatus, page, { nationalId: documentFilter, organization: organizationFilter, registrationType: registrationTypeFilter || undefined }); setItems(result.items); setTotal(result.total); setError(null); }
+    try { const result = await registryApi.people(search, filterStatus, page, peopleFilters); setItems(result.items); setTotal(result.total); setError(null); }
     catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudieron cargar las personas."); }
     finally { setLoading(false); }
-  }, [documentFilter, filterStatus, organizationFilter, page, registrationTypeFilter, search]);
+  }, [filterStatus, page, peopleFilters, search]);
   useEffect(() => { if (status === "authenticated") { if (!detailId) void load(); void registryApi.catalogs("sex").then((items) => setSexCatalog(items.filter((item) => item.isActive))).catch(() => setSexCatalog([])); void registryApi.groupOpinions().then(setOpinions).catch(() => setOpinions([])); } }, [detailId, load, status]);
 
   useEffect(() => {
-    if (detailId) setQueryPersonHandled(false);
-  }, [detailId]);
+    if (status !== "authenticated" || mode !== "consult" || detailId) return;
+    void registryApi.personOrganizations().then(setOrganizations).catch((cause: unknown) => {
+      setError(cause instanceof Error ? cause.message : "No se pudieron cargar las organizaciones.");
+    });
+  }, [detailId, mode, status]);
 
   useEffect(() => {
     if (status !== "authenticated" || queryPersonHandled) return;
@@ -66,26 +81,33 @@ export function PeopleContent({ mode = "consult", detailId }: { mode?: "register
     setQueryPersonHandled(true);
     const requestedId = detailId;
     if (!requestedId) return;
-    void registryApi.person(requestedId).then(setSelectedPerson)
+    void registryApi.person(requestedId).then((person) => {
+      if (mode === "edit") {
+        setEditing(person);
+        setForm(toForm(person));
+        setShowForm(true);
+      } else setSelectedPerson(person);
+    })
       .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "No se pudo abrir la ficha solicitada."));
-  }, [detailId, queryPersonHandled, router, status]);
+  }, [detailId, mode, queryPersonHandled, router, status]);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setError(null); setMessage(null);
     const { assignedUserIds, ...fields } = form;
     try {
       if (editing) { const updated = await registryApi.updatePerson(editing.id, { ...fields, ...(admin ? { assignedUserIds } : {}) }); setSelectedPerson((current) => current?.id === updated.id ? updated : current); }
-      else await registryApi.createPerson({ ...fields, ...(admin ? { assignedUserIds } : {}) });
+      else {
+        const person = await registryApi.createPerson({ ...fields, ...(admin ? { assignedUserIds } : {}) });
+        if (activityRosterId) {
+          router.push(`/actividades/${encodeURIComponent(activityRosterId)}/participantes/lista?persona=${encodeURIComponent(person.id)}`);
+          return;
+        }
+      }
       setMessage(editing ? "Se actualizaron los datos de la persona." : "Se creó la ficha de persona."); setEditing(null); setForm(blank); setShowForm(false); await load();
-      if (mode === "register") router.push("/personas");
+      if (mode === "edit") router.push(`/personas/${encodeURIComponent(detailId ?? "")}`);
+      else if (mode === "register") router.push("/personas");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo guardar la ficha."); }
     finally { setSaving(false); }
-  }
-
-  async function startEdit(row: PersonRow) {
-    setError(null);
-    try { const person = await registryApi.person(row.id); setSelectedPerson(null); setEditing(person); setForm(toForm(person)); setShowForm(true); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo abrir la ficha."); }
   }
 
   async function toggleStatus() {
@@ -97,7 +119,6 @@ export function PeopleContent({ mode = "consult", detailId }: { mode?: "register
   }
 
   const columns: DataTableColumn<PersonRow>[] = [
-    { key: "personCode", header: "Código" },
     { key: "lastNames", header: "Nombre", render: (person) => `${person.firstNames} ${person.lastNames}` },
     { key: "nationalId", header: "Documento" },
     { key: "sex", header: "Sexo", render: (person) => person.sex?.name ?? "—" },
@@ -105,15 +126,15 @@ export function PeopleContent({ mode = "consult", detailId }: { mode?: "register
     { key: "organization", header: "Organización" },
     { key: "_count", header: "Participaciones", render: (person) => (person._count?.participations ?? 0).toLocaleString("es-HN") },
     { key: "status", header: "Estado", render: (person) => <span className="status-pill">{person.status === "active" ? "Activa" : "Inactiva"}</span> },
-    { key: "id", header: "Acciones", render: (person) => <div className="registry-row-actions"><Link className="button button-secondary" href={`/personas/${encodeURIComponent(person.id)}`}>Ver</Link>{(admin || person.createdById === user?.id || person.assignments.some((assignment) => assignment.userId === user?.id)) ? <Button variant="secondary" onClick={() => void startEdit(person)}>Editar</Button> : null}</div> },
+    { key: "id", header: "Acciones", render: (person) => <div className="registry-row-actions"><Link className="button button-secondary" href={`/personas/${encodeURIComponent(person.id)}`}>Ver</Link>{(admin || person.createdById === user?.id || person.assignments.some((assignment) => assignment.userId === user?.id)) ? <><Link className="button button-secondary" href={`/personas/${encodeURIComponent(person.id)}/edit`}>Editar</Link><Button variant="secondary" disabled={saving} onClick={() => setPending(person)}>{person.status === "active" ? "Deshabilitar" : "Habilitar"}</Button></> : null}</div> },
   ];
 
   if (status !== "authenticated" || !user) return <RegistryAccessState status={status} />;
   return (
     <div className="registry-workspace">
-      <RegistryHeader eyebrow={mode === "register" ? "Registro · personas" : detailId ? "Consulta · persona" : "Consultar · personas"} title={mode === "register" ? "Registrar persona" : detailId ? "Ficha de persona" : "Personas"} description={mode === "register" ? "Registra una ficha para usarla en actividades y participaciones de tu ámbito." : detailId ? "Consulta los datos y el historial autorizado de esta persona." : "Consulta las fichas disponibles y actualiza las que tienes autorización para administrar."} area={user.area} />
+      <RegistryHeader eyebrow={mode === "register" ? "Registro · personas" : detailId ? "Consulta · persona" : "Consultar · personas"} title={mode === "edit" ? "Editar persona" : mode === "register" ? "Registrar persona" : detailId ? "Ficha de persona" : "Personas"} description={mode === "register" ? "Registra una ficha para usarla en actividades y participaciones de tu ámbito." : detailId ? "Consulta los datos y el historial autorizado de esta persona." : "Consulta las fichas disponibles y actualiza las que tienes autorización para administrar."} area={user.area} />
       {error ? <Notice tone="error" title="No se pudo completar la operación" announce>{error}</Notice> : null}
-      {detailId && !selectedPerson && !error ? <Notice title="Cargando ficha" announce>Estamos cargando los datos y participaciones autorizadas.</Notice> : null}
+      {detailId && !selectedPerson && !editing && !error ? <Notice title="Cargando ficha" announce>Estamos cargando los datos y participaciones autorizadas.</Notice> : null}
       {message ? <Notice tone="success" title="Ficha actualizada" announce>{message}</Notice> : null}
       {showForm ? <section className="panel" aria-labelledby="person-form-title"><h2 id="person-form-title" className="panel-heading">{editing ? `Ficha ${editing.personCode}` : "Registrar persona"}</h2>
         {!editing ? <Notice tone="info" title="Código de persona">El código se genera automáticamente. El número de identidad ayuda a localizar fichas y completar datos al registrar actividades.</Notice> : null}
@@ -133,7 +154,7 @@ export function PeopleContent({ mode = "consult", detailId }: { mode?: "register
               <FormField label="Correo electrónico" name="person-email" type="email" maxLength={254} value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
             </div></details>
             <details className="registry-form-section registry-form-wide"><summary>Ubicación</summary><div className="registry-form-grid registry-form-section-content">
-              <HondurasLocationFields prefix="person" department={form.department} municipality={form.municipality} onDepartmentChange={(department) => setForm({ ...form, department, municipality: "" })} onMunicipalityChange={(municipality) => setForm({ ...form, municipality })} />
+              <HondurasLocationFields prefix="person" municipalityAsText department={form.department} municipality={form.municipality} onDepartmentChange={(department) => setForm((current) => ({ ...current, department }))} onMunicipalityChange={(municipality) => setForm((current) => ({ ...current, municipality }))} />
               <FormField label="Aldea" name="person-village" maxLength={120} value={form.village} onChange={(event) => setForm({ ...form, village: event.target.value })} />
               <FormField label="Caserío" name="person-hamlet" maxLength={120} value={form.hamlet} onChange={(event) => setForm({ ...form, hamlet: event.target.value })} />
               <FormField label="Comunidad" name="person-community" maxLength={120} value={form.community} onChange={(event) => setForm({ ...form, community: event.target.value })} />
@@ -146,15 +167,16 @@ export function PeopleContent({ mode = "consult", detailId }: { mode?: "register
             </div></details>
             {admin ? <div className="registry-form-wide"><AssignmentPicker enabled={admin} value={form.assignedUserIds} onChange={(assignedUserIds) => setForm({ ...form, assignedUserIds })} /></div> : null}
           </div>
-          <div className="action-row"><Button type="submit" loading={saving}>{editing ? "Guardar cambios" : "Registrar persona"}</Button><Button type="button" variant="secondary" onClick={() => { if (mode === "register") router.push("/personas"); else { setEditing(null); setForm(blank); setShowForm(false); } }} disabled={saving}>Cancelar</Button></div>
+          <div className="action-row"><Button type="submit" loading={saving}>{editing ? "Guardar cambios" : "Registrar persona"}</Button><Button type="button" variant="secondary" onClick={() => { if (mode === "edit") router.push(`/personas/${encodeURIComponent(detailId ?? "")}`); else if (mode === "register") router.push(activityRosterId ? `/actividades/${encodeURIComponent(activityRosterId)}/participantes/lista` : "/personas"); else { setEditing(null); setForm(blank); setShowForm(false); } }} disabled={saving}>Cancelar</Button></div>
         </form></section> : null}
       {mode === "consult" && !detailId ? <section className="panel" aria-labelledby="people-list-title"><div className="registry-list-heading"><div><h2 id="people-list-title" className="panel-heading">Personas autorizadas de {user.area}</h2><p className="panel-description">{total} ficha{total === 1 ? "" : "s"} disponible{total === 1 ? "" : "s"}</p></div><div className="registry-row-actions"><Link className="button" href="/personas/create">Registrar persona</Link><Button variant="secondary" onClick={() => void load()} loading={loading}>Actualizar</Button></div></div>
-        <form className="registry-filters" onSubmit={(event) => { event.preventDefault(); setPage(1); setSearch(searchInput.trim()); setDocumentFilter(documentInput.trim()); setOrganizationFilter(organizationInput.trim()); setRegistrationTypeFilter(registrationTypeInput); }}><FormField label="Nombre o apellidos" name="people-search" type="search" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} /><FormField label="DNI exacto" name="people-document-filter" value={documentInput} onChange={(event) => setDocumentInput(event.target.value)} /><FormField label="Organización" name="people-organization-filter" value={organizationInput} onChange={(event) => setOrganizationInput(event.target.value)} /><div className="field"><label className="field-label" htmlFor="people-registration-type">Antigüedad</label><select id="people-registration-type" className="field-control" value={registrationTypeInput} onChange={(event) => setRegistrationTypeInput(event.target.value as typeof registrationTypeInput)}><option value="">Todas</option><option value="new">Nueva</option><option value="old">Antigua</option></select></div><div className="field"><label className="field-label" htmlFor="people-status">Estado</label><select id="people-status" className="field-control" value={filterStatus} onChange={(event) => { setFilterStatus(event.target.value as typeof filterStatus); setPage(1); }}><option value="all">Todas</option><option value="active">Activas</option><option value="inactive">Inactivas</option></select></div><div className="registry-row-actions"><Button type="submit" variant="secondary">Aplicar filtros</Button><Button type="button" variant="secondary" onClick={() => { setSearchInput(""); setSearch(""); setDocumentInput(""); setDocumentFilter(""); setOrganizationInput(""); setOrganizationFilter(""); setRegistrationTypeInput(""); setRegistrationTypeFilter(""); setFilterStatus("all"); setPage(1); }}>Limpiar</Button></div></form>
-        <DataTable caption={`Personas autorizadas de ${user.area}`} columns={columns} rows={items} rowKey={(person) => person.id} emptyMessage={loading ? "Cargando fichas…" : "No hay personas que coincidan. Crea una ficha o revisa tus filtros."} />
+        <form className="registry-filters" onSubmit={(event) => { event.preventDefault(); if (documentInput.trim() && !/^\d{4}/.test(documentInput.trim())) { setDocumentError("Ingresa al menos los primeros cuatro dígitos del DNI."); return; } setDocumentError(undefined); setPage(1); setSearch(searchInput.trim()); setDocumentFilter(documentInput.trim()); setOrganizationFilter(organizationInput.trim()); setRegistrationTypeFilter(registrationTypeInput); setParticipationCount(participationCountInput === "" ? "" : String(Number(participationCountInput))); }}><FormField label="Nombre o apellidos" name="people-search" type="search" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} /><FormField label="DNI" name="people-document-filter" value={documentInput} maxLength={40} error={documentError} onChange={(event) => { setDocumentInput(event.target.value); setDocumentError(undefined); }} /><div className="field"><label className="field-label" htmlFor="people-organization-filter">Organización</label><select id="people-organization-filter" className="field-control" value={organizationInput} onChange={(event) => setOrganizationInput(event.target.value)}><option value="">Todas</option>{organizations.map((organization) => <option key={organization}>{organization}</option>)}</select></div><div className="field"><label className="field-label" htmlFor="people-registration-type">Antigüedad</label><select id="people-registration-type" className="field-control" value={registrationTypeInput} onChange={(event) => setRegistrationTypeInput(event.target.value as typeof registrationTypeInput)}><option value="">Todas</option><option value="new">Nueva</option><option value="old">Antigua</option></select></div><FormField label="Cantidad de participaciones" name="people-participation-count" type="number" min={0} max={2147483647} step={1} value={participationCountInput} onChange={(event) => setParticipationCountInput(event.target.value)} /><div className="field"><label className="field-label" htmlFor="people-status">Estado</label><select id="people-status" className="field-control" value={filterStatus} onChange={(event) => { setFilterStatus(event.target.value as typeof filterStatus); setPage(1); }}><option value="all">Todas</option><option value="active">Activas</option><option value="inactive">Inactivas</option></select></div><div className="registry-row-actions"><Button type="submit" variant="secondary">Aplicar filtros</Button><Button type="button" variant="secondary" onClick={() => { setSearchInput(""); setSearch(""); setDocumentInput(""); setDocumentError(undefined); setDocumentFilter(""); setOrganizationInput(""); setOrganizationFilter(""); setRegistrationTypeInput(""); setRegistrationTypeFilter(""); setParticipationCountInput(""); setParticipationCount(""); setFilterStatus("all"); setPage(1); }}>Limpiar</Button></div></form>
+        <ReportExportActions printDataset csvUrl={registryApi.peopleCsvUrl(search, filterStatus, peopleFilters)} fileBaseName="personas-cade" sheetName="Personas CADE" />
+        <DataTable caption={`Personas autorizadas de ${user.area}`} columns={columns} rows={items} rowKey={(person) => person.id} rowClassName={(person) => person.registrationType === "new" ? "person-row-new" : undefined} emptyMessage={loading ? "Cargando fichas…" : "No hay personas que coincidan. Crea una ficha o revisa tus filtros."} />
         {total > 20 ? <div className="registry-pagination"><Button variant="secondary" disabled={page === 1} onClick={() => setPage((value) => value - 1)}>Anterior</Button><span>Página {page} de {Math.ceil(total / 20)}</span><Button variant="secondary" disabled={page * 20 >= total} onClick={() => setPage((value) => value + 1)}>Siguiente</Button></div> : null}
       </section> : null}
-      {mode === "consult" && selectedPerson && !showForm ? <section className="panel" aria-labelledby="person-detail-title"><div className="registry-list-heading"><div><Link className="button button-secondary" href="/personas">← Volver a personas</Link><p className="eyebrow">Ficha de persona</p><h2 id="person-detail-title" className="panel-heading">{selectedPerson.firstNames} {selectedPerson.lastNames}</h2><p className="panel-description">{selectedPerson.personCode} · {selectedPerson.status === "active" ? "Activa" : "Inactiva"}</p></div><div className="registry-row-actions">{(admin || selectedPerson.createdById === user.id || selectedPerson.assignments.some((assignment) => assignment.userId === user.id)) ? <><Button onClick={() => { setEditing(selectedPerson); setForm(toForm(selectedPerson)); setShowForm(true); }}>Editar ficha</Button><Button type="button" variant="secondary" onClick={() => setPending(selectedPerson)} disabled={saving}>{selectedPerson.status === "active" ? "Eliminar" : "Reactivar"}</Button></> : null}</div></div><dl className="report-detail-list"><dt>Documento</dt><dd>{selectedPerson.nationalId || "—"}</dd><dt>Sexo</dt><dd>{selectedPerson.sex?.name || "—"}</dd><dt>Fecha de nacimiento / edad</dt><dd>{selectedPerson.birthDate ? `${selectedPerson.birthDate.slice(0, 10)} · ${calculateAge(selectedPerson.birthDate.slice(0, 10))} años` : "—"}</dd><dt>Pueblo / etnia</dt><dd>{selectedPerson.ethnicGroup || "—"}</dd><dt>Discapacidad</dt><dd>{selectedPerson.disability || "—"}</dd><dt>Organización / cargo</dt><dd>{[selectedPerson.organization, selectedPerson.jobRole].filter(Boolean).join(" · ") || "—"}</dd><dt>Teléfono / correo</dt><dd>{[selectedPerson.phone, selectedPerson.email].filter(Boolean).join(" · ") || "—"}</dd><dt>Ubicación</dt><dd>{[selectedPerson.department, selectedPerson.municipality, selectedPerson.village, selectedPerson.hamlet, selectedPerson.community].filter(Boolean).join(" · ") || "—"}</dd><dt>Observaciones</dt><dd>{selectedPerson.observations || "—"}</dd></dl><div className="registry-list-heading"><div><h3 className="panel-heading">Historial de participaciones</h3><p className="panel-description">Se muestran hasta 25 participaciones permitidas en tu ámbito.</p></div></div><DataTable caption={`Historial de participaciones de ${selectedPerson.personCode}`} columns={[{ key: "participationDate", header: "Fecha", render: (item) => item.participationDate.slice(0, 10) }, { key: "activity", header: "Actividad", render: (item) => <Link href={`/actividades/${encodeURIComponent(item.activity.id)}`}>{item.activity.activityCode}</Link> }, { key: "activity", header: "Proyecto", render: (item) => item.activity.project.name }, { key: "organization", header: "Organización" }, { key: "attended", header: "Asistencia", render: (item) => item.attended ? "Asistió" : "No asistió" }]} rows={selectedPerson.participations ?? []} rowKey={(item) => item.id} emptyMessage="No hay participaciones autorizadas para esta ficha." /></section> : null}
-      <ConfirmationDialog open={pending !== null} title={pending?.status === "active" ? "Eliminar ficha" : "Reactivar ficha"} description={pending?.status === "active" ? `La ficha ${pending?.personCode ?? ""} se desactivará y no aparecerá en nuevos registros. El historial se conservará.` : `La ficha ${pending?.personCode ?? ""} volverá a estar disponible.`} confirmLabel={pending?.status === "active" ? "Eliminar ficha" : "Reactivar"} destructive={pending?.status === "active"} onConfirm={() => void toggleStatus()} onCancel={() => setPending(null)} />
+      {mode === "consult" && selectedPerson && !showForm ? <section className="panel" aria-labelledby="person-detail-title"><div className="registry-list-heading"><div><Link className="button button-secondary" href="/personas">← Volver a personas</Link><p className="eyebrow">Ficha de persona</p><h2 id="person-detail-title" className="panel-heading">{selectedPerson.firstNames} {selectedPerson.lastNames}</h2><p className="panel-description">{selectedPerson.personCode} · {selectedPerson.status === "active" ? "Activa" : "Inactiva"}</p></div><div className="registry-row-actions">{(admin || selectedPerson.createdById === user.id || selectedPerson.assignments.some((assignment) => assignment.userId === user.id)) ? <><Link className="button button-secondary" href={`/personas/${encodeURIComponent(selectedPerson.id)}/edit`}>Editar ficha</Link><Button type="button" variant="secondary" onClick={() => setPending(selectedPerson)} disabled={saving}>{selectedPerson.status === "active" ? "Deshabilitar" : "Habilitar"}</Button></> : null}</div></div><dl className="report-detail-list"><dt>Documento</dt><dd>{selectedPerson.nationalId || "—"}</dd><dt>Sexo</dt><dd>{selectedPerson.sex?.name || "—"}</dd><dt>Fecha de nacimiento / edad</dt><dd>{selectedPerson.birthDate ? `${selectedPerson.birthDate.slice(0, 10)} · ${calculateAge(selectedPerson.birthDate.slice(0, 10))} años` : "—"}</dd><dt>Pueblo / etnia</dt><dd>{selectedPerson.ethnicGroup || "—"}</dd><dt>Discapacidad</dt><dd>{selectedPerson.disability || "—"}</dd><dt>Organización / cargo</dt><dd>{[selectedPerson.organization, selectedPerson.jobRole].filter(Boolean).join(" · ") || "—"}</dd><dt>Teléfono / correo</dt><dd>{[selectedPerson.phone, selectedPerson.email].filter(Boolean).join(" · ") || "—"}</dd><dt>Ubicación</dt><dd>{[selectedPerson.department, selectedPerson.municipality, selectedPerson.village, selectedPerson.hamlet, selectedPerson.community].filter(Boolean).join(" · ") || "—"}</dd><dt>Observaciones</dt><dd>{selectedPerson.observations || "—"}</dd></dl><div className="registry-list-heading"><div><h3 className="panel-heading">Historial de participaciones</h3><p className="panel-description">Se muestran hasta 25 participaciones permitidas en tu ámbito.</p></div></div><DataTable caption={`Historial de participaciones de ${selectedPerson.personCode}`} columns={[{ key: "participationDate", header: "Fecha", render: (item) => item.participationDate.slice(0, 10) }, { key: "activity", header: "Actividad", render: (item) => <Link href={`/actividades/${encodeURIComponent(item.activity.id)}`}>{item.activity.activityCode}</Link> }, { key: "activity", header: "Proyecto", render: (item) => item.activity.project.name }, { key: "organization", header: "Organización" }, { key: "attended", header: "Asistencia", render: (item) => item.attended ? "Asistió" : "No asistió" }]} rows={selectedPerson.participations ?? []} rowKey={(item) => item.id} emptyMessage="No hay participaciones autorizadas para esta ficha." /></section> : null}
+      <ConfirmationDialog open={pending !== null} title={pending?.status === "active" ? "Deshabilitar ficha" : "Habilitar ficha"} description={pending?.status === "active" ? `La ficha ${pending?.personCode ?? ""} se desactivará y no aparecerá en nuevos registros. El historial se conservará.` : `La ficha ${pending?.personCode ?? ""} volverá a estar disponible.`} confirmLabel={pending?.status === "active" ? "Deshabilitar ficha" : "Habilitar"} destructive={pending?.status === "active"} onConfirm={() => void toggleStatus()} onCancel={() => setPending(null)} />
     </div>
   );
 }

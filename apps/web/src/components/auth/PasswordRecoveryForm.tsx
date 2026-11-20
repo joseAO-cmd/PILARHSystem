@@ -82,7 +82,7 @@ export function PasswordRecoveryForm({ token }: PasswordRecoveryFormProps) {
         </>
       ) : (
         <>
-          <p className="page-description">Este formulario es para administradores de CADE y PSDEL. Si tienes una cuenta estándar, solicita a tu administrador que restablezca tu contraseña.</p>
+          <p className="page-description">Si eres Administrador General, puedes elegir CADE o PSDEL e ingresar tu correo de acceso. Si tienes una cuenta estándar, solicita a tu administrador que restablezca tu contraseña.</p>
           {error ? <Notice tone="error" title="No se pudo procesar la solicitud" announce>{error}</Notice> : null}
           <form className="auth-form" onSubmit={handleRequest}>
             <label className="field"><span className="field-label">Ámbito del administrador</span><select className="field-control" name="area" value={area} onChange={(event) => setArea(event.target.value as "CADE" | "PSDEL")}><option value="CADE">CADE</option><option value="PSDEL">PSDEL</option></select></label>

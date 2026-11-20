@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { AnimatedBrandLogo } from "./AnimatedBrandLogo";
 
 export function RouteLoadingOverlay() {
   const pathname = usePathname();
@@ -23,5 +24,10 @@ export function RouteLoadingOverlay() {
     return () => document.removeEventListener("click", begin, true);
   }, [pathname]);
 
-  return loading ? <div className="route-loading-overlay" role="status" aria-live="polite"><span className="route-loading-indicator" aria-hidden="true" /><span>Cargando</span></div> : null;
+  return loading ? (
+    <div className="route-loading-overlay" role="status">
+      <AnimatedBrandLogo />
+      <span>Cargando...</span>
+    </div>
+  ) : null;
 }

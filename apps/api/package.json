@@ -8,6 +8,7 @@
     "build": "nest build",
     "start": "node dist/main.js",
     "typecheck": "tsc6 --noEmit",
+    "test:architecture": "tsc6 --project tsconfig.json --outDir dist/test-architecture --incremental false && node --test test/architecture.test.mjs",
     "prisma:generate": "prisma generate",
     "prisma:generate:psdel": "prisma generate --config prisma.psdel.config.ts",
     "prisma:migrate:dev": "prisma migrate dev",
@@ -15,6 +16,7 @@
     "prisma:migrate:deploy": "prisma migrate deploy",
     "prisma:migrate:psdel:deploy": "prisma migrate deploy --config prisma.psdel.config.ts",
     "admins:initialize": "node dist/scripts/initialize-admins.js",
+    "admins:initialize:general": "node dist/scripts/initialize-admins.js --general",
     "psdel:import-workbooks": "node dist/scripts/import-psdel-workbooks.js",
     "cade:import-backup": "node dist/scripts/import-cade-backup.js"
   },

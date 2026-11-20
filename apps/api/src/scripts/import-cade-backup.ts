@@ -1,8 +1,9 @@
 import "reflect-metadata";
 import "dotenv/config";
-import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
-import { basename, resolve } from "node:path";
+import { execFileSync } from "node:child_process";
+import { createHash, randomUUID } from "node:crypto";
+import { readFile, realpath } from "node:fs/promises";
+import { basename, isAbsolute, relative, resolve, sep } from "node:path";
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import {
@@ -19,6 +20,9 @@ import {
   UserRole,
   type Prisma,
 } from "../generated/prisma/client.js";
+
+import { detectFile, safeOriginalName } from "../infrastructure/files/evidence-file.js";
+import { PrivateEvidenceStorage } from "../infrastructure/files/private-evidence-storage.js";
 
 type LegacyRow = Record<string, any>;
 type LegacyBackup = {
@@ -247,7 +251,64 @@ async function insertAll(tx: Prisma.TransactionClient, records: ReturnType<typeo
   await inBatches(records.evidences, (data) => tx.evidence.createMany({ data }));
 }
 
+async function restoreEvidenceFiles() {
+  const sourceArg = process.argv[process.argv.indexOf("--restore-evidence-files") + 1];
+  if (!sourceArg || sourceArg.startsWith("--")) throw new Error("Indica la carpeta privada de Laravel.");
+  const root = await realpath(sourceArg);
+  const sql = execFileSync("pg_restore", ["--data-only", "--table=evidencias", "--file=-", BACKUP_PATH], { encoding: "utf8" });
+  const copy = sql.match(/^COPY public\.evidencias \(([^)]+)\) FROM stdin;\r?\n([\s\S]*?)^\\\.\r?$/m);
+  if (!copy) throw new Error("El respaldo no contiene la tabla de evidencias.");
+  const columns = copy[1].split(", ");
+  const apply = process.argv.includes("--apply");
+  const databaseUrl = process.env.DATABASE_URL;
+  if (apply && !databaseUrl) throw new Error("Configura DATABASE_URL para recuperar los adjuntos.");
+  const prisma = apply && databaseUrl ? new PrismaClient({ adapter: new PrismaPg({ connectionString: databaseUrl }) }) : null;
+  const storage = new PrivateEvidenceStorage(process.env.EVIDENCE_STORAGE_PATH, "evidence");
+  const counts = { available: 0, unavailable: 0, restored: 0, skipped: 0 };
+  try {
+    for (const line of copy[2].trimEnd().split(/\r?\n/)) {
+      const fields = line.split("\t");
+      const legacyPath = fields[columns.indexOf("archivo_path")];
+      if (!legacyPath || legacyPath === "\\N" || fields[columns.indexOf("anulada")] === "t") continue;
+      const sourcePath = await realpath(resolve(root, legacyPath.replace(/\\([\\])/g, "$1"))).catch(() => null);
+      const localPath = sourcePath && relative(root, sourcePath);
+      if (!sourcePath || !localPath || isAbsolute(localPath) || localPath === ".." || localPath.startsWith(`..${sep}`)) {
+        counts.unavailable++;
+        continue;
+      }
+      const id = idFor("evidencias", fields[columns.indexOf("id")]);
+      const activityId = idFor("actividades", fields[columns.indexOf("actividad_id")]);
+      const originalName = safeOriginalName(basename(sourcePath));
+      const bytes = await readFile(sourcePath);
+      let file;
+      try { file = detectFile({ originalname: originalName, mimetype: "", size: bytes.length, buffer: bytes }); }
+      catch { counts.unavailable++; continue; }
+      counts.available++;
+      if (!prisma) continue;
+      const where = { id, activityId, area, storageKey: null, isVoided: false };
+      if (!await prisma.evidence.findFirst({ where, select: { id: true } })) { counts.skipped++; continue; }
+      const storageKey = `${randomUUID()}${file.extension}`;
+      await storage.write(storageKey, bytes);
+      try {
+        const result = await prisma.evidence.updateMany({
+          where,
+          data: { storageKey, mimeType: file.mimeType, fileSize: BigInt(bytes.length) },
+        });
+        if (result.count) counts.restored++;
+        else { await storage.remove(storageKey); counts.skipped++; }
+      } catch (error) {
+        await storage.remove(storageKey).catch(() => undefined);
+        throw error;
+      }
+    }
+  } finally {
+    await prisma?.$disconnect();
+  }
+  console.log(JSON.stringify({ mode: apply ? "restored" : "preview", ...counts }));
+}
+
 async function main() {
+  if (process.argv.includes("--restore-evidence-files")) return restoreEvidenceFiles();
   if (process.env.DATABASE_URL === undefined || process.env.POSTGRES_PASSWORD === undefined) throw new Error("Configura DATABASE_URL y POSTGRES_PASSWORD en apps/api/.env.");
   const backupBytes = await readFile(BACKUP_PATH);
   const contentHash = createHash("sha256").update(backupBytes).digest("hex");

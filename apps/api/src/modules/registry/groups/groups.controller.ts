@@ -1,5 +1,5 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from "@nestjs/common";
-import { CurrentUser, Roles } from "../../auth/auth.decorators.js";
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from "@nestjs/common";
+import { CurrentUser, GeneralAdminAccess, Roles } from "../../auth/auth.decorators.js";
 import { CadeModulesGuard } from "../../auth/cade-modules.guard.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { RegistryRecordStatus, UserRole } from "../../../generated/prisma/client.js";
@@ -11,6 +11,7 @@ import { GroupsService } from "./groups.service.js";
 export class GroupsController {
   constructor(private readonly groups: GroupsService) {}
 
+  @GeneralAdminAccess("CADE")
   @Get("opinions")
   opinions(@CurrentUser() user: AuthenticatedPrincipal) { return this.groups.listOpinions(user); }
 
@@ -18,6 +19,19 @@ export class GroupsController {
   @Roles(UserRole.administrador)
   createOpinion(@CurrentUser() user: AuthenticatedPrincipal, @Body() body: GroupOpinionWriteDto) { return this.groups.createOpinion(user, body); }
 
+  @Patch("opinions/:id")
+  @Roles(UserRole.administrador)
+  updateOpinion(@CurrentUser() user: AuthenticatedPrincipal, @Param("id", ParseUUIDPipe) id: string, @Body() body: GroupOpinionWriteDto) {
+    return this.groups.updateOpinion(user, id, body);
+  }
+
+  @Delete("opinions/:id")
+  @Roles(UserRole.administrador)
+  removeOpinion(@CurrentUser() user: AuthenticatedPrincipal, @Param("id", ParseUUIDPipe) id: string) {
+    return this.groups.removeOpinion(user, id);
+  }
+
+  @GeneralAdminAccess("CADE")
   @Get()
   list(@CurrentUser() user: AuthenticatedPrincipal, @Query() query: RegistryListQueryDto) { return this.groups.list(user, query); }
 

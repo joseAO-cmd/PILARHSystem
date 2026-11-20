@@ -97,3 +97,23 @@ export type PsdelAuditLog = Prisma.PsdelAuditLogModel
  * 
  */
 export type PsdelDataImport = Prisma.PsdelDataImportModel
+/**
+ * Model PsdelPeriod
+ * 
+ */
+export type PsdelPeriod = Prisma.PsdelPeriodModel
+/**
+ * Model PsdelProject
+ * 
+ */
+export type PsdelProject = Prisma.PsdelProjectModel
+/**
+ * Model PsdelPgagQuarter
+ * 
+ */
+export type PsdelPgagQuarter = Prisma.PsdelPgagQuarterModel
+/**
+ * Model MonitoringRecord
+ * 
+ */
+export type MonitoringRecord = Prisma.MonitoringRecordModel

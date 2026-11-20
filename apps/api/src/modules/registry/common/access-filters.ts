@@ -2,7 +2,7 @@ import type { Prisma } from "../../../generated/prisma/client.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 
 export function personAccessWhere(principal: AuthenticatedPrincipal): Prisma.PersonWhereInput {
-  if (principal.role === "administrador") return { area: principal.area };
+  if (principal.role === "administrador" || principal.area === "CADE") return { area: principal.area };
   return {
     area: principal.area,
     OR: [
@@ -14,6 +14,7 @@ export function personAccessWhere(principal: AuthenticatedPrincipal): Prisma.Per
 }
 
 export function activityAccessWhere(principal: AuthenticatedPrincipal): Prisma.ActivityWhereInput {
+  if (principal.generalAnalysis) return { area: principal.area, status: "active" };
   if (principal.role === "administrador") return { area: principal.area };
   return {
     area: principal.area,

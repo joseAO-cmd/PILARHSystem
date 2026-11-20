@@ -357,6 +357,8 @@ export type PgagWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Pgag"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Pgag"> | Date | string
   memberships?: Prisma.PgagMembershipListRelationFilter
+  registrationSession?: Prisma.XOR<Prisma.EducationSessionNullableScalarRelationFilter, Prisma.EducationSessionWhereInput> | null
+  quarterReports?: Prisma.PsdelPgagQuarterListRelationFilter
 }
 
 export type PgagOrderByWithRelationInput = {
@@ -384,6 +386,8 @@ export type PgagOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   memberships?: Prisma.PgagMembershipOrderByRelationAggregateInput
+  registrationSession?: Prisma.EducationSessionOrderByWithRelationInput
+  quarterReports?: Prisma.PsdelPgagQuarterOrderByRelationAggregateInput
 }
 
 export type PgagWhereUniqueInput = Prisma.AtLeast<{
@@ -414,6 +418,8 @@ export type PgagWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Pgag"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Pgag"> | Date | string
   memberships?: Prisma.PgagMembershipListRelationFilter
+  registrationSession?: Prisma.XOR<Prisma.EducationSessionNullableScalarRelationFilter, Prisma.EducationSessionWhereInput> | null
+  quarterReports?: Prisma.PsdelPgagQuarterListRelationFilter
 }, "id" | "sourceKey" | "name">
 
 export type PgagOrderByWithAggregationInput = {
@@ -501,6 +507,8 @@ export type PgagCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.PgagMembershipCreateNestedManyWithoutPgagInput
+  registrationSession?: Prisma.EducationSessionCreateNestedOneWithoutPgagInput
+  quarterReports?: Prisma.PsdelPgagQuarterCreateNestedManyWithoutPgagInput
 }
 
 export type PgagUncheckedCreateInput = {
@@ -528,6 +536,8 @@ export type PgagUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.PgagMembershipUncheckedCreateNestedManyWithoutPgagInput
+  registrationSession?: Prisma.EducationSessionUncheckedCreateNestedOneWithoutPgagInput
+  quarterReports?: Prisma.PsdelPgagQuarterUncheckedCreateNestedManyWithoutPgagInput
 }
 
 export type PgagUpdateInput = {
@@ -555,6 +565,8 @@ export type PgagUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.PgagMembershipUpdateManyWithoutPgagNestedInput
+  registrationSession?: Prisma.EducationSessionUpdateOneWithoutPgagNestedInput
+  quarterReports?: Prisma.PsdelPgagQuarterUpdateManyWithoutPgagNestedInput
 }
 
 export type PgagUncheckedUpdateInput = {
@@ -582,6 +594,8 @@ export type PgagUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.PgagMembershipUncheckedUpdateManyWithoutPgagNestedInput
+  registrationSession?: Prisma.EducationSessionUncheckedUpdateOneWithoutPgagNestedInput
+  quarterReports?: Prisma.PsdelPgagQuarterUncheckedUpdateManyWithoutPgagNestedInput
 }
 
 export type PgagCreateManyInput = {
@@ -751,6 +765,11 @@ export type PgagScalarRelationFilter = {
   isNot?: Prisma.PgagWhereInput
 }
 
+export type PgagNullableScalarRelationFilter = {
+  is?: Prisma.PgagWhereInput | null
+  isNot?: Prisma.PgagWhereInput | null
+}
+
 export type PgagCreateNestedOneWithoutMembershipsInput = {
   create?: Prisma.XOR<Prisma.PgagCreateWithoutMembershipsInput, Prisma.PgagUncheckedCreateWithoutMembershipsInput>
   connectOrCreate?: Prisma.PgagCreateOrConnectWithoutMembershipsInput
@@ -763,6 +782,36 @@ export type PgagUpdateOneRequiredWithoutMembershipsNestedInput = {
   upsert?: Prisma.PgagUpsertWithoutMembershipsInput
   connect?: Prisma.PgagWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.PgagUpdateToOneWithWhereWithoutMembershipsInput, Prisma.PgagUpdateWithoutMembershipsInput>, Prisma.PgagUncheckedUpdateWithoutMembershipsInput>
+}
+
+export type PgagCreateNestedOneWithoutRegistrationSessionInput = {
+  create?: Prisma.XOR<Prisma.PgagCreateWithoutRegistrationSessionInput, Prisma.PgagUncheckedCreateWithoutRegistrationSessionInput>
+  connectOrCreate?: Prisma.PgagCreateOrConnectWithoutRegistrationSessionInput
+  connect?: Prisma.PgagWhereUniqueInput
+}
+
+export type PgagUpdateOneWithoutRegistrationSessionNestedInput = {
+  create?: Prisma.XOR<Prisma.PgagCreateWithoutRegistrationSessionInput, Prisma.PgagUncheckedCreateWithoutRegistrationSessionInput>
+  connectOrCreate?: Prisma.PgagCreateOrConnectWithoutRegistrationSessionInput
+  upsert?: Prisma.PgagUpsertWithoutRegistrationSessionInput
+  disconnect?: Prisma.PgagWhereInput | boolean
+  delete?: Prisma.PgagWhereInput | boolean
+  connect?: Prisma.PgagWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PgagUpdateToOneWithWhereWithoutRegistrationSessionInput, Prisma.PgagUpdateWithoutRegistrationSessionInput>, Prisma.PgagUncheckedUpdateWithoutRegistrationSessionInput>
+}
+
+export type PgagCreateNestedOneWithoutQuarterReportsInput = {
+  create?: Prisma.XOR<Prisma.PgagCreateWithoutQuarterReportsInput, Prisma.PgagUncheckedCreateWithoutQuarterReportsInput>
+  connectOrCreate?: Prisma.PgagCreateOrConnectWithoutQuarterReportsInput
+  connect?: Prisma.PgagWhereUniqueInput
+}
+
+export type PgagUpdateOneRequiredWithoutQuarterReportsNestedInput = {
+  create?: Prisma.XOR<Prisma.PgagCreateWithoutQuarterReportsInput, Prisma.PgagUncheckedCreateWithoutQuarterReportsInput>
+  connectOrCreate?: Prisma.PgagCreateOrConnectWithoutQuarterReportsInput
+  upsert?: Prisma.PgagUpsertWithoutQuarterReportsInput
+  connect?: Prisma.PgagWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PgagUpdateToOneWithWhereWithoutQuarterReportsInput, Prisma.PgagUpdateWithoutQuarterReportsInput>, Prisma.PgagUncheckedUpdateWithoutQuarterReportsInput>
 }
 
 export type PgagCreateWithoutMembershipsInput = {
@@ -789,6 +838,8 @@ export type PgagCreateWithoutMembershipsInput = {
   assignedUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  registrationSession?: Prisma.EducationSessionCreateNestedOneWithoutPgagInput
+  quarterReports?: Prisma.PsdelPgagQuarterCreateNestedManyWithoutPgagInput
 }
 
 export type PgagUncheckedCreateWithoutMembershipsInput = {
@@ -815,6 +866,8 @@ export type PgagUncheckedCreateWithoutMembershipsInput = {
   assignedUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  registrationSession?: Prisma.EducationSessionUncheckedCreateNestedOneWithoutPgagInput
+  quarterReports?: Prisma.PsdelPgagQuarterUncheckedCreateNestedManyWithoutPgagInput
 }
 
 export type PgagCreateOrConnectWithoutMembershipsInput = {
@@ -857,6 +910,8 @@ export type PgagUpdateWithoutMembershipsInput = {
   assignedUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  registrationSession?: Prisma.EducationSessionUpdateOneWithoutPgagNestedInput
+  quarterReports?: Prisma.PsdelPgagQuarterUpdateManyWithoutPgagNestedInput
 }
 
 export type PgagUncheckedUpdateWithoutMembershipsInput = {
@@ -883,6 +938,264 @@ export type PgagUncheckedUpdateWithoutMembershipsInput = {
   assignedUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  registrationSession?: Prisma.EducationSessionUncheckedUpdateOneWithoutPgagNestedInput
+  quarterReports?: Prisma.PsdelPgagQuarterUncheckedUpdateManyWithoutPgagNestedInput
+}
+
+export type PgagCreateWithoutRegistrationSessionInput = {
+  id?: string
+  sourceKey?: string | null
+  name: string
+  location?: string | null
+  createdOn?: Date | string | null
+  monthlyContribution?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  quarterlyIncome?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  investmentType?: string | null
+  actionPlanProgress?: string | null
+  managementActions?: string | null
+  managementRoles?: string | null
+  coordinatingActors?: string | null
+  meetingDay?: string | null
+  meetingTime?: string | null
+  representatives?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  volunteer?: string | null
+  rubricScores?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regulationFrequency?: string | null
+  observations?: string | null
+  createdById: string
+  assignedUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.PgagMembershipCreateNestedManyWithoutPgagInput
+  quarterReports?: Prisma.PsdelPgagQuarterCreateNestedManyWithoutPgagInput
+}
+
+export type PgagUncheckedCreateWithoutRegistrationSessionInput = {
+  id?: string
+  sourceKey?: string | null
+  name: string
+  location?: string | null
+  createdOn?: Date | string | null
+  monthlyContribution?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  quarterlyIncome?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  investmentType?: string | null
+  actionPlanProgress?: string | null
+  managementActions?: string | null
+  managementRoles?: string | null
+  coordinatingActors?: string | null
+  meetingDay?: string | null
+  meetingTime?: string | null
+  representatives?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  volunteer?: string | null
+  rubricScores?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regulationFrequency?: string | null
+  observations?: string | null
+  createdById: string
+  assignedUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.PgagMembershipUncheckedCreateNestedManyWithoutPgagInput
+  quarterReports?: Prisma.PsdelPgagQuarterUncheckedCreateNestedManyWithoutPgagInput
+}
+
+export type PgagCreateOrConnectWithoutRegistrationSessionInput = {
+  where: Prisma.PgagWhereUniqueInput
+  create: Prisma.XOR<Prisma.PgagCreateWithoutRegistrationSessionInput, Prisma.PgagUncheckedCreateWithoutRegistrationSessionInput>
+}
+
+export type PgagUpsertWithoutRegistrationSessionInput = {
+  update: Prisma.XOR<Prisma.PgagUpdateWithoutRegistrationSessionInput, Prisma.PgagUncheckedUpdateWithoutRegistrationSessionInput>
+  create: Prisma.XOR<Prisma.PgagCreateWithoutRegistrationSessionInput, Prisma.PgagUncheckedCreateWithoutRegistrationSessionInput>
+  where?: Prisma.PgagWhereInput
+}
+
+export type PgagUpdateToOneWithWhereWithoutRegistrationSessionInput = {
+  where?: Prisma.PgagWhereInput
+  data: Prisma.XOR<Prisma.PgagUpdateWithoutRegistrationSessionInput, Prisma.PgagUncheckedUpdateWithoutRegistrationSessionInput>
+}
+
+export type PgagUpdateWithoutRegistrationSessionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  monthlyContribution?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  quarterlyIncome?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  investmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actionPlanProgress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementActions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementRoles?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coordinatingActors?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingDay?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  representatives?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  volunteer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rubricScores?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regulationFrequency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.PgagMembershipUpdateManyWithoutPgagNestedInput
+  quarterReports?: Prisma.PsdelPgagQuarterUpdateManyWithoutPgagNestedInput
+}
+
+export type PgagUncheckedUpdateWithoutRegistrationSessionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  monthlyContribution?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  quarterlyIncome?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  investmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actionPlanProgress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementActions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementRoles?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coordinatingActors?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingDay?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  representatives?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  volunteer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rubricScores?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regulationFrequency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.PgagMembershipUncheckedUpdateManyWithoutPgagNestedInput
+  quarterReports?: Prisma.PsdelPgagQuarterUncheckedUpdateManyWithoutPgagNestedInput
+}
+
+export type PgagCreateWithoutQuarterReportsInput = {
+  id?: string
+  sourceKey?: string | null
+  name: string
+  location?: string | null
+  createdOn?: Date | string | null
+  monthlyContribution?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  quarterlyIncome?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  investmentType?: string | null
+  actionPlanProgress?: string | null
+  managementActions?: string | null
+  managementRoles?: string | null
+  coordinatingActors?: string | null
+  meetingDay?: string | null
+  meetingTime?: string | null
+  representatives?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  volunteer?: string | null
+  rubricScores?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regulationFrequency?: string | null
+  observations?: string | null
+  createdById: string
+  assignedUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.PgagMembershipCreateNestedManyWithoutPgagInput
+  registrationSession?: Prisma.EducationSessionCreateNestedOneWithoutPgagInput
+}
+
+export type PgagUncheckedCreateWithoutQuarterReportsInput = {
+  id?: string
+  sourceKey?: string | null
+  name: string
+  location?: string | null
+  createdOn?: Date | string | null
+  monthlyContribution?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  quarterlyIncome?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  investmentType?: string | null
+  actionPlanProgress?: string | null
+  managementActions?: string | null
+  managementRoles?: string | null
+  coordinatingActors?: string | null
+  meetingDay?: string | null
+  meetingTime?: string | null
+  representatives?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  volunteer?: string | null
+  rubricScores?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regulationFrequency?: string | null
+  observations?: string | null
+  createdById: string
+  assignedUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.PgagMembershipUncheckedCreateNestedManyWithoutPgagInput
+  registrationSession?: Prisma.EducationSessionUncheckedCreateNestedOneWithoutPgagInput
+}
+
+export type PgagCreateOrConnectWithoutQuarterReportsInput = {
+  where: Prisma.PgagWhereUniqueInput
+  create: Prisma.XOR<Prisma.PgagCreateWithoutQuarterReportsInput, Prisma.PgagUncheckedCreateWithoutQuarterReportsInput>
+}
+
+export type PgagUpsertWithoutQuarterReportsInput = {
+  update: Prisma.XOR<Prisma.PgagUpdateWithoutQuarterReportsInput, Prisma.PgagUncheckedUpdateWithoutQuarterReportsInput>
+  create: Prisma.XOR<Prisma.PgagCreateWithoutQuarterReportsInput, Prisma.PgagUncheckedCreateWithoutQuarterReportsInput>
+  where?: Prisma.PgagWhereInput
+}
+
+export type PgagUpdateToOneWithWhereWithoutQuarterReportsInput = {
+  where?: Prisma.PgagWhereInput
+  data: Prisma.XOR<Prisma.PgagUpdateWithoutQuarterReportsInput, Prisma.PgagUncheckedUpdateWithoutQuarterReportsInput>
+}
+
+export type PgagUpdateWithoutQuarterReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  monthlyContribution?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  quarterlyIncome?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  investmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actionPlanProgress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementActions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementRoles?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coordinatingActors?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingDay?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  representatives?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  volunteer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rubricScores?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regulationFrequency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.PgagMembershipUpdateManyWithoutPgagNestedInput
+  registrationSession?: Prisma.EducationSessionUpdateOneWithoutPgagNestedInput
+}
+
+export type PgagUncheckedUpdateWithoutQuarterReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  monthlyContribution?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  quarterlyIncome?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  investmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actionPlanProgress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementActions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  managementRoles?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coordinatingActors?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingDay?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  representatives?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  volunteer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rubricScores?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  regulationFrequency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.PgagMembershipUncheckedUpdateManyWithoutPgagNestedInput
+  registrationSession?: Prisma.EducationSessionUncheckedUpdateOneWithoutPgagNestedInput
 }
 
 
@@ -892,10 +1205,12 @@ export type PgagUncheckedUpdateWithoutMembershipsInput = {
 
 export type PgagCountOutputType = {
   memberships: number
+  quarterReports: number
 }
 
 export type PgagCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   memberships?: boolean | PgagCountOutputTypeCountMembershipsArgs
+  quarterReports?: boolean | PgagCountOutputTypeCountQuarterReportsArgs
 }
 
 /**
@@ -913,6 +1228,13 @@ export type PgagCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
  */
 export type PgagCountOutputTypeCountMembershipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PgagMembershipWhereInput
+}
+
+/**
+ * PgagCountOutputType without action
+ */
+export type PgagCountOutputTypeCountQuarterReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PsdelPgagQuarterWhereInput
 }
 
 
@@ -941,6 +1263,8 @@ export type PgagSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   createdAt?: boolean
   updatedAt?: boolean
   memberships?: boolean | Prisma.Pgag$membershipsArgs<ExtArgs>
+  registrationSession?: boolean | Prisma.Pgag$registrationSessionArgs<ExtArgs>
+  quarterReports?: boolean | Prisma.Pgag$quarterReportsArgs<ExtArgs>
   _count?: boolean | Prisma.PgagCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pgag"]>
 
@@ -1025,6 +1349,8 @@ export type PgagSelectScalar = {
 export type PgagOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sourceKey" | "name" | "location" | "createdOn" | "monthlyContribution" | "quarterlyIncome" | "investmentType" | "actionPlanProgress" | "managementActions" | "managementRoles" | "coordinatingActors" | "meetingDay" | "meetingTime" | "representatives" | "volunteer" | "rubricScores" | "regulationFrequency" | "observations" | "createdById" | "assignedUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["pgag"]>
 export type PgagInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   memberships?: boolean | Prisma.Pgag$membershipsArgs<ExtArgs>
+  registrationSession?: boolean | Prisma.Pgag$registrationSessionArgs<ExtArgs>
+  quarterReports?: boolean | Prisma.Pgag$quarterReportsArgs<ExtArgs>
   _count?: boolean | Prisma.PgagCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PgagIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1034,6 +1360,8 @@ export type $PgagPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   name: "Pgag"
   objects: {
     memberships: Prisma.$PgagMembershipPayload<ExtArgs>[]
+    registrationSession: Prisma.$EducationSessionPayload<ExtArgs> | null
+    quarterReports: Prisma.$PsdelPgagQuarterPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1454,6 +1782,8 @@ readonly fields: PgagFieldRefs;
 export interface Prisma__PgagClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   memberships<T extends Prisma.Pgag$membershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pgag$membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PgagMembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  registrationSession<T extends Prisma.Pgag$registrationSessionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pgag$registrationSessionArgs<ExtArgs>>): Prisma.Prisma__EducationSessionClient<runtime.Types.Result.GetResult<Prisma.$EducationSessionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  quarterReports<T extends Prisma.Pgag$quarterReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Pgag$quarterReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PsdelPgagQuarterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1920,6 +2250,49 @@ export type Pgag$membershipsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.PgagMembershipScalarFieldEnum | Prisma.PgagMembershipScalarFieldEnum[]
+}
+
+/**
+ * Pgag.registrationSession
+ */
+export type Pgag$registrationSessionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EducationSession
+   */
+  select?: Prisma.EducationSessionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EducationSession
+   */
+  omit?: Prisma.EducationSessionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EducationSessionInclude<ExtArgs> | null
+  where?: Prisma.EducationSessionWhereInput
+}
+
+/**
+ * Pgag.quarterReports
+ */
+export type Pgag$quarterReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PsdelPgagQuarter
+   */
+  select?: Prisma.PsdelPgagQuarterSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PsdelPgagQuarter
+   */
+  omit?: Prisma.PsdelPgagQuarterOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PsdelPgagQuarterInclude<ExtArgs> | null
+  where?: Prisma.PsdelPgagQuarterWhereInput
+  orderBy?: Prisma.PsdelPgagQuarterOrderByWithRelationInput | Prisma.PsdelPgagQuarterOrderByWithRelationInput[]
+  cursor?: Prisma.PsdelPgagQuarterWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PsdelPgagQuarterScalarFieldEnum | Prisma.PsdelPgagQuarterScalarFieldEnum[]
 }
 
 /**

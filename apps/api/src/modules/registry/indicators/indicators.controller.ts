@@ -1,9 +1,9 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from "@nestjs/common";
-import { CurrentUser, Roles } from "../../auth/auth.decorators.js";
+import { CurrentUser, GeneralAdminAccess, Roles } from "../../auth/auth.decorators.js";
 import { CadeModulesGuard } from "../../auth/cade-modules.guard.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { UserRole } from "../../../generated/prisma/client.js";
-import { AnalysisFilterDto, IndicatorStatusDto, IndicatorWriteDto } from "../registry.dto.js";
+import { IndicatorListQueryDto, IndicatorStatusDto, IndicatorWriteDto } from "../registry.dto.js";
 import { IndicatorsService } from "./indicators.service.js";
 
 @Controller("indicators")
@@ -11,8 +11,13 @@ import { IndicatorsService } from "./indicators.service.js";
 export class IndicatorsController {
   constructor(private readonly indicators: IndicatorsService) {}
 
+  @GeneralAdminAccess("CADE")
   @Get()
-  list(@CurrentUser() user: AuthenticatedPrincipal, @Query() filters: AnalysisFilterDto, @Query("includeInactive") includeInactive?: string) { return this.indicators.list(user, filters, includeInactive === "true"); }
+  list(@CurrentUser() user: AuthenticatedPrincipal, @Query() filters: IndicatorListQueryDto) { return this.indicators.list(user, filters, filters.includeInactive === "true"); }
+
+  @Get(":id")
+  @Roles(UserRole.administrador)
+  get(@CurrentUser() user: AuthenticatedPrincipal, @Param("id", ParseUUIDPipe) id: string) { return this.indicators.get(user, id); }
 
   @Post()
   @Roles(UserRole.administrador)

@@ -35,6 +35,7 @@ export type EducationParticipantSumAggregateOutputType = {
 }
 
 export type EducationParticipantMinAggregateOutputType = {
+  archivedAt: Date | null
   id: string | null
   sourceKey: string | null
   fullName: string | null
@@ -50,6 +51,7 @@ export type EducationParticipantMinAggregateOutputType = {
 }
 
 export type EducationParticipantMaxAggregateOutputType = {
+  archivedAt: Date | null
   id: string | null
   sourceKey: string | null
   fullName: string | null
@@ -65,6 +67,7 @@ export type EducationParticipantMaxAggregateOutputType = {
 }
 
 export type EducationParticipantCountAggregateOutputType = {
+  archivedAt: number
   id: number
   sourceKey: number
   fullName: number
@@ -90,6 +93,7 @@ export type EducationParticipantSumAggregateInputType = {
 }
 
 export type EducationParticipantMinAggregateInputType = {
+  archivedAt?: true
   id?: true
   sourceKey?: true
   fullName?: true
@@ -105,6 +109,7 @@ export type EducationParticipantMinAggregateInputType = {
 }
 
 export type EducationParticipantMaxAggregateInputType = {
+  archivedAt?: true
   id?: true
   sourceKey?: true
   fullName?: true
@@ -120,6 +125,7 @@ export type EducationParticipantMaxAggregateInputType = {
 }
 
 export type EducationParticipantCountAggregateInputType = {
+  archivedAt?: true
   id?: true
   sourceKey?: true
   fullName?: true
@@ -222,6 +228,7 @@ export type EducationParticipantGroupByArgs<ExtArgs extends runtime.Types.Extens
 }
 
 export type EducationParticipantGroupByOutputType = {
+  archivedAt: Date | null
   id: string
   sourceKey: string | null
   fullName: string
@@ -260,6 +267,7 @@ export type EducationParticipantWhereInput = {
   AND?: Prisma.EducationParticipantWhereInput | Prisma.EducationParticipantWhereInput[]
   OR?: Prisma.EducationParticipantWhereInput[]
   NOT?: Prisma.EducationParticipantWhereInput | Prisma.EducationParticipantWhereInput[]
+  archivedAt?: Prisma.DateTimeNullableFilter<"EducationParticipant"> | Date | string | null
   id?: Prisma.UuidFilter<"EducationParticipant"> | string
   sourceKey?: Prisma.StringNullableFilter<"EducationParticipant"> | string | null
   fullName?: Prisma.StringFilter<"EducationParticipant"> | string
@@ -276,6 +284,7 @@ export type EducationParticipantWhereInput = {
 }
 
 export type EducationParticipantOrderByWithRelationInput = {
+  archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   sourceKey?: Prisma.SortOrderInput | Prisma.SortOrder
   fullName?: Prisma.SortOrder
@@ -297,6 +306,7 @@ export type EducationParticipantWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.EducationParticipantWhereInput | Prisma.EducationParticipantWhereInput[]
   OR?: Prisma.EducationParticipantWhereInput[]
   NOT?: Prisma.EducationParticipantWhereInput | Prisma.EducationParticipantWhereInput[]
+  archivedAt?: Prisma.DateTimeNullableFilter<"EducationParticipant"> | Date | string | null
   fullName?: Prisma.StringFilter<"EducationParticipant"> | string
   gender?: Prisma.StringNullableFilter<"EducationParticipant"> | string | null
   phone?: Prisma.StringNullableFilter<"EducationParticipant"> | string | null
@@ -311,6 +321,7 @@ export type EducationParticipantWhereUniqueInput = Prisma.AtLeast<{
 }, "id" | "sourceKey">
 
 export type EducationParticipantOrderByWithAggregationInput = {
+  archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   sourceKey?: Prisma.SortOrderInput | Prisma.SortOrder
   fullName?: Prisma.SortOrder
@@ -334,6 +345,7 @@ export type EducationParticipantScalarWhereWithAggregatesInput = {
   AND?: Prisma.EducationParticipantScalarWhereWithAggregatesInput | Prisma.EducationParticipantScalarWhereWithAggregatesInput[]
   OR?: Prisma.EducationParticipantScalarWhereWithAggregatesInput[]
   NOT?: Prisma.EducationParticipantScalarWhereWithAggregatesInput | Prisma.EducationParticipantScalarWhereWithAggregatesInput[]
+  archivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"EducationParticipant"> | Date | string | null
   id?: Prisma.UuidWithAggregatesFilter<"EducationParticipant"> | string
   sourceKey?: Prisma.StringNullableWithAggregatesFilter<"EducationParticipant"> | string | null
   fullName?: Prisma.StringWithAggregatesFilter<"EducationParticipant"> | string
@@ -349,6 +361,7 @@ export type EducationParticipantScalarWhereWithAggregatesInput = {
 }
 
 export type EducationParticipantCreateInput = {
+  archivedAt?: Date | string | null
   id?: string
   sourceKey?: string | null
   fullName: string
@@ -365,6 +378,7 @@ export type EducationParticipantCreateInput = {
 }
 
 export type EducationParticipantUncheckedCreateInput = {
+  archivedAt?: Date | string | null
   id?: string
   sourceKey?: string | null
   fullName: string
@@ -381,6 +395,7 @@ export type EducationParticipantUncheckedCreateInput = {
 }
 
 export type EducationParticipantUpdateInput = {
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sourceKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -397,6 +412,7 @@ export type EducationParticipantUpdateInput = {
 }
 
 export type EducationParticipantUncheckedUpdateInput = {
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sourceKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -413,6 +429,7 @@ export type EducationParticipantUncheckedUpdateInput = {
 }
 
 export type EducationParticipantCreateManyInput = {
+  archivedAt?: Date | string | null
   id?: string
   sourceKey?: string | null
   fullName: string
@@ -428,6 +445,7 @@ export type EducationParticipantCreateManyInput = {
 }
 
 export type EducationParticipantUpdateManyMutationInput = {
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sourceKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -443,6 +461,7 @@ export type EducationParticipantUpdateManyMutationInput = {
 }
 
 export type EducationParticipantUncheckedUpdateManyInput = {
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sourceKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -458,6 +477,7 @@ export type EducationParticipantUncheckedUpdateManyInput = {
 }
 
 export type EducationParticipantCountOrderByAggregateInput = {
+  archivedAt?: Prisma.SortOrder
   id?: Prisma.SortOrder
   sourceKey?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
@@ -477,6 +497,7 @@ export type EducationParticipantAvgOrderByAggregateInput = {
 }
 
 export type EducationParticipantMaxOrderByAggregateInput = {
+  archivedAt?: Prisma.SortOrder
   id?: Prisma.SortOrder
   sourceKey?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
@@ -492,6 +513,7 @@ export type EducationParticipantMaxOrderByAggregateInput = {
 }
 
 export type EducationParticipantMinOrderByAggregateInput = {
+  archivedAt?: Prisma.SortOrder
   id?: Prisma.SortOrder
   sourceKey?: Prisma.SortOrder
   fullName?: Prisma.SortOrder
@@ -530,6 +552,7 @@ export type EducationParticipantUpdateOneRequiredWithoutAttendancesNestedInput =
 }
 
 export type EducationParticipantCreateWithoutAttendancesInput = {
+  archivedAt?: Date | string | null
   id?: string
   sourceKey?: string | null
   fullName: string
@@ -545,6 +568,7 @@ export type EducationParticipantCreateWithoutAttendancesInput = {
 }
 
 export type EducationParticipantUncheckedCreateWithoutAttendancesInput = {
+  archivedAt?: Date | string | null
   id?: string
   sourceKey?: string | null
   fullName: string
@@ -576,6 +600,7 @@ export type EducationParticipantUpdateToOneWithWhereWithoutAttendancesInput = {
 }
 
 export type EducationParticipantUpdateWithoutAttendancesInput = {
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sourceKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -591,6 +616,7 @@ export type EducationParticipantUpdateWithoutAttendancesInput = {
 }
 
 export type EducationParticipantUncheckedUpdateWithoutAttendancesInput = {
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sourceKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fullName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -637,6 +663,7 @@ export type EducationParticipantCountOutputTypeCountAttendancesArgs<ExtArgs exte
 
 
 export type EducationParticipantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  archivedAt?: boolean
   id?: boolean
   sourceKey?: boolean
   fullName?: boolean
@@ -654,6 +681,7 @@ export type EducationParticipantSelect<ExtArgs extends runtime.Types.Extensions.
 }, ExtArgs["result"]["educationParticipant"]>
 
 export type EducationParticipantSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  archivedAt?: boolean
   id?: boolean
   sourceKey?: boolean
   fullName?: boolean
@@ -669,6 +697,7 @@ export type EducationParticipantSelectCreateManyAndReturn<ExtArgs extends runtim
 }, ExtArgs["result"]["educationParticipant"]>
 
 export type EducationParticipantSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  archivedAt?: boolean
   id?: boolean
   sourceKey?: boolean
   fullName?: boolean
@@ -684,6 +713,7 @@ export type EducationParticipantSelectUpdateManyAndReturn<ExtArgs extends runtim
 }, ExtArgs["result"]["educationParticipant"]>
 
 export type EducationParticipantSelectScalar = {
+  archivedAt?: boolean
   id?: boolean
   sourceKey?: boolean
   fullName?: boolean
@@ -698,7 +728,7 @@ export type EducationParticipantSelectScalar = {
   updatedAt?: boolean
 }
 
-export type EducationParticipantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sourceKey" | "fullName" | "gender" | "phone" | "location" | "economicActivity" | "sourceRow" | "createdById" | "assignedUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["educationParticipant"]>
+export type EducationParticipantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"archivedAt" | "id" | "sourceKey" | "fullName" | "gender" | "phone" | "location" | "economicActivity" | "sourceRow" | "createdById" | "assignedUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["educationParticipant"]>
 export type EducationParticipantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   attendances?: boolean | Prisma.EducationParticipant$attendancesArgs<ExtArgs>
   _count?: boolean | Prisma.EducationParticipantCountOutputTypeDefaultArgs<ExtArgs>
@@ -712,6 +742,7 @@ export type $EducationParticipantPayload<ExtArgs extends runtime.Types.Extension
     attendances: Prisma.$EducationAttendancePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    archivedAt: Date | null
     id: string
     sourceKey: string | null
     fullName: string
@@ -807,8 +838,8 @@ export interface EducationParticipantDelegate<ExtArgs extends runtime.Types.Exte
    * // Get first 10 EducationParticipants
    * const educationParticipants = await prisma.educationParticipant.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const educationParticipantWithIdOnly = await prisma.educationParticipant.findMany({ select: { id: true } })
+   * // Only select the `archivedAt`
+   * const educationParticipantWithArchivedAtOnly = await prisma.educationParticipant.findMany({ select: { archivedAt: true } })
    * 
    */
   findMany<T extends EducationParticipantFindManyArgs>(args?: Prisma.SelectSubset<T, EducationParticipantFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EducationParticipantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -852,9 +883,9 @@ export interface EducationParticipantDelegate<ExtArgs extends runtime.Types.Exte
    *   ]
    * })
    * 
-   * // Create many EducationParticipants and only return the `id`
-   * const educationParticipantWithIdOnly = await prisma.educationParticipant.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many EducationParticipants and only return the `archivedAt`
+   * const educationParticipantWithArchivedAtOnly = await prisma.educationParticipant.createManyAndReturn({
+   *   select: { archivedAt: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -943,9 +974,9 @@ export interface EducationParticipantDelegate<ExtArgs extends runtime.Types.Exte
    *   ]
    * })
    * 
-   * // Update zero or more EducationParticipants and only return the `id`
-   * const educationParticipantWithIdOnly = await prisma.educationParticipant.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more EducationParticipants and only return the `archivedAt`
+   * const educationParticipantWithArchivedAtOnly = await prisma.educationParticipant.updateManyAndReturn({
+   *   select: { archivedAt: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1148,6 +1179,7 @@ export interface Prisma__EducationParticipantClient<T, Null = never, ExtArgs ext
  * Fields of the EducationParticipant model
  */
 export interface EducationParticipantFieldRefs {
+  readonly archivedAt: Prisma.FieldRef<"EducationParticipant", 'DateTime'>
   readonly id: Prisma.FieldRef<"EducationParticipant", 'String'>
   readonly sourceKey: Prisma.FieldRef<"EducationParticipant", 'String'>
   readonly fullName: Prisma.FieldRef<"EducationParticipant", 'String'>

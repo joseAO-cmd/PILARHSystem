@@ -8,9 +8,21 @@ import { ConfirmationDialog } from "@/components/ui/ConfirmationDialog";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { FormField } from "@/components/ui/FormField";
 import { Notice } from "@/components/ui/Notice";
-import { authApi, type AccountPage, type ManagedAccount } from "@/lib/auth-api";
+import { authApi, psdelModuleLabels, type AccountPage, type ManagedAccount, type PsdelModule } from "@/lib/auth-api";
 
-type PendingAction = { account: ManagedAccount; kind: "disable" | "reactivate" | "reset" } | null;
+type PendingAction = { account: ManagedAccount; kind: "disable" | "reactivate" } | null;
+
+function PsdelModuleField({ value, onChange }: { value: PsdelModule | ""; onChange: (value: PsdelModule | "") => void }) {
+  return <label className="field">
+    <span className="field-label">Módulo PSDEL (obligatorio)</span>
+    <select className="field-control" required value={value} onChange={(event) => onChange(event.target.value as PsdelModule | "")}>
+      <option value="">Selecciona un módulo</option>
+      <option value="education">{psdelModuleLabels.education}</option>
+      <option value="gag">{psdelModuleLabels.gag}</option>
+      <option value="rse">{psdelModuleLabels.rse}</option>
+    </select>
+  </label>;
+}
 
 export function AccountManagement() {
   const router = useRouter();
@@ -20,12 +32,15 @@ export function AccountManagement() {
   const [searchInput, setSearchInput] = useState("");
   const [accountStatus, setAccountStatus] = useState<"all" | "active" | "inactive">("all");
   const [page, setPage] = useState(1);
+  const [newModule, setNewModule] = useState<PsdelModule | "">("");
+  const [editModule, setEditModule] = useState<PsdelModule | "">("");
   const [newEmail, setNewEmail] = useState("");
   const [editing, setEditing] = useState<ManagedAccount | null>(null);
   const [editEmail, setEditEmail] = useState("");
   const [pending, setPending] = useState<PendingAction>(null);
-  const [temporaryPassword, setTemporaryPassword] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [resetAccount, setResetAccount] = useState<ManagedAccount | null>(null);
+  const [resetPassword, setResetPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -61,9 +76,10 @@ export function AccountManagement() {
     setError(null);
     setMessage(null);
     try {
-      const created = await authApi.createAccount(newEmail);
-      setTemporaryPassword(created.temporaryPassword);
+      const created = await authApi.createAccount(newEmail, newPassword, user?.area === "PSDEL" ? newModule || undefined : undefined);
+      setNewPassword("");
       setNewEmail("");
+      setNewModule("");
       setPage(1);
       setSearch("");
       setSearchInput("");
@@ -83,8 +99,8 @@ export function AccountManagement() {
     setSaving(true);
     setError(null);
     try {
-      await authApi.updateAccountEmail(editing.id, editEmail);
-      setMessage("Se actualizó el correo de la cuenta.");
+      await authApi.updateAccountEmail(editing.id, editEmail, user?.area === "PSDEL" ? editModule || undefined : undefined);
+      setMessage("Se actualizó la cuenta.");
       setEditing(null);
       await loadAccounts();
     } catch (cause) {
@@ -102,14 +118,8 @@ export function AccountManagement() {
     setError(null);
     setMessage(null);
     try {
-      if (action.kind === "reset") {
-        const reset = await authApi.resetAccountPassword(action.account.id);
-        setTemporaryPassword(reset.temporaryPassword);
-        setMessage(`La contraseña de ${reset.account.email} se restableció. Entrégala directamente; deberá cambiarla al iniciar sesión.`);
-      } else {
-        await authApi.setAccountActive(action.account.id, action.kind === "reactivate");
-        setMessage(action.kind === "disable" ? "Se deshabilitó la cuenta. Sus registros se conservarán." : "Se reactivó la cuenta con su historial conservado.");
-      }
+      await authApi.setAccountActive(action.account.id, action.kind === "reactivate");
+      setMessage(action.kind === "disable" ? "Se deshabilitó la cuenta. Sus registros se conservarán." : "Se reactivó la cuenta.");
       await loadAccounts();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No se pudo completar el cambio.");
@@ -118,25 +128,34 @@ export function AccountManagement() {
     }
   }
 
-  async function copyTemporaryPassword() {
-    if (!temporaryPassword) return;
+  async function handleReset(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!resetAccount) return;
+    setSaving(true);
+    setError(null);
+    setMessage(null);
     try {
-      await navigator.clipboard.writeText(temporaryPassword);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setError("No se pudo copiar automáticamente. Selecciona y copia la contraseña mostrada.");
+      const { account } = await authApi.resetAccountPassword(resetAccount.id, resetPassword);
+      setResetPassword("");
+      setResetAccount(null);
+      setMessage(`Se actualizó la contraseña de ${account.email}. Deberá cambiarla al iniciar sesión.`);
+      await loadAccounts();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "No se pudo actualizar la contraseña.");
+    } finally {
+      setSaving(false);
     }
   }
 
   const columns: DataTableColumn<ManagedAccount>[] = [
     { key: "email", header: "Correo institucional" },
+    ...(user?.area === "PSDEL" ? [{ key: "psdelModule", header: "Módulo", render: (account: ManagedAccount) => account.role === "administrador" ? "Todos" : account.psdelModule ? psdelModuleLabels[account.psdelModule] : "Sin asignar" }] : []),
     { key: "role", header: "Rol", render: (account) => account.role === "administrador" ? "Administrador" : "Usuario" },
     { key: "isActive", header: "Estado", render: (account) => <span className={`status-pill ${account.isActive ? "status-active" : "status-inactive"}`}>{account.isActive ? "Habilitada" : "Deshabilitada"}</span> },
     { key: "id", header: "Acciones", render: (account) => account.role === "user" ? (
       <div className="account-row-actions">
-        <button className="button button-secondary" type="button" onClick={() => { setEditing(account); setEditEmail(account.email); }}>Editar correo</button>
-        {account.isActive ? <button className="button button-secondary" type="button" onClick={() => setPending({ account, kind: "reset" })}>Restablecer contraseña</button> : null}
+        <button className="button button-secondary" type="button" onClick={() => { setEditing(account); setEditEmail(account.email); setEditModule(account.psdelModule ?? ""); }}>{user?.area === "PSDEL" ? "Editar cuenta" : "Editar correo"}</button>
+        {account.isActive ? <button className="button button-secondary" type="button" onClick={() => { setResetAccount(account); setResetPassword(""); }}>Cambiar contraseña</button> : null}
         <button className={account.isActive ? "button button-danger" : "button button-secondary"} type="button" onClick={() => setPending({ account, kind: account.isActive ? "disable" : "reactivate" })}>{account.isActive ? "Deshabilitar" : "Reactivar"}</button>
       </div>
     ) : <span className="field-helper">Cuenta protegida</span> },
@@ -157,20 +176,13 @@ export function AccountManagement() {
       {error ? <Notice tone="error" title="No se pudo completar la operación" announce>{error}</Notice> : null}
       {message ? <Notice tone="success" title="Cambio guardado" announce>{message}</Notice> : null}
 
-      {temporaryPassword ? (
-        <section className="panel account-credential-panel" aria-labelledby="temporary-password-title">
-          <h2 id="temporary-password-title" className="panel-heading">Contraseña temporal</h2>
-          <p className="panel-description">Esta contraseña sólo se muestra ahora. Entrégala directamente al usuario; no la envíes por correo. El usuario deberá cambiarla al iniciar sesión.</p>
-          <div className="account-credential-value"><code>{temporaryPassword}</code><Button variant="secondary" onClick={() => void copyTemporaryPassword()}>{copied ? "Copiada" : "Copiar contraseña"}</Button></div>
-          <div className="action-row"><Button variant="secondary" onClick={() => setTemporaryPassword(null)}>Ocultar contraseña</Button></div>
-        </section>
-      ) : null}
-
       <section className="panel" aria-labelledby="create-account-title">
         <h2 id="create-account-title" className="panel-heading">Crear cuenta estándar</h2>
-        <p className="panel-description">La cuenta se asignará a {user.area} y recibirá una contraseña temporal generada de forma segura. No se pueden crear administradores desde aquí.</p>
+        <p className="panel-description">La cuenta se asignará a {user.area} y deberá cambiar su contraseña temporal al iniciar sesión.</p>
         <form className="account-create-form" onSubmit={handleCreate}>
           <FormField label="Correo institucional" type="email" name="new-account-email" autoComplete="off" maxLength={254} required value={newEmail} onChange={(event) => setNewEmail(event.target.value)} />
+          <FormField label="Contraseña temporal" type="password" name="new-account-password" autoComplete="new-password" minLength={12} maxLength={128} required value={newPassword} onChange={(event) => setNewPassword(event.target.value)} helperText="Mínimo 12 caracteres." />
+          {user.area === "PSDEL" ? <PsdelModuleField value={newModule} onChange={setNewModule} /> : null}
           <Button type="submit" loading={saving} disabled={!newEmail.trim()}>Crear cuenta</Button>
         </form>
       </section>
@@ -191,16 +203,26 @@ export function AccountManagement() {
           <h2 id="edit-account-title" className="panel-heading">Editar correo de usuario</h2>
           <form className="account-create-form" onSubmit={handleEdit}>
             <FormField label="Correo institucional" type="email" name="edit-account-email" maxLength={254} required value={editEmail} onChange={(event) => setEditEmail(event.target.value)} />
-            <div className="action-row"><Button type="submit" loading={saving}>Guardar correo</Button><Button variant="secondary" onClick={() => setEditing(null)}>Cancelar</Button></div>
+            {user.area === "PSDEL" ? <PsdelModuleField value={editModule} onChange={setEditModule} /> : null}
+            <div className="action-row"><Button type="submit" loading={saving}>Guardar cambios</Button><Button variant="secondary" onClick={() => setEditing(null)}>Cancelar</Button></div>
           </form>
         </section>
       ) : null}
 
+      {resetAccount ? <section className="panel" aria-labelledby="reset-account-title">
+        <h2 id="reset-account-title" className="panel-heading">Cambiar contraseña de {resetAccount.email}</h2>
+        <p className="panel-description">Al guardar, se cerrarán las sesiones de esta cuenta.</p>
+        <form className="account-create-form" onSubmit={handleReset}>
+          <FormField label="Nueva contraseña temporal" type="password" name="account-reset-password" autoComplete="new-password" minLength={12} maxLength={128} required value={resetPassword} onChange={(event) => setResetPassword(event.target.value)} helperText="Mínimo 12 caracteres." />
+          <div className="action-row"><Button type="submit" loading={saving}>Guardar contraseña</Button><Button type="button" variant="secondary" disabled={saving} onClick={() => { setResetAccount(null); setResetPassword(""); }}>Cancelar</Button></div>
+        </form>
+      </section> : null}
+
       <ConfirmationDialog
         open={pending !== null}
-        title={pending?.kind === "reset" ? "Restablecer contraseña" : pending?.kind === "disable" ? "Deshabilitar cuenta" : "Reactivar cuenta"}
-        description={pending?.kind === "reset" ? `Se cerrarán las sesiones de ${pending.account.email} y se generará una contraseña temporal que deberás entregarle directamente.` : pending?.kind === "disable" ? `Se impedirá el acceso de ${pending?.account.email} y se cerrarán sus sesiones. Sus registros se conservarán.` : `Se volverá a habilitar ${pending?.account.email}. Sus registros anteriores seguirán disponibles.`}
-        confirmLabel={pending?.kind === "reset" ? "Restablecer" : pending?.kind === "disable" ? "Deshabilitar cuenta" : "Reactivar cuenta"}
+        title={pending?.kind === "disable" ? "Deshabilitar cuenta" : "Reactivar cuenta"}
+        description={pending?.kind === "disable" ? `Se impedirá el acceso de ${pending?.account.email} y se cerrarán sus sesiones. Sus registros se conservarán.` : `Se volverá a habilitar ${pending?.account.email}. Sus registros anteriores seguirán disponibles.`}
+        confirmLabel={pending?.kind === "disable" ? "Deshabilitar cuenta" : "Reactivar cuenta"}
         destructive={pending?.kind === "disable"}
         onConfirm={() => void confirmAction()}
         onCancel={() => setPending(null)}

@@ -1,3 +1,6 @@
+export type RecoveryMailbox = "CADE" | "PSDEL" | "GENERAL";
+const recoveryMailboxes = ["CADE", "PSDEL", "GENERAL"] as const;
+
 type ApiEnvironment = {
   port: number;
   host: string;
@@ -6,7 +9,7 @@ type ApiEnvironment = {
   cookieSecure: boolean;
   sessionIdleMinutes: number;
   sessionAbsoluteHours: number;
-  recoverySmtp: Record<"CADE" | "PSDEL", null | { host: string; port: number; secure: boolean; user: string; password: string }>;
+  recoverySmtp: Record<RecoveryMailbox, null | { host: string; port: number; secure: boolean; user: string; password: string }>;
 };
 
 function readPort(value: string | undefined): number {
@@ -73,7 +76,7 @@ export function loadApiEnvironment(): ApiEnvironment {
   const smtpHost = process.env.SMTP_HOST?.trim() ?? "";
   const smtpPortValue = process.env.SMTP_PORT?.trim() ?? "";
   const smtpSecureValue = process.env.SMTP_SECURE?.trim() ?? "";
-  const recoverySmtp = Object.fromEntries((["CADE", "PSDEL"] as const).map((area) => {
+  const recoverySmtp = Object.fromEntries(recoveryMailboxes.map((area) => {
     const user = process.env[`SMTP_USER_${area}`]?.trim() ?? "";
     const password = process.env[`SMTP_PASSWORD_${area}`]?.trim() ?? "";
     if (!user && !password) return [area, null];

@@ -57,3 +57,12 @@ export const ProgramArea = {
 } as const
 
 export type ProgramArea = (typeof ProgramArea)[keyof typeof ProgramArea]
+
+
+export const PsdelModule = {
+  education: 'education',
+  gag: 'gag',
+  rse: 'rse'
+} as const
+
+export type PsdelModule = (typeof PsdelModule)[keyof typeof PsdelModule]

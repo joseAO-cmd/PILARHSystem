@@ -5,6 +5,8 @@ import { ActivityStatus, CatalogType, EvidenceReviewStatus, IndicatorMeasurement
 const clean = ({ value }: { value: unknown }) => typeof value === "string" ? value.trim().normalize("NFC") : value;
 
 export class RegistryListQueryDto {
+  @IsOptional() @IsUUID()
+  groupId?: string;
   @IsOptional() @Transform(clean) @IsString() @MaxLength(100)
   search = "";
   @IsOptional() @Transform(clean) @IsString() @MaxLength(40)
@@ -29,7 +31,16 @@ export class RegistryListQueryDto {
   page = 1;
 }
 
+export class PeopleListQueryDto extends RegistryListQueryDto {
+  @IsOptional()
+  @Transform(({ value }) => typeof value === "string" && /^\d+$/.test(value) ? Number(value) : value)
+  @IsInt() @Min(0) @Max(2147483647)
+  participationCount?: number;
+}
+
 export class ProjectWriteDto {
+  @IsOptional() @IsIn(["active", "closed"])
+  status?: "active" | "closed";
   @Transform(clean) @IsString() @MinLength(2) @MaxLength(255)
   name!: string;
   @IsOptional() @Transform(clean) @IsString() @MaxLength(80)
@@ -378,6 +389,12 @@ export class QualityListQueryDto extends AnalysisFilterDto {
 }
 
 export class ObservationQueryDto extends AnalysisFilterDto {
+  @IsOptional() @IsUUID()
+  activityId?: string;
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(1000)
+  observationText?: string;
+  @IsOptional() @IsDateString()
+  registrationDate?: string;
   declare technician?: string;
   @IsOptional() @Transform(({ value }) => Number(value ?? 1)) @IsInt() @Min(1) @Max(10000)
   page = 1;
@@ -417,8 +434,12 @@ export class ReportActivitiesQueryDto extends AnalysisFilterDto {
 }
 
 export class ReportQueryDto extends AnalysisFilterDto {
-  @IsIn(["activities", "participations", "observations", "group_participations", "attendance"])
-  entity!: "activities" | "participations" | "observations" | "group_participations" | "attendance";
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(1000)
+  observationText?: string;
+  @IsOptional() @IsDateString()
+  registrationDate?: string;
+  @IsIn(["activities", "participations", "observations", "group_participations", "attendance", "activity_detail"])
+  entity!: "activities" | "participations" | "observations" | "group_participations" | "attendance" | "activity_detail";
   @IsOptional() @IsUUID()
   activityId?: string;
   @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
@@ -428,11 +449,6 @@ export class ReportQueryDto extends AnalysisFilterDto {
   opinion?: string;
   @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
   groupDepartment?: string;
-}
-
-export class RosterImportConfirmDto {
-  @Matches(/^[a-f0-9]{64}$/)
-  contentHash!: string;
 }
 
 export class ManualRosterMembershipWriteDto {
@@ -445,4 +461,9 @@ export class ManualRosterMembershipWriteDto {
 export class RosterPeopleQueryDto {
   @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
   search?: string;
+}
+
+export class IndicatorListQueryDto extends AnalysisFilterDto {
+  @IsOptional() @IsIn(["true", "false"])
+  includeInactive?: string;
 }

@@ -5,6 +5,7 @@ import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { RecordAccessPolicy } from "../../auth/record-access.policy.js";
 import { AuditLogService } from "../common/audit-log.service.js";
 import { personAccessWhere } from "../common/access-filters.js";
+import { groupMemberWhere } from "../common/group-member-filter.js";
 import type { GroupMembershipWriteDto, GroupOpinionWriteDto, GroupWriteDto, RegistryListQueryDto } from "../registry.dto.js";
 
 @Injectable()
@@ -19,7 +20,14 @@ export class GroupsService {
     this.assertAdmin(principal);
     try {
       return await this.prisma.$transaction(async (tx) => {
-        const opinion = await tx.groupOpinion.create({ data: { area: principal.area, name: input.name, department: input.department || null, createdById: principal.id } });
+        await tx.$queryRaw`SELECT 1::int FROM pg_advisory_xact_lock(hashtext(${`group-opinion:${principal.area}`}))`;
+        const name = input.name.trim().replace(/\s+/g, " ");
+        const normalize = (value: string) => value.trim().replace(/\s+/g, " ").toLowerCase();
+        const existing = await tx.groupOpinion.findMany({ where: { area: principal.area }, select: { name: true } });
+        if (existing.some((row) => normalize(row.name) === normalize(name))) {
+          throw new ConflictException("Ya existe un grupo por dictamen con ese nombre.");
+        }
+        const opinion = await tx.groupOpinion.create({ data: { area: principal.area, name, department: input.department || null, createdById: principal.id } });
         await this.audit.record(tx, principal, "group_opinion", opinion.id, "created", Object.keys(input));
         return opinion;
       });
@@ -27,6 +35,35 @@ export class GroupsService {
       if (isUnique(error)) throw new ConflictException("Ya existe un dictamen con ese nombre en este ámbito.");
       throw error;
     }
+  }
+
+  async updateOpinion(principal: AuthenticatedPrincipal, id: string, input: GroupOpinionWriteDto) {
+    this.assertAdmin(principal);
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT 1::int FROM pg_advisory_xact_lock(hashtext(${`group-opinion:${principal.area}`}))`;
+      const normalize = (value: string) => value.trim().replace(/\s+/g, " ");
+      const name = normalize(input.name);
+      const opinions = await tx.groupOpinion.findMany({ where: { area: principal.area }, select: { id: true, name: true } });
+      if (!opinions.some((item) => item.id === id)) throw new NotFoundException("No se encontró el dictamen.");
+      if (opinions.some((item) => item.id !== id && normalize(item.name).toLowerCase() === name.toLowerCase())) {
+        throw new ConflictException("Ya existe un grupo por dictamen con ese nombre.");
+      }
+      const opinion = await tx.groupOpinion.update({ where: { id, area: principal.area }, data: { name, department: input.department || null } });
+      await this.audit.record(tx, principal, "group_opinion", id, "updated", Object.keys(input));
+      return opinion;
+    });
+  }
+
+  async removeOpinion(principal: AuthenticatedPrincipal, id: string) {
+    this.assertAdmin(principal);
+    return this.prisma.$transaction(async (tx) => {
+      const opinion = await tx.groupOpinion.findFirst({ where: { id, area: principal.area }, select: { id: true } });
+      if (!opinion) throw new NotFoundException("No se encontró el dictamen.");
+      await tx.localGroup.updateMany({ where: { area: principal.area, opinionId: id }, data: { opinionId: null } });
+      await tx.groupOpinion.delete({ where: { id, area: principal.area } });
+      await this.audit.record(tx, principal, "group_opinion", id, "deleted", ["opinionId"]);
+      return { id };
+    });
   }
 
   async list(principal: AuthenticatedPrincipal, query: RegistryListQueryDto) {
@@ -37,15 +74,30 @@ export class GroupsService {
       ...(query.projectId ? [{ projectId: query.projectId }] : []),
       ...(query.department ? [{ department: { contains: query.department, mode: "insensitive" as const } }] : []),
       ...(query.opinionId ? [{ opinionId: query.opinionId }] : []),
-      ...(principal.role === UserRole.user ? [{ OR: [{ createdById: principal.id }, { assignments: { some: { userId: principal.id, area: principal.area } } }] }] : []),
+      ...(principal.role === UserRole.user && principal.area !== "CADE" ? [{ OR: [{ createdById: principal.id }, { assignments: { some: { userId: principal.id, area: principal.area } } }] }] : []),
       ...(search ? [{ OR: [{ name: { contains: search, mode: "insensitive" as const } }, { municipality: { contains: search, mode: "insensitive" as const } }, { department: { contains: search, mode: "insensitive" as const } }, { observations: { contains: search, mode: "insensitive" as const } }] }] : []),
     ] };
     const pageSize = 20;
-    const [items, total] = await this.prisma.$transaction([
+    const [items, total, emptyOpinions] = await this.prisma.$transaction([
       this.prisma.localGroup.findMany({ where, select: groupSelect, orderBy: [{ name: "asc" }], skip: (query.page - 1) * pageSize, take: pageSize }),
       this.prisma.localGroup.count({ where }),
+      this.prisma.groupOpinion.findMany({
+        where: {
+          area: principal.area, groups: { none: {} },
+          ...(query.status !== "all" || query.projectId ? { id: { in: [] } } : {}),
+          ...(query.opinionId ? { AND: [{ id: query.opinionId }] } : {}),
+          ...(search ? { name: { contains: search, mode: "insensitive" } } : {}),
+          ...(query.department ? { department: { contains: query.department, mode: "insensitive" } } : {}),
+        },
+        select: { id: true, name: true, department: true },
+        orderBy: { name: "asc" },
+      }),
     ]);
-    return { items, total, page: query.page, pageSize };
+    const counted = await Promise.all(items.map(async (group) => ({
+      ...group,
+      _count: { members: await this.prisma.person.count({ where: groupMemberWhere(principal, group) }) },
+    })));
+    return { items: counted, emptyOpinions: query.page === 1 ? emptyOpinions : [], total, page: query.page, pageSize };
   }
 
   async get(principal: AuthenticatedPrincipal, id: string) {
@@ -122,8 +174,25 @@ export class GroupsService {
   }
 
   async listMembers(principal: AuthenticatedPrincipal, groupId: string) {
-    await this.get(principal, groupId);
-    return this.prisma.localGroupMembership.findMany({ where: { groupId, area: principal.area, status: RegistryRecordStatus.active, person: { is: personAccessWhere(principal) } }, select: { id: true, nameInGroup: true, createdAt: true, person: { select: { id: true, personCode: true, firstNames: true, lastNames: true, nationalId: true, birthDate: true, importedMembership: { select: { id: true } }, sex: { select: { name: true } }, organization: true, jobRole: true, _count: { select: { participations: { where: { area: principal.area, status: "active" } } } } } } }, orderBy: [{ person: { lastNames: "asc" } }, { person: { firstNames: "asc" } }] });
+    const group = await this.get(principal, groupId);
+    const people = await this.prisma.person.findMany({
+      where: groupMemberWhere(principal, group),
+      select: {
+        id: true, personCode: true, firstNames: true, lastNames: true, nationalId: true,
+        birthDate: true, organization: true, jobRole: true,
+        importedMembership: { select: { id: true, memberName: true } },
+        sex: { select: { name: true } },
+        localGroupMembership: { where: { groupId, status: RegistryRecordStatus.active }, select: { id: true, nameInGroup: true } },
+        _count: { select: { participations: { where: { area: principal.area, status: "active", ...(principal.role === UserRole.user ? { createdById: principal.id } : {}) } } } },
+      },
+      orderBy: [{ lastNames: "asc" }, { firstNames: "asc" }],
+    });
+    return people.map(({ localGroupMembership, ...person }) => ({
+      id: localGroupMembership[0]?.id ?? person.id,
+      canDeactivate: localGroupMembership.length > 0,
+      nameInGroup: localGroupMembership[0]?.nameInGroup ?? person.importedMembership?.memberName ?? null,
+      person,
+    }));
   }
 
   async removeMember(principal: AuthenticatedPrincipal, groupId: string, memberId: string) {
@@ -153,7 +222,7 @@ export class GroupsService {
   }
 
   private canRead(principal: AuthenticatedPrincipal, group: { area: typeof principal.area; createdById: string; assignments: { userId: string }[] }) {
-    return this.access.canRead(principal, { area: group.area, createdById: group.createdById, assignedUserIds: group.assignments.map((item) => item.userId) });
+    return principal.area === "CADE" && group.area === principal.area || this.access.canRead(principal, { area: group.area, createdById: group.createdById, assignedUserIds: group.assignments.map((item) => item.userId) });
   }
 
   private assertAdmin(principal: AuthenticatedPrincipal) {

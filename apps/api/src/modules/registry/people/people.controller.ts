@@ -1,8 +1,8 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, StreamableFile, UseGuards } from "@nestjs/common";
 import { CurrentUser } from "../../auth/auth.decorators.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { PersonStatus } from "../../../generated/prisma/client.js";
-import { PersonStateDto, PersonWriteDto, RegistryListQueryDto } from "../registry.dto.js";
+import { PeopleListQueryDto, PersonStateDto, PersonWriteDto } from "../registry.dto.js";
 import { PeopleService } from "./people.service.js";
 import { CadeModulesGuard } from "../../auth/cade-modules.guard.js";
 
@@ -12,8 +12,22 @@ export class PeopleController {
   constructor(private readonly people: PeopleService) {}
 
   @Get()
-  list(@CurrentUser() principal: AuthenticatedPrincipal, @Query() query: RegistryListQueryDto) {
+  list(@CurrentUser() principal: AuthenticatedPrincipal, @Query() query: PeopleListQueryDto) {
     return this.people.list(principal, query);
+  }
+
+  @Get("export.csv")
+  async export(@CurrentUser() principal: AuthenticatedPrincipal, @Query() query: PeopleListQueryDto) {
+    const csv = await this.people.exportCsv(principal, query);
+    return new StreamableFile(Buffer.from(csv, "utf8"), {
+      type: "text/csv; charset=utf-8",
+      disposition: 'attachment; filename="personas-cade.csv"',
+    });
+  }
+
+  @Get("organizations")
+  organizations(@CurrentUser() principal: AuthenticatedPrincipal) {
+    return this.people.organizations(principal);
   }
 
   @Get(":id")

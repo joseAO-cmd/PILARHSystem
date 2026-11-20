@@ -412,7 +412,11 @@ export const ModelName = {
   EducationAttendance: 'EducationAttendance',
   PsdelEvidence: 'PsdelEvidence',
   PsdelAuditLog: 'PsdelAuditLog',
-  PsdelDataImport: 'PsdelDataImport'
+  PsdelDataImport: 'PsdelDataImport',
+  PsdelPeriod: 'PsdelPeriod',
+  PsdelProject: 'PsdelProject',
+  PsdelPgagQuarter: 'PsdelPgagQuarter',
+  MonitoringRecord: 'MonitoringRecord'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -428,7 +432,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userSession" | "passwordResetToken" | "securityEvent" | "gagGroup" | "gagQuarterReport" | "gagMonthlyReport" | "pgag" | "pgagMembership" | "retiredGroup" | "educationParticipant" | "educationSession" | "educationAttendance" | "psdelEvidence" | "psdelAuditLog" | "psdelDataImport"
+    modelProps: "user" | "userSession" | "passwordResetToken" | "securityEvent" | "gagGroup" | "gagQuarterReport" | "gagMonthlyReport" | "pgag" | "pgagMembership" | "retiredGroup" | "educationParticipant" | "educationSession" | "educationAttendance" | "psdelEvidence" | "psdelAuditLog" | "psdelDataImport" | "psdelPeriod" | "psdelProject" | "psdelPgagQuarter" | "monitoringRecord"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1616,6 +1620,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PsdelPeriod: {
+      payload: Prisma.$PsdelPeriodPayload<ExtArgs>
+      fields: Prisma.PsdelPeriodFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PsdelPeriodFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelPeriodPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PsdelPeriodFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelPeriodPayload>
+        }
+        findFirst: {
+          args: Prisma.PsdelPeriodFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelPeriodPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PsdelPeriodFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelPeriodPayload>
+        }
+        findMany: {
+          args: Prisma.PsdelPeriodFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelPeriodPayload>[]
+        }
+        create: {
+          args: Prisma.PsdelPeriodCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelPeriodPayload>
+        }
+        createMany: {
+          args: Prisma.PsdelPeriodCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PsdelPeriodCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelPeriodPayload>[]
+        }
+        delete: {
+          args: Prisma.PsdelPeriodDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelPeriodPayload>
+        }
+        update: {
+          args: Prisma.PsdelPeriodUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelPeriodPayload>
+        }
+        deleteMany: {
+          args: Prisma.PsdelPeriodDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PsdelPeriodUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PsdelPeriodUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelPeriodPayload>[]
+        }
+        upsert: {
+          args: Prisma.PsdelPeriodUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelPeriodPayload>
+        }
+        aggregate: {
+          args: Prisma.PsdelPeriodAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePsdelPeriod>
+        }
+        groupBy: {
+          args: Prisma.PsdelPeriodGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PsdelPeriodGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PsdelPeriodCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PsdelPeriodCountAggregateOutputType> | number
+        }
+      }
+    }
+    PsdelProject: {
+      payload: Prisma.$PsdelProjectPayload<ExtArgs>
+      fields: Prisma.PsdelProjectFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PsdelProjectFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelProjectPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PsdelProjectFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelProjectPayload>
+        }
+        findFirst: {
+          args: Prisma.PsdelProjectFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelProjectPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PsdelProjectFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelProjectPayload>
+        }
+        findMany: {
+          args: Prisma.PsdelProjectFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelProjectPayload>[]
+        }
+        create: {
+          args: Prisma.PsdelProjectCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelProjectPayload>
+        }
+        createMany: {
+          args: Prisma.PsdelProjectCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PsdelProjectCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelProjectPayload>[]
+        }
+        delete: {
+          args: Prisma.PsdelProjectDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelProjectPayload>
+        }
+        update: {
+          args: Prisma.PsdelProjectUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelProjectPayload>
+        }
+        deleteMany: {
+          args: Prisma.PsdelProjectDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PsdelProjectUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PsdelProjectUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelProjectPayload>[]
+        }
+        upsert: {
+          args: Prisma.PsdelProjectUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelProjectPayload>
+        }
+        aggregate: {
+          args: Prisma.PsdelProjectAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePsdelProject>
+        }
+        groupBy: {
+          args: Prisma.PsdelProjectGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PsdelProjectGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PsdelProjectCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PsdelProjectCountAggregateOutputType> | number
+        }
+      }
+    }
+    PsdelPgagQuarter: {
+      payload: Prisma.$PsdelPgagQuarterPayload<ExtArgs>
+      fields: Prisma.PsdelPgagQuarterFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PsdelPgagQuarterFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelPgagQuarterPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PsdelPgagQuarterFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelPgagQuarterPayload>
+        }
+        findFirst: {
+          args: Prisma.PsdelPgagQuarterFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelPgagQuarterPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PsdelPgagQuarterFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelPgagQuarterPayload>
+        }
+        findMany: {
+          args: Prisma.PsdelPgagQuarterFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelPgagQuarterPayload>[]
+        }
+        create: {
+          args: Prisma.PsdelPgagQuarterCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelPgagQuarterPayload>
+        }
+        createMany: {
+          args: Prisma.PsdelPgagQuarterCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PsdelPgagQuarterCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelPgagQuarterPayload>[]
+        }
+        delete: {
+          args: Prisma.PsdelPgagQuarterDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelPgagQuarterPayload>
+        }
+        update: {
+          args: Prisma.PsdelPgagQuarterUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelPgagQuarterPayload>
+        }
+        deleteMany: {
+          args: Prisma.PsdelPgagQuarterDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PsdelPgagQuarterUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PsdelPgagQuarterUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelPgagQuarterPayload>[]
+        }
+        upsert: {
+          args: Prisma.PsdelPgagQuarterUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PsdelPgagQuarterPayload>
+        }
+        aggregate: {
+          args: Prisma.PsdelPgagQuarterAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePsdelPgagQuarter>
+        }
+        groupBy: {
+          args: Prisma.PsdelPgagQuarterGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PsdelPgagQuarterGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PsdelPgagQuarterCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PsdelPgagQuarterCountAggregateOutputType> | number
+        }
+      }
+    }
+    MonitoringRecord: {
+      payload: Prisma.$MonitoringRecordPayload<ExtArgs>
+      fields: Prisma.MonitoringRecordFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MonitoringRecordFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonitoringRecordPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MonitoringRecordFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonitoringRecordPayload>
+        }
+        findFirst: {
+          args: Prisma.MonitoringRecordFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonitoringRecordPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MonitoringRecordFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonitoringRecordPayload>
+        }
+        findMany: {
+          args: Prisma.MonitoringRecordFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonitoringRecordPayload>[]
+        }
+        create: {
+          args: Prisma.MonitoringRecordCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonitoringRecordPayload>
+        }
+        createMany: {
+          args: Prisma.MonitoringRecordCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MonitoringRecordCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonitoringRecordPayload>[]
+        }
+        delete: {
+          args: Prisma.MonitoringRecordDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonitoringRecordPayload>
+        }
+        update: {
+          args: Prisma.MonitoringRecordUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonitoringRecordPayload>
+        }
+        deleteMany: {
+          args: Prisma.MonitoringRecordDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MonitoringRecordUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MonitoringRecordUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonitoringRecordPayload>[]
+        }
+        upsert: {
+          args: Prisma.MonitoringRecordUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonitoringRecordPayload>
+        }
+        aggregate: {
+          args: Prisma.MonitoringRecordAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMonitoringRecord>
+        }
+        groupBy: {
+          args: Prisma.MonitoringRecordGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MonitoringRecordGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MonitoringRecordCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MonitoringRecordCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1656,6 +1956,7 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 
 
 export const UserScalarFieldEnum = {
+  psdelModule: 'psdelModule',
   id: 'id',
   email: 'email',
   passwordHash: 'passwordHash',
@@ -1853,6 +2154,7 @@ export type RetiredGroupScalarFieldEnum = (typeof RetiredGroupScalarFieldEnum)[k
 
 
 export const EducationParticipantScalarFieldEnum = {
+  archivedAt: 'archivedAt',
   id: 'id',
   sourceKey: 'sourceKey',
   fullName: 'fullName',
@@ -1871,6 +2173,11 @@ export type EducationParticipantScalarFieldEnum = (typeof EducationParticipantSc
 
 
 export const EducationSessionScalarFieldEnum = {
+  pgagId: 'pgagId',
+  gagGroupId: 'gagGroupId',
+  registrationSource: 'registrationSource',
+  projectName: 'projectName',
+  archivedAt: 'archivedAt',
   id: 'id',
   title: 'title',
   heldAt: 'heldAt',
@@ -1945,6 +2252,54 @@ export const PsdelDataImportScalarFieldEnum = {
 export type PsdelDataImportScalarFieldEnum = (typeof PsdelDataImportScalarFieldEnum)[keyof typeof PsdelDataImportScalarFieldEnum]
 
 
+export const PsdelPeriodScalarFieldEnum = {
+  workbookSummary: 'workbookSummary',
+  year: 'year',
+  quarter: 'quarter',
+  municipality: 'municipality',
+  programLead: 'programLead',
+  sponsor: 'sponsor'
+} as const
+
+export type PsdelPeriodScalarFieldEnum = (typeof PsdelPeriodScalarFieldEnum)[keyof typeof PsdelPeriodScalarFieldEnum]
+
+
+export const PsdelProjectScalarFieldEnum = {
+  name: 'name'
+} as const
+
+export type PsdelProjectScalarFieldEnum = (typeof PsdelProjectScalarFieldEnum)[keyof typeof PsdelProjectScalarFieldEnum]
+
+
+export const PsdelPgagQuarterScalarFieldEnum = {
+  pgagId: 'pgagId',
+  year: 'year',
+  quarter: 'quarter',
+  income: 'income',
+  expenses: 'expenses',
+  investments: 'investments',
+  challenges: 'challenges',
+  positives: 'positives'
+} as const
+
+export type PsdelPgagQuarterScalarFieldEnum = (typeof PsdelPgagQuarterScalarFieldEnum)[keyof typeof PsdelPgagQuarterScalarFieldEnum]
+
+
+export const MonitoringRecordScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  data: 'data',
+  createdById: 'createdById',
+  parentId: 'parentId',
+  amount: 'amount',
+  archivedAt: 'archivedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MonitoringRecordScalarFieldEnum = (typeof MonitoringRecordScalarFieldEnum)[keyof typeof MonitoringRecordScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1997,6 +2352,20 @@ export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof Json
 /**
  * Field references
  */
+
+
+/**
+ * Reference to a field of type 'PsdelModule'
+ */
+export type EnumPsdelModuleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PsdelModule'>
+    
+
+
+/**
+ * Reference to a field of type 'PsdelModule[]'
+ */
+export type ListEnumPsdelModuleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PsdelModule[]'>
+    
 
 
 /**
@@ -2354,6 +2723,10 @@ export type GlobalOmitConfig = {
   psdelEvidence?: Prisma.PsdelEvidenceOmit
   psdelAuditLog?: Prisma.PsdelAuditLogOmit
   psdelDataImport?: Prisma.PsdelDataImportOmit
+  psdelPeriod?: Prisma.PsdelPeriodOmit
+  psdelProject?: Prisma.PsdelProjectOmit
+  psdelPgagQuarter?: Prisma.PsdelPgagQuarterOmit
+  monitoringRecord?: Prisma.MonitoringRecordOmit
 }
 
 /* Types for Logging */

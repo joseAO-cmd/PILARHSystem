@@ -1,21 +1,31 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from "@nestjs/common";
-import { CurrentUser } from "../../auth/auth.decorators.js";
+import { CurrentUser, GeneralAdminAccess } from "../../auth/auth.decorators.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { ActivityStatus, ParticipationStatus } from "../../../generated/prisma/client.js";
 import { ActivityStateDto, ActivityWriteDto, ParticipationRosterBatchDto, ParticipationUpdateDto, ParticipationWriteDto, RegistryListQueryDto } from "../registry.dto.js";
 import { ActivitiesService } from "./activities.service.js";
+import { ActivityParticipationsService } from "./activity-participations.service.js";
 import { CadeModulesGuard } from "../../auth/cade-modules.guard.js";
 
 @Controller("activities")
 @UseGuards(new CadeModulesGuard())
 export class ActivitiesController {
-  constructor(private readonly activities: ActivitiesService) {}
+  constructor(
+    private readonly activities: ActivitiesService,
+    private readonly participations: ActivityParticipationsService,
+  ) {}
 
   @Get()
   list(@CurrentUser() principal: AuthenticatedPrincipal, @Query() query: RegistryListQueryDto) {
     return this.activities.list(principal, query);
   }
 
+  @Get("filter-options")
+  filterOptions(@CurrentUser() principal: AuthenticatedPrincipal) {
+    return this.activities.filterOptions(principal);
+  }
+
+  @GeneralAdminAccess("CADE")
   @Get(":id")
   get(@CurrentUser() principal: AuthenticatedPrincipal, @Param("id", ParseUUIDPipe) id: string) {
     return this.activities.get(principal, id);
@@ -36,19 +46,20 @@ export class ActivitiesController {
     return this.activities.setStatus(principal, id, body.status as ActivityStatus);
   }
 
+  @GeneralAdminAccess("CADE")
   @Get(":id/participations")
   listParticipations(@CurrentUser() principal: AuthenticatedPrincipal, @Param("id", ParseUUIDPipe) id: string) {
-    return this.activities.listParticipations(principal, id);
+    return this.participations.listParticipations(principal, id);
   }
 
   @Post(":id/participations")
   createParticipation(@CurrentUser() principal: AuthenticatedPrincipal, @Param("id", ParseUUIDPipe) id: string, @Body() body: ParticipationWriteDto) {
-    return this.activities.createParticipation(principal, id, body);
+    return this.participations.createParticipation(principal, id, body);
   }
 
   @Post(":id/participations/roster")
   createRosterParticipations(@CurrentUser() principal: AuthenticatedPrincipal, @Param("id", ParseUUIDPipe) id: string, @Body() body: ParticipationRosterBatchDto) {
-    return this.activities.createRosterParticipations(principal, id, body.participants);
+    return this.participations.createRosterParticipations(principal, id, body.participants);
   }
 
   @Patch(":id/participations/:participationId")
@@ -58,7 +69,7 @@ export class ActivitiesController {
     @Param("participationId", ParseUUIDPipe) participationId: string,
     @Body() body: ParticipationUpdateDto,
   ) {
-    return this.activities.updateParticipation(principal, id, participationId, body);
+    return this.participations.updateParticipation(principal, id, participationId, body);
   }
 
   @Post(":id/participations/:participationId/cancel")
@@ -67,6 +78,6 @@ export class ActivitiesController {
     @Param("id", ParseUUIDPipe) id: string,
     @Param("participationId", ParseUUIDPipe) participationId: string,
   ) {
-    return this.activities.setParticipationStatus(principal, id, participationId, ParticipationStatus.cancelled);
+    return this.participations.setParticipationStatus(principal, id, participationId, ParticipationStatus.cancelled);
   }
 }

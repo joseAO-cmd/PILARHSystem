@@ -1,10 +1,9 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
-import { randomBytes } from "node:crypto";
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { ProgramArea, UserRole } from "../../generated/prisma/client.js";
 import { PrismaService } from "../../infrastructure/database/prisma.service.js";
 import { PsdelPrismaService } from "../../infrastructure/database/psdel-prisma.service.js";
-import { ProgramArea as PsdelArea, UserRole as PsdelUserRole } from "../../generated/psdel/client.js";
-import { PasswordHasherService } from "../auth/password-hasher.service.js";
+import { ProgramArea as PsdelArea, PsdelModule, UserRole as PsdelUserRole } from "../../generated/psdel/client.js";
+import { PasswordHasherService } from "../../infrastructure/security/password-hasher.service.js";
 import { RecordAccessPolicy } from "../auth/record-access.policy.js";
 import type { AuthenticatedPrincipal } from "../auth/auth.types.js";
 import type { ListAccountsQueryDto } from "./accounts.dto.js";
@@ -35,7 +34,7 @@ export class AccountsService {
     const search = query.search.trim();
     const filters = { ...(query.status === "all" ? {} : { isActive: query.status === "active" }), ...(search ? { email: { contains: search, mode: "insensitive" as const } } : {}) };
     if (principal.area === ProgramArea.CADE) {
-      const where = { area: ProgramArea.CADE, ...filters };
+      const where = { area: ProgramArea.CADE, role: { in: [UserRole.administrador, UserRole.user] }, ...filters };
       const [items, total] = await this.prisma.$transaction([
         this.prisma.user.findMany({ where, select: publicAccountSelect, orderBy: [{ role: "asc" }, { email: "asc" }], skip: (query.page - 1) * pageSize, take: pageSize }),
         this.prisma.user.count({ where }),
@@ -45,7 +44,7 @@ export class AccountsService {
     this.psdel.assertConfigured();
     const where = { area: PsdelArea.PSDEL, ...filters };
     const [items, total] = await this.psdel.$transaction([
-      this.psdel.user.findMany({ where, select: publicAccountSelect, orderBy: [{ role: "asc" }, { email: "asc" }], skip: (query.page - 1) * pageSize, take: pageSize }),
+      this.psdel.user.findMany({ where, select: { ...publicAccountSelect, psdelModule: true }, orderBy: [{ role: "asc" }, { email: "asc" }], skip: (query.page - 1) * pageSize, take: pageSize }),
       this.psdel.user.count({ where }),
     ]);
     return { items, total, page: query.page, pageSize };
@@ -57,10 +56,10 @@ export class AccountsService {
     return this.psdel.user.findMany({ where: { area: PsdelArea.PSDEL, role: PsdelUserRole.user, isActive: true }, select: { id: true, email: true }, orderBy: { email: "asc" } });
   }
 
-  async create(principal: AuthenticatedPrincipal, email: string) {
+  async create(principal: AuthenticatedPrincipal, email: string, password: string, psdelModule?: PsdelModule) {
     this.assertCanManage(principal, principal.area);
-    const temporaryPassword = randomBytes(32).toString("base64url");
-    const passwordHash = await this.hasher.hash(temporaryPassword);
+    if (principal.area === ProgramArea.PSDEL && !psdelModule) throw new BadRequestException("Selecciona el módulo PSDEL de la cuenta.");
+    const passwordHash = await this.hasher.hash(password);
     if (await this.emailExists(principal.area, email)) throw new ConflictException("Ya existe una cuenta con ese correo en tu ámbito.");
     try {
       const account = principal.area === ProgramArea.CADE
@@ -70,18 +69,18 @@ export class AccountsService {
           return created;
         })
         : await this.psdel.$transaction(async (tx) => {
-          const created = await tx.user.create({ data: { email, passwordHash, role: UserRole.user, area: ProgramArea.PSDEL, mustChangePassword: true }, select: publicAccountSelect });
+          const created = await tx.user.create({ data: { email, passwordHash, role: UserRole.user, area: ProgramArea.PSDEL, psdelModule, mustChangePassword: true }, select: { ...publicAccountSelect, psdelModule: true } });
           await tx.securityEvent.create({ data: { userId: created.id, actorUserId: principal.id, event: "account_created", details: { area: ProgramArea.PSDEL, role: UserRole.user } } });
           return created;
         });
-      return { account, temporaryPassword };
+      return { account };
     } catch (error) {
       if (this.isUniqueViolation(error)) throw new ConflictException("Ya existe una cuenta con ese correo.");
       throw error;
     }
   }
 
-  async updateEmail(principal: AuthenticatedPrincipal, id: string, email: string) {
+  async updateEmail(principal: AuthenticatedPrincipal, id: string, email: string, psdelModule?: PsdelModule) {
     const current = await this.findManagedAccount(principal, id);
     if (email !== current.email && await this.emailExists(principal.area, email)) throw new ConflictException("Ya existe una cuenta con ese correo en tu ámbito.");
     try {
@@ -92,7 +91,8 @@ export class AccountsService {
           return updated;
         })
         : await this.psdel.$transaction(async (tx) => {
-          const updated = await tx.user.update({ where: { id }, data: { email }, select: publicAccountSelect });
+          const updated = await tx.user.update({ where: { id }, data: { email, psdelModule }, select: { ...publicAccountSelect, psdelModule: true } });
+          if (psdelModule) await tx.securityEvent.create({ data: { userId: id, actorUserId: principal.id, event: "account_module_assigned", details: { psdelModule } } });
           await tx.securityEvent.create({ data: { userId: id, actorUserId: principal.id, event: "account_email_changed", details: { previousEmail: current.email, newEmail: email } } });
           return updated;
         });
@@ -121,10 +121,9 @@ export class AccountsService {
     });
   }
 
-  async resetStandardUserPassword(principal: AuthenticatedPrincipal, id: string) {
+  async resetStandardUserPassword(principal: AuthenticatedPrincipal, id: string, password: string) {
     await this.findManagedAccount(principal, id);
-    const temporaryPassword = randomBytes(32).toString("base64url");
-    const passwordHash = await this.hasher.hash(temporaryPassword);
+    const passwordHash = await this.hasher.hash(password);
     if (principal.area === ProgramArea.PSDEL) {
       const account = await this.psdel.$transaction(async (tx) => {
         const changed = await tx.user.updateMany({ where: { id, area: ProgramArea.PSDEL, role: UserRole.user, isActive: true }, data: { passwordHash, mustChangePassword: true, passwordChangedAt: null, credentialVersion: { increment: 1 }, resetVersion: { increment: 1 } } });
@@ -135,7 +134,7 @@ export class AccountsService {
         await tx.securityEvent.create({ data: { userId: id, actorUserId: principal.id, event: "account_password_reset_by_admin", details: { area: ProgramArea.PSDEL, mustChangePassword: true } } });
         return updated;
       });
-      return { account, temporaryPassword };
+      return { account };
     }
     const account = await this.prisma.$transaction(async (tx) => {
       const changed = await tx.user.updateMany({
@@ -157,7 +156,7 @@ export class AccountsService {
       });
       return updated;
     });
-    return { account, temporaryPassword };
+    return { account };
   }
 
   private async findManagedAccount(principal: AuthenticatedPrincipal, id: string) {
@@ -183,7 +182,11 @@ export class AccountsService {
   private async emailExists(area: ProgramArea, email: string): Promise<boolean> {
     if (area === ProgramArea.CADE) return Boolean(await this.prisma.user.findUnique({ where: { email }, select: { id: true } }));
     this.psdel.assertConfigured();
-    return Boolean(await this.psdel.user.findUnique({ where: { email }, select: { id: true } }));
+    const [account, general] = await Promise.all([
+      this.psdel.user.findUnique({ where: { email }, select: { id: true } }),
+      this.prisma.user.findUnique({ where: { email }, select: { role: true } }),
+    ]);
+    return Boolean(account || general?.role === UserRole.administrador_general);
   }
 
   private async setPsdelActive(principal: AuthenticatedPrincipal, id: string, isActive: boolean) {

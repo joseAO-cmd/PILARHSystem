@@ -1,11 +1,10 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, Res } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, HttpStatus, Patch, Post, Req, Res } from "@nestjs/common";
 import { Throttle } from "@nestjs/throttler";
-import { AllowPendingPasswordChange, CurrentUser, Public, Roles } from "./auth.decorators.js";
-import { ChangePasswordDto, CompletePasswordResetDto, LoginDto, RequestPasswordResetDto } from "./auth.dto.js";
+import { AllowPendingPasswordChange, CurrentUser, GeneralAdminAccess, Public, Roles } from "./auth.decorators.js";
+import { ChangePasswordDto, CompletePasswordResetDto, LoginDto, RequestPasswordResetDto, UpdateProfileDto } from "./auth.dto.js";
 import { AuthService } from "./auth.service.js";
 import type { AuthenticatedPrincipal, AuthenticatedRequest } from "./auth.types.js";
-import { clearSessionCookie, setSessionCookie, type CookieResponse } from "./session-cookie.js";
-import { UserRole } from "../../generated/prisma/client.js";
+import { clearSessionCookie, sessionCookieValue, setSessionCookie, type CookieResponse } from "./session-cookie.js";
 
 const RESET_MESSAGE = "Si el correo corresponde a una cuenta habilitada, recibirás instrucciones si el servicio de correo está disponible.";
 
@@ -22,51 +21,60 @@ export class AuthController {
     @Req() request: AuthenticatedRequest,
     @Res({ passthrough: true }) response: CookieResponse,
   ) {
-    const result = await this.authService.login(body.area, body.email, body.password, request);
+    const result = await this.authService.login(body.area, body.email, body.password, sessionCookieValue(request.headers.cookie) ?? undefined);
     setSessionCookie(response, result.token, result.maxAge);
     return { user: result.user };
   }
 
   @Get("me")
+  @GeneralAdminAccess("session")
   @AllowPendingPasswordChange()
   getMe(@CurrentUser() principal: AuthenticatedPrincipal) {
     return { user: this.authService.getCurrentUser(principal) };
   }
 
   @Post("logout")
+  @GeneralAdminAccess("session")
   @AllowPendingPasswordChange()
   @HttpCode(HttpStatus.NO_CONTENT)
   async logout(@Req() request: AuthenticatedRequest, @Res({ passthrough: true }) response: CookieResponse): Promise<void> {
-    await this.authService.logout(request);
+    await this.authService.logout(request.auth, request.authSession);
     clearSessionCookie(response);
   }
 
   @Post("password/first-change")
+  @GeneralAdminAccess("session")
   @AllowPendingPasswordChange()
   @HttpCode(HttpStatus.OK)
   async firstPasswordChange(
     @CurrentUser() principal: AuthenticatedPrincipal,
-    @Req() request: AuthenticatedRequest,
     @Body() body: ChangePasswordDto,
     @Res({ passthrough: true }) response: CookieResponse,
   ) {
-    const result = await this.authService.changePassword(principal, request, body.currentPassword, body.newPassword, true);
+    const result = await this.authService.changePassword(principal, body.currentPassword, body.newPassword, true);
     setSessionCookie(response, result.token, result.maxAge);
     return { user: result.user };
   }
 
   @Post("password/change")
-  @Roles(UserRole.administrador)
+  @Roles("administrador", "administrador_general")
+  @GeneralAdminAccess("session")
   @HttpCode(HttpStatus.OK)
   async changeOwnPassword(
     @CurrentUser() principal: AuthenticatedPrincipal,
-    @Req() request: AuthenticatedRequest,
     @Body() body: ChangePasswordDto,
     @Res({ passthrough: true }) response: CookieResponse,
   ) {
-    const result = await this.authService.changePassword(principal, request, body.currentPassword, body.newPassword, false);
+    const result = await this.authService.changePassword(principal, body.currentPassword, body.newPassword, false);
     setSessionCookie(response, result.token, result.maxAge);
     return { user: result.user };
+  }
+
+  @Patch("profile")
+  @Roles("administrador_general")
+  @GeneralAdminAccess("session")
+  async updateProfile(@CurrentUser() principal: AuthenticatedPrincipal, @Body() body: UpdateProfileDto) {
+    return { user: await this.authService.updateProfile(principal, body.displayName) };
   }
 
   @Public()

@@ -66,7 +66,11 @@ export const ModelName = {
   EducationAttendance: 'EducationAttendance',
   PsdelEvidence: 'PsdelEvidence',
   PsdelAuditLog: 'PsdelAuditLog',
-  PsdelDataImport: 'PsdelDataImport'
+  PsdelDataImport: 'PsdelDataImport',
+  PsdelPeriod: 'PsdelPeriod',
+  PsdelProject: 'PsdelProject',
+  PsdelPgagQuarter: 'PsdelPgagQuarter',
+  MonitoringRecord: 'MonitoringRecord'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -86,6 +90,7 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 
 
 export const UserScalarFieldEnum = {
+  psdelModule: 'psdelModule',
   id: 'id',
   email: 'email',
   passwordHash: 'passwordHash',
@@ -283,6 +288,7 @@ export type RetiredGroupScalarFieldEnum = (typeof RetiredGroupScalarFieldEnum)[k
 
 
 export const EducationParticipantScalarFieldEnum = {
+  archivedAt: 'archivedAt',
   id: 'id',
   sourceKey: 'sourceKey',
   fullName: 'fullName',
@@ -301,6 +307,11 @@ export type EducationParticipantScalarFieldEnum = (typeof EducationParticipantSc
 
 
 export const EducationSessionScalarFieldEnum = {
+  pgagId: 'pgagId',
+  gagGroupId: 'gagGroupId',
+  registrationSource: 'registrationSource',
+  projectName: 'projectName',
+  archivedAt: 'archivedAt',
   id: 'id',
   title: 'title',
   heldAt: 'heldAt',
@@ -373,6 +384,54 @@ export const PsdelDataImportScalarFieldEnum = {
 } as const
 
 export type PsdelDataImportScalarFieldEnum = (typeof PsdelDataImportScalarFieldEnum)[keyof typeof PsdelDataImportScalarFieldEnum]
+
+
+export const PsdelPeriodScalarFieldEnum = {
+  workbookSummary: 'workbookSummary',
+  year: 'year',
+  quarter: 'quarter',
+  municipality: 'municipality',
+  programLead: 'programLead',
+  sponsor: 'sponsor'
+} as const
+
+export type PsdelPeriodScalarFieldEnum = (typeof PsdelPeriodScalarFieldEnum)[keyof typeof PsdelPeriodScalarFieldEnum]
+
+
+export const PsdelProjectScalarFieldEnum = {
+  name: 'name'
+} as const
+
+export type PsdelProjectScalarFieldEnum = (typeof PsdelProjectScalarFieldEnum)[keyof typeof PsdelProjectScalarFieldEnum]
+
+
+export const PsdelPgagQuarterScalarFieldEnum = {
+  pgagId: 'pgagId',
+  year: 'year',
+  quarter: 'quarter',
+  income: 'income',
+  expenses: 'expenses',
+  investments: 'investments',
+  challenges: 'challenges',
+  positives: 'positives'
+} as const
+
+export type PsdelPgagQuarterScalarFieldEnum = (typeof PsdelPgagQuarterScalarFieldEnum)[keyof typeof PsdelPgagQuarterScalarFieldEnum]
+
+
+export const MonitoringRecordScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  data: 'data',
+  createdById: 'createdById',
+  parentId: 'parentId',
+  amount: 'amount',
+  archivedAt: 'archivedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MonitoringRecordScalarFieldEnum = (typeof MonitoringRecordScalarFieldEnum)[keyof typeof MonitoringRecordScalarFieldEnum]
 
 
 export const SortOrder = {

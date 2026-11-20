@@ -1,12 +1,10 @@
-import { Body, Controller, Get, Header, Param, ParseUUIDPipe, Patch, Post, Query, UploadedFile, UseGuards, UseInterceptors } from "@nestjs/common";
-import { FileInterceptor } from "@nestjs/platform-express";
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from "@nestjs/common";
 import { CurrentUser, Roles } from "../../auth/auth.decorators.js";
 import { CadeModulesGuard } from "../../auth/cade-modules.guard.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { UserRole } from "../../../generated/prisma/client.js";
-import { ManualRosterMembershipWriteDto, RosterImportConfirmDto, RosterPeopleQueryDto } from "../registry.dto.js";
-import type { EvidenceUpload } from "../evidences/evidences.service.js";
-import { MAX_ROSTER_SIZE, RosterService } from "./roster.service.js";
+import { ManualRosterMembershipWriteDto, RosterPeopleQueryDto } from "../registry.dto.js";
+import { RosterService } from "./roster.service.js";
 
 @Controller("roster")
 @UseGuards(new CadeModulesGuard())
@@ -30,23 +28,4 @@ export class RosterController {
   @Roles(UserRole.administrador)
   deactivateManualMembership(@CurrentUser() user: AuthenticatedPrincipal, @Param("groupId", ParseUUIDPipe) groupId: string, @Param("membershipId", ParseUUIDPipe) membershipId: string) { return this.roster.deactivateManualMembership(user, groupId, membershipId); }
 
-  @Post("import/preview")
-  @Roles(UserRole.administrador)
-  @UseInterceptors(FileInterceptor("file", { limits: { fileSize: MAX_ROSTER_SIZE, files: 1, fields: 0, parts: 1 } }))
-  preview(@CurrentUser() user: AuthenticatedPrincipal, @UploadedFile() file: EvidenceUpload) { return this.roster.preview(user, file); }
-
-  @Post("import/confirm")
-  @Roles(UserRole.administrador)
-  @UseInterceptors(FileInterceptor("file", { limits: { fileSize: MAX_ROSTER_SIZE, files: 1, fields: 1, fieldSize: 1024, parts: 2 } }))
-  confirm(@CurrentUser() user: AuthenticatedPrincipal, @Body() body: RosterImportConfirmDto, @UploadedFile() file: EvidenceUpload) { return this.roster.confirm(user, file, body.contentHash); }
-
-  @Get("import/history")
-  @Roles(UserRole.administrador)
-  history(@CurrentUser() user: AuthenticatedPrincipal) { return this.roster.history(user); }
-
-  @Get("import/template")
-  @Header("Content-Type", "text/csv; charset=utf-8")
-  @Header("Content-Disposition", "attachment; filename=plantilla-padron.csv")
-  @Header("Cache-Control", "no-store")
-  template() { return "record_id,first_names,last_names,national_id,profile_type,organization_type,adjusted_department,department,technician,municipality,village,hamlet,representative,representative_national_id,representative_phone,opinion_name,member_name,captured_name,reported_age,reported_age_group,social_group,beneficiary_category\r\n"; }
 }

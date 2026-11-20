@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
 type MobileNavigationProps = { children: ReactNode };
@@ -8,6 +8,7 @@ type MobileNavigationProps = { children: ReactNode };
 export function MobileNavigation({ children }: MobileNavigationProps) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
+  const menuButton = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
 
   useEffect(() => setOpen(false), [pathname]);
@@ -15,7 +16,10 @@ export function MobileNavigation({ children }: MobileNavigationProps) {
   useEffect(() => {
     if (!open) return;
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        menuButton.current?.focus();
+      }
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -24,6 +28,7 @@ export function MobileNavigation({ children }: MobileNavigationProps) {
   return (
     <div className="mobile-navigation-wrap">
       <button
+        ref={menuButton}
         className="mobile-menu-button"
         type="button"
         aria-label={open ? "Cerrar navegación" : "Abrir navegación"}

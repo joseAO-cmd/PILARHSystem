@@ -1,17 +1,13 @@
-import { Injectable, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
+import { Injectable, OnModuleDestroy } from "@nestjs/common";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../../generated/prisma/client.js";
 
 @Injectable()
-export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
+export class PrismaService extends PrismaClient implements OnModuleDestroy {
   constructor() {
     const connectionString = process.env.DATABASE_URL;
     if (!connectionString) throw new Error("DATABASE_URL es obligatoria para iniciar la API.");
-    super({ adapter: new PrismaPg({ connectionString }) });
-  }
-
-  async onModuleInit(): Promise<void> {
-    await this.$connect();
+    super({ adapter: new PrismaPg({ connectionString, connectionTimeoutMillis: 3000 }) });
   }
 
   async onModuleDestroy(): Promise<void> {

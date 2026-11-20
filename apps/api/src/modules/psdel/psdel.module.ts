@@ -1,6 +1,9 @@
+import { PrismaMonitoringStore } from "../../infrastructure/database/prisma-monitoring.store.js";
 import { Module } from "@nestjs/common";
-import { PsdelController } from "./psdel.controller.js";
-import { PsdelService } from "./psdel.service.js";
+import { PsdelDatabaseModule } from "../../infrastructure/database/prisma.module.js";
+import { MonitoringController } from "./monitoring/monitoring.controller.js";
+import { MonitoringStore } from "./monitoring/monitoring-store.js";
+import { MonitoringService } from "./monitoring/monitoring.service.js";
 
-@Module({ controllers: [PsdelController], providers: [PsdelService] })
+@Module({ imports: [PsdelDatabaseModule], controllers: [MonitoringController], providers: [MonitoringService, { provide: MonitoringStore, useClass: PrismaMonitoringStore }] })
 export class PsdelModule {}

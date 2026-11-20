@@ -21,9 +21,9 @@ export class ProjectsService {
     const search = query.search.trim();
     const where = {
       area: principal.area,
-      ...(principal.role === "user" ? { status: ProjectStatus.active, isBackupImported: false } : {}),
+      ...(principal.role === "user" ? { status: ProjectStatus.active } : {}),
       ...(query.status === "active" ? { status: ProjectStatus.active } : {}),
-      ...(query.status === "inactive" && principal.role === "administrador" ? { status: ProjectStatus.closed } : {}),
+      ...(query.status === "inactive" && (principal.role === "administrador" || principal.generalAnalysis) ? { status: ProjectStatus.closed } : {}),
       ...(search ? { OR: [
         { name: { contains: search, mode: "insensitive" as const } },
         { code: { contains: search, mode: "insensitive" as const } },
@@ -38,8 +38,16 @@ export class ProjectsService {
     return { items, total, page: query.page, pageSize };
   }
 
+  options(principal: AuthenticatedPrincipal) {
+    return this.prisma.project.findMany({
+      where: { area: principal.area, status: ProjectStatus.active },
+      select: { id: true, name: true, code: true },
+      orderBy: [{ name: "asc" }, { id: "asc" }],
+    });
+  }
+
   async get(principal: AuthenticatedPrincipal, id: string) {
-    const project = await this.prisma.project.findFirst({ where: { id, area: principal.area, ...(principal.role === "user" ? { isBackupImported: false } : {}) }, select: {
+    const project = await this.prisma.project.findFirst({ where: { id, area: principal.area }, select: {
       ...projectSelect,
       activities: { where: activityAccessWhere(principal), select: { id: true, activityCode: true, activityDate: true, type: { select: { name: true } }, leadTechnician: true }, orderBy: [{ activityDate: "desc" }, { activityCode: "asc" }], take: 50 },
       _count: { select: { activities: { where: activityAccessWhere(principal) } } },
@@ -51,10 +59,23 @@ export class ProjectsService {
   }
 
   async create(principal: AuthenticatedPrincipal, input: ProjectWriteDto) {
-    this.assertAdmin(principal);
+    const closed = input.status === ProjectStatus.closed;
+    if (closed) this.assertAdmin(principal);
     this.validateDates(input.startDate, input.endDate);
     try {
       return await this.prisma.$transaction(async (tx) => {
+        if (!closed) {
+          const existing = await tx.project.findFirst({
+            where: {
+              area: principal.area,
+              status: ProjectStatus.active,
+              name: { equals: input.name, mode: "insensitive" },
+              implementingOrganization: { equals: input.implementingOrganization, mode: "insensitive" },
+            },
+            select: { id: true },
+          });
+          if (existing) throw new ConflictException("Ya existe un proyecto activo con ese nombre y organización. Búscalo en Proyectos para reutilizarlo.");
+        }
         const project = await tx.project.create({
           data: {
             area: principal.area,
@@ -68,15 +89,19 @@ export class ProjectsService {
             targetPopulation: input.targetPopulation || null,
             geographicCoverage: input.geographicCoverage || null,
             monitoringLead: input.monitoringLead || null,
+            ...(input.status === "closed" ? { status: ProjectStatus.closed, closedAt: new Date() } : {}),
             createdById: principal.id,
           },
           select: projectSelect,
         });
         await this.audit.record(tx, principal, "project", project.id, "created", Object.keys(input));
         return project;
-      });
+      }, { isolationLevel: "Serializable" });
     } catch (error) {
       if (isUniqueViolation(error)) throw new ConflictException("Ya existe un proyecto con ese código en tu ámbito.");
+      if (typeof error === "object" && error !== null && "code" in error && error.code === "P2034") {
+        throw new ConflictException("Otro registro se guardó al mismo tiempo. Revisa el listado de proyectos y vuelve a intentarlo.");
+      }
       throw error;
     }
   }
@@ -102,6 +127,7 @@ export class ProjectsService {
             targetPopulation: input.targetPopulation || null,
             geographicCoverage: input.geographicCoverage || null,
             monitoringLead: input.monitoringLead || null,
+            ...(input.status === "closed" ? { status: ProjectStatus.closed, closedAt: new Date() } : {}),
             updatedById: principal.id,
           },
           select: projectSelect,

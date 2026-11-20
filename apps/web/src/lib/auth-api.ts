@@ -1,16 +1,56 @@
+import { safeLocalPath } from "./safe-local-path";
+
+export type PsdelModule = "education" | "gag" | "rse";
+
+export const psdelModuleLabels = { education: "Educación Financiera", gag: "GAG y PGAG", rse: "RSE" } as const;
+
 export type SignedInUser = {
   id: string;
   email: string;
-  role: "administrador" | "user";
+  displayName?: string | null;
+  role: "administrador_general" | "administrador" | "user";
   area: "CADE" | "PSDEL";
+  psdelModule?: PsdelModule | null;
   mustChangePassword: boolean;
 };
+
+export const psdelAnalysisPages = [
+  { href: "/psdel/analisis", label: "Dashboard", administratorsOnly: false },
+  { href: "/psdel/reportes", label: "Reportes", administratorsOnly: false },
+  { href: "/psdel/indicadores", label: "Indicadores", administratorsOnly: true },
+  { href: "/psdel/control-monetario", label: "Control monetario", administratorsOnly: true },
+] as const;
+
+export function generalAnalysisArea(pathname: string): SignedInUser["area"] | undefined {
+  if (psdelAnalysisPages.some(({ href }) => pathname === href || pathname.startsWith(`${href}/`))) return "PSDEL";
+  if (pathname === "/" || pathname === "/indicadores" || pathname === "/calidad" || /^\/(analisis|observaciones)(?:\/|$)/.test(pathname)) return "CADE";
+}
+
+export function generalAnalysisDestination(nextPath: string | null | undefined, selectedArea: SignedInUser["area"]) {
+  const target = safeLocalPath(nextPath);
+  const pathname = target.split(/[?#]/, 1)[0];
+  if (pathname !== "/" && (generalAnalysisArea(pathname) || pathname === "/perfil")) return target;
+  return selectedArea === "PSDEL" ? psdelAnalysisPages[0].href : "/";
+}
+
+export function canAccessPsdelModule(user: SignedInUser, module: PsdelModule) {
+  return user.area === "PSDEL" && (user.role === "administrador" || user.psdelModule === module);
+}
+
+export function psdelHome(user: SignedInUser) {
+  if (user.role === "administrador") return "/psdel/analisis";
+  if (canAccessPsdelModule(user, "rse")) return "/psdel/rse";
+  if (canAccessPsdelModule(user, "gag")) return "/psdel/grupos";
+  if (canAccessPsdelModule(user, "education")) return "/psdel/jornadas";
+  return "/perfil";
+}
 
 export type ManagedAccount = {
   id: string;
   email: string;
   role: "administrador" | "user";
   area: "CADE" | "PSDEL";
+  psdelModule?: PsdelModule | null;
   isActive: boolean;
   mustChangePassword: boolean;
   createdAt: string;
@@ -28,7 +68,7 @@ export class ApiRequestError extends Error {
   }
 }
 
-async function request<T>(path: string, options: RequestInit = {}, timeoutMs?: number): Promise<T> {
+export async function request<T>(path: string, options: RequestInit = {}, timeoutMs?: number): Promise<T> {
   const controller = timeoutMs ? new AbortController() : null;
   const timeout = timeoutMs && controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
   try {
@@ -63,6 +103,9 @@ async function request<T>(path: string, options: RequestInit = {}, timeoutMs?: n
 
 export const authApi = {
   me: () => request<{ user: SignedInUser }>("/auth/me", {}, 12_000),
+  updateProfile: (displayName: string) => request<{ user: SignedInUser }>("/auth/profile", {
+    method: "PATCH", body: JSON.stringify({ displayName }),
+  }),
   login: (area: "CADE" | "PSDEL", email: string, password: string) => request<{ user: SignedInUser }>("/auth/login", {
     method: "POST",
     body: JSON.stringify({ area, email, password }),
@@ -82,12 +125,12 @@ export const authApi = {
     const query = new URLSearchParams({ search, status, page: String(page) });
     return request<AccountPage>(`/admin/accounts?${query.toString()}`);
   },
-  createAccount: (email: string) => request<{ account: ManagedAccount; temporaryPassword: string }>("/admin/accounts", {
-    method: "POST", body: JSON.stringify({ email }),
+  createAccount: (email: string, password: string, psdelModule?: PsdelModule) => request<{ account: ManagedAccount }>("/admin/accounts", {
+    method: "POST", body: JSON.stringify({ email, password, psdelModule }),
   }),
-  updateAccountEmail: (id: string, email: string) => request<ManagedAccount>(`/admin/accounts/${id}`, {
-    method: "PATCH", body: JSON.stringify({ email }),
+  updateAccountEmail: (id: string, email: string, psdelModule?: PsdelModule) => request<ManagedAccount>(`/admin/accounts/${id}`, {
+    method: "PATCH", body: JSON.stringify({ email, psdelModule }),
   }),
   setAccountActive: (id: string, active: boolean) => request<ManagedAccount>(`/admin/accounts/${id}/${active ? "reactivate" : "disable"}`, { method: "POST" }),
-  resetAccountPassword: (id: string) => request<{ account: ManagedAccount; temporaryPassword: string }>(`/admin/accounts/${id}/reset-password`, { method: "POST" }),
+  resetAccountPassword: (id: string, password: string) => request<{ account: ManagedAccount }>(`/admin/accounts/${id}/reset-password`, { method: "POST", body: JSON.stringify({ password }) }),
 };

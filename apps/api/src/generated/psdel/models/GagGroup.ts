@@ -346,6 +346,7 @@ export type GagGroupWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"GagGroup"> | Date | string
   reports?: Prisma.GagQuarterReportListRelationFilter
   pgagMemberships?: Prisma.PgagMembershipListRelationFilter
+  registrationSession?: Prisma.XOR<Prisma.EducationSessionNullableScalarRelationFilter, Prisma.EducationSessionWhereInput> | null
 }
 
 export type GagGroupOrderByWithRelationInput = {
@@ -371,6 +372,7 @@ export type GagGroupOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   reports?: Prisma.GagQuarterReportOrderByRelationAggregateInput
   pgagMemberships?: Prisma.PgagMembershipOrderByRelationAggregateInput
+  registrationSession?: Prisma.EducationSessionOrderByWithRelationInput
 }
 
 export type GagGroupWhereUniqueInput = Prisma.AtLeast<{
@@ -399,6 +401,7 @@ export type GagGroupWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"GagGroup"> | Date | string
   reports?: Prisma.GagQuarterReportListRelationFilter
   pgagMemberships?: Prisma.PgagMembershipListRelationFilter
+  registrationSession?: Prisma.XOR<Prisma.EducationSessionNullableScalarRelationFilter, Prisma.EducationSessionWhereInput> | null
 }, "id" | "sourceKey">
 
 export type GagGroupOrderByWithAggregationInput = {
@@ -478,6 +481,7 @@ export type GagGroupCreateInput = {
   updatedAt?: Date | string
   reports?: Prisma.GagQuarterReportCreateNestedManyWithoutGagGroupInput
   pgagMemberships?: Prisma.PgagMembershipCreateNestedManyWithoutGagGroupInput
+  registrationSession?: Prisma.EducationSessionCreateNestedOneWithoutGagGroupInput
 }
 
 export type GagGroupUncheckedCreateInput = {
@@ -503,6 +507,7 @@ export type GagGroupUncheckedCreateInput = {
   updatedAt?: Date | string
   reports?: Prisma.GagQuarterReportUncheckedCreateNestedManyWithoutGagGroupInput
   pgagMemberships?: Prisma.PgagMembershipUncheckedCreateNestedManyWithoutGagGroupInput
+  registrationSession?: Prisma.EducationSessionUncheckedCreateNestedOneWithoutGagGroupInput
 }
 
 export type GagGroupUpdateInput = {
@@ -528,6 +533,7 @@ export type GagGroupUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reports?: Prisma.GagQuarterReportUpdateManyWithoutGagGroupNestedInput
   pgagMemberships?: Prisma.PgagMembershipUpdateManyWithoutGagGroupNestedInput
+  registrationSession?: Prisma.EducationSessionUpdateOneWithoutGagGroupNestedInput
 }
 
 export type GagGroupUncheckedUpdateInput = {
@@ -553,6 +559,7 @@ export type GagGroupUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reports?: Prisma.GagQuarterReportUncheckedUpdateManyWithoutGagGroupNestedInput
   pgagMemberships?: Prisma.PgagMembershipUncheckedUpdateManyWithoutGagGroupNestedInput
+  registrationSession?: Prisma.EducationSessionUncheckedUpdateOneWithoutGagGroupNestedInput
 }
 
 export type GagGroupCreateManyInput = {
@@ -765,6 +772,22 @@ export type GagGroupUpdateOneWithoutPgagMembershipsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.GagGroupUpdateToOneWithWhereWithoutPgagMembershipsInput, Prisma.GagGroupUpdateWithoutPgagMembershipsInput>, Prisma.GagGroupUncheckedUpdateWithoutPgagMembershipsInput>
 }
 
+export type GagGroupCreateNestedOneWithoutRegistrationSessionInput = {
+  create?: Prisma.XOR<Prisma.GagGroupCreateWithoutRegistrationSessionInput, Prisma.GagGroupUncheckedCreateWithoutRegistrationSessionInput>
+  connectOrCreate?: Prisma.GagGroupCreateOrConnectWithoutRegistrationSessionInput
+  connect?: Prisma.GagGroupWhereUniqueInput
+}
+
+export type GagGroupUpdateOneWithoutRegistrationSessionNestedInput = {
+  create?: Prisma.XOR<Prisma.GagGroupCreateWithoutRegistrationSessionInput, Prisma.GagGroupUncheckedCreateWithoutRegistrationSessionInput>
+  connectOrCreate?: Prisma.GagGroupCreateOrConnectWithoutRegistrationSessionInput
+  upsert?: Prisma.GagGroupUpsertWithoutRegistrationSessionInput
+  disconnect?: Prisma.GagGroupWhereInput | boolean
+  delete?: Prisma.GagGroupWhereInput | boolean
+  connect?: Prisma.GagGroupWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.GagGroupUpdateToOneWithWhereWithoutRegistrationSessionInput, Prisma.GagGroupUpdateWithoutRegistrationSessionInput>, Prisma.GagGroupUncheckedUpdateWithoutRegistrationSessionInput>
+}
+
 export type GagGroupCreateWithoutReportsInput = {
   id?: string
   sourceKey?: string | null
@@ -787,6 +810,7 @@ export type GagGroupCreateWithoutReportsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   pgagMemberships?: Prisma.PgagMembershipCreateNestedManyWithoutGagGroupInput
+  registrationSession?: Prisma.EducationSessionCreateNestedOneWithoutGagGroupInput
 }
 
 export type GagGroupUncheckedCreateWithoutReportsInput = {
@@ -811,6 +835,7 @@ export type GagGroupUncheckedCreateWithoutReportsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   pgagMemberships?: Prisma.PgagMembershipUncheckedCreateNestedManyWithoutGagGroupInput
+  registrationSession?: Prisma.EducationSessionUncheckedCreateNestedOneWithoutGagGroupInput
 }
 
 export type GagGroupCreateOrConnectWithoutReportsInput = {
@@ -851,6 +876,7 @@ export type GagGroupUpdateWithoutReportsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pgagMemberships?: Prisma.PgagMembershipUpdateManyWithoutGagGroupNestedInput
+  registrationSession?: Prisma.EducationSessionUpdateOneWithoutGagGroupNestedInput
 }
 
 export type GagGroupUncheckedUpdateWithoutReportsInput = {
@@ -875,6 +901,7 @@ export type GagGroupUncheckedUpdateWithoutReportsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pgagMemberships?: Prisma.PgagMembershipUncheckedUpdateManyWithoutGagGroupNestedInput
+  registrationSession?: Prisma.EducationSessionUncheckedUpdateOneWithoutGagGroupNestedInput
 }
 
 export type GagGroupCreateWithoutPgagMembershipsInput = {
@@ -899,6 +926,7 @@ export type GagGroupCreateWithoutPgagMembershipsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   reports?: Prisma.GagQuarterReportCreateNestedManyWithoutGagGroupInput
+  registrationSession?: Prisma.EducationSessionCreateNestedOneWithoutGagGroupInput
 }
 
 export type GagGroupUncheckedCreateWithoutPgagMembershipsInput = {
@@ -923,6 +951,7 @@ export type GagGroupUncheckedCreateWithoutPgagMembershipsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   reports?: Prisma.GagQuarterReportUncheckedCreateNestedManyWithoutGagGroupInput
+  registrationSession?: Prisma.EducationSessionUncheckedCreateNestedOneWithoutGagGroupInput
 }
 
 export type GagGroupCreateOrConnectWithoutPgagMembershipsInput = {
@@ -963,6 +992,7 @@ export type GagGroupUpdateWithoutPgagMembershipsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reports?: Prisma.GagQuarterReportUpdateManyWithoutGagGroupNestedInput
+  registrationSession?: Prisma.EducationSessionUpdateOneWithoutGagGroupNestedInput
 }
 
 export type GagGroupUncheckedUpdateWithoutPgagMembershipsInput = {
@@ -987,6 +1017,123 @@ export type GagGroupUncheckedUpdateWithoutPgagMembershipsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reports?: Prisma.GagQuarterReportUncheckedUpdateManyWithoutGagGroupNestedInput
+  registrationSession?: Prisma.EducationSessionUncheckedUpdateOneWithoutGagGroupNestedInput
+}
+
+export type GagGroupCreateWithoutRegistrationSessionInput = {
+  id?: string
+  sourceKey?: string | null
+  name: string
+  municipality: string
+  community?: string | null
+  meetingDay?: string | null
+  meetingTime?: string | null
+  startedAt?: Date | string | null
+  lifeYears?: string | null
+  womenCount?: number | null
+  girlsCount?: number | null
+  boysCount?: number | null
+  weeklySavingsQuota?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  representatives?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  volunteer?: string | null
+  status?: $Enums.GroupStatus
+  createdById: string
+  assignedUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  reports?: Prisma.GagQuarterReportCreateNestedManyWithoutGagGroupInput
+  pgagMemberships?: Prisma.PgagMembershipCreateNestedManyWithoutGagGroupInput
+}
+
+export type GagGroupUncheckedCreateWithoutRegistrationSessionInput = {
+  id?: string
+  sourceKey?: string | null
+  name: string
+  municipality: string
+  community?: string | null
+  meetingDay?: string | null
+  meetingTime?: string | null
+  startedAt?: Date | string | null
+  lifeYears?: string | null
+  womenCount?: number | null
+  girlsCount?: number | null
+  boysCount?: number | null
+  weeklySavingsQuota?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  representatives?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  volunteer?: string | null
+  status?: $Enums.GroupStatus
+  createdById: string
+  assignedUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  reports?: Prisma.GagQuarterReportUncheckedCreateNestedManyWithoutGagGroupInput
+  pgagMemberships?: Prisma.PgagMembershipUncheckedCreateNestedManyWithoutGagGroupInput
+}
+
+export type GagGroupCreateOrConnectWithoutRegistrationSessionInput = {
+  where: Prisma.GagGroupWhereUniqueInput
+  create: Prisma.XOR<Prisma.GagGroupCreateWithoutRegistrationSessionInput, Prisma.GagGroupUncheckedCreateWithoutRegistrationSessionInput>
+}
+
+export type GagGroupUpsertWithoutRegistrationSessionInput = {
+  update: Prisma.XOR<Prisma.GagGroupUpdateWithoutRegistrationSessionInput, Prisma.GagGroupUncheckedUpdateWithoutRegistrationSessionInput>
+  create: Prisma.XOR<Prisma.GagGroupCreateWithoutRegistrationSessionInput, Prisma.GagGroupUncheckedCreateWithoutRegistrationSessionInput>
+  where?: Prisma.GagGroupWhereInput
+}
+
+export type GagGroupUpdateToOneWithWhereWithoutRegistrationSessionInput = {
+  where?: Prisma.GagGroupWhereInput
+  data: Prisma.XOR<Prisma.GagGroupUpdateWithoutRegistrationSessionInput, Prisma.GagGroupUncheckedUpdateWithoutRegistrationSessionInput>
+}
+
+export type GagGroupUpdateWithoutRegistrationSessionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  municipality?: Prisma.StringFieldUpdateOperationsInput | string
+  community?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingDay?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lifeYears?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  womenCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  girlsCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  boysCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  weeklySavingsQuota?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  representatives?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  volunteer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumGroupStatusFieldUpdateOperationsInput | $Enums.GroupStatus
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reports?: Prisma.GagQuarterReportUpdateManyWithoutGagGroupNestedInput
+  pgagMemberships?: Prisma.PgagMembershipUpdateManyWithoutGagGroupNestedInput
+}
+
+export type GagGroupUncheckedUpdateWithoutRegistrationSessionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  municipality?: Prisma.StringFieldUpdateOperationsInput | string
+  community?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingDay?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  meetingTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lifeYears?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  womenCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  girlsCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  boysCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  weeklySavingsQuota?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  representatives?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  volunteer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumGroupStatusFieldUpdateOperationsInput | $Enums.GroupStatus
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reports?: Prisma.GagQuarterReportUncheckedUpdateManyWithoutGagGroupNestedInput
+  pgagMemberships?: Prisma.PgagMembershipUncheckedUpdateManyWithoutGagGroupNestedInput
 }
 
 
@@ -1052,6 +1199,7 @@ export type GagGroupSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   updatedAt?: boolean
   reports?: boolean | Prisma.GagGroup$reportsArgs<ExtArgs>
   pgagMemberships?: boolean | Prisma.GagGroup$pgagMembershipsArgs<ExtArgs>
+  registrationSession?: boolean | Prisma.GagGroup$registrationSessionArgs<ExtArgs>
   _count?: boolean | Prisma.GagGroupCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["gagGroup"]>
 
@@ -1128,6 +1276,7 @@ export type GagGroupOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs =
 export type GagGroupInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   reports?: boolean | Prisma.GagGroup$reportsArgs<ExtArgs>
   pgagMemberships?: boolean | Prisma.GagGroup$pgagMembershipsArgs<ExtArgs>
+  registrationSession?: boolean | Prisma.GagGroup$registrationSessionArgs<ExtArgs>
   _count?: boolean | Prisma.GagGroupCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type GagGroupIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1138,6 +1287,7 @@ export type $GagGroupPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   objects: {
     reports: Prisma.$GagQuarterReportPayload<ExtArgs>[]
     pgagMemberships: Prisma.$PgagMembershipPayload<ExtArgs>[]
+    registrationSession: Prisma.$EducationSessionPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1556,6 +1706,7 @@ export interface Prisma__GagGroupClient<T, Null = never, ExtArgs extends runtime
   readonly [Symbol.toStringTag]: "PrismaPromise"
   reports<T extends Prisma.GagGroup$reportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GagGroup$reportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GagQuarterReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pgagMemberships<T extends Prisma.GagGroup$pgagMembershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GagGroup$pgagMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PgagMembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  registrationSession<T extends Prisma.GagGroup$registrationSessionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.GagGroup$registrationSessionArgs<ExtArgs>>): Prisma.Prisma__EducationSessionClient<runtime.Types.Result.GetResult<Prisma.$EducationSessionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2043,6 +2194,25 @@ export type GagGroup$pgagMembershipsArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.PgagMembershipScalarFieldEnum | Prisma.PgagMembershipScalarFieldEnum[]
+}
+
+/**
+ * GagGroup.registrationSession
+ */
+export type GagGroup$registrationSessionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EducationSession
+   */
+  select?: Prisma.EducationSessionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EducationSession
+   */
+  omit?: Prisma.EducationSessionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EducationSessionInclude<ExtArgs> | null
+  where?: Prisma.EducationSessionWhereInput
 }
 
 /**

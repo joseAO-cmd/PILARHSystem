@@ -1,260 +1,114 @@
 import { BadRequestException, ForbiddenException, Injectable, OnModuleInit, UnauthorizedException } from "@nestjs/common";
-import { createHash, randomBytes } from "node:crypto";
-import { ProgramArea, UserRole } from "../../generated/prisma/client.js";
-import { loadApiEnvironment } from "../../config/environment.js";
-import { PrismaService } from "../../infrastructure/database/prisma.service.js";
-import { PsdelPrismaService } from "../../infrastructure/database/psdel-prisma.service.js";
-import { PasswordResetMailerService } from "./password-reset-mailer.service.js";
-import { PasswordHasherService } from "./password-hasher.service.js";
-import { sessionCookieValue } from "./session-cookie.js";
-import type { AuthenticatedPrincipal, AuthenticatedRequest } from "./auth.types.js";
+import { AuthPasswordHasher, AuthSettings, AuthStore, RecoveryMailer } from "./auth-store.js";
+import { isSessionToken, newSessionToken, newToken, sessionTokenArea, tokenDigest } from "./session.service.js";
+import { publicUser, type AuthenticatedPrincipal, type AuthenticatedSession } from "./auth.types.js";
 
+type Area = AuthenticatedPrincipal["area"];
 const RESET_TOKEN_TTL_MS = 30 * 60 * 1000;
 const SAFE_CREDENTIAL_ERROR = "El correo o la contraseña no son correctos.";
-
-type AuthUser = {
-  id: string; email: string; passwordHash: string; role: UserRole; area: ProgramArea; isActive: boolean;
-  mustChangePassword: boolean; credentialVersion: number; resetVersion: number;
-};
-type ResetToken = { id: string; userId: string; tokenHash: string; generation: number; expiresAt: Date; usedAt: Date | null; user: AuthUser };
-
-function digest(value: string): string { return createHash("sha256").update(value).digest("hex"); }
-function normalizeEmail(value: string): string { return value.trim().normalize("NFC").toLowerCase(); }
-
-function accountView(user: Pick<AuthUser, "id" | "email" | "role" | "area" | "mustChangePassword">) {
-  return { id: user.id, email: user.email, role: user.role, area: user.area, mustChangePassword: user.mustChangePassword };
-}
+const INVALID_RESET = "El enlace venció o ya fue utilizado. Solicita uno nuevo.";
+const normalizeEmail = (value: string) => value.trim().normalize("NFC").toLowerCase();
+const managesPassword = (role: AuthenticatedPrincipal["role"]) => role === "administrador" || role === "administrador_general";
 
 @Injectable()
 export class AuthService implements OnModuleInit {
   private dummyPasswordHash = "";
 
   constructor(
-    private readonly prisma: PrismaService,
-    private readonly psdel: PsdelPrismaService,
-    private readonly passwordHasher: PasswordHasherService,
-    private readonly mailer: PasswordResetMailerService,
+    private readonly store: AuthStore,
+    private readonly hasher: AuthPasswordHasher,
+    private readonly mailer: RecoveryMailer,
+    private readonly settings: AuthSettings,
   ) {}
 
   async onModuleInit(): Promise<void> {
-    this.dummyPasswordHash = await this.passwordHasher.hash(randomBytes(32).toString("base64url"));
+    this.dummyPasswordHash = await this.hasher.hash(newToken());
   }
 
-  async login(area: ProgramArea, emailValue: string, password: string, request: AuthenticatedRequest) {
-    const email = normalizeEmail(emailValue);
-    const user = area === ProgramArea.CADE
-      ? await this.prisma.user.findUnique({ where: { email } }).then((row) => row ? this.asCadeUser(row) : null)
-      : process.env.PSDEL_DATABASE_URL
-        ? await this.psdel.user.findUnique({ where: { email } }).then((row) => row ? this.asPsdelUser(row) : null)
-        : null;
-    const valid = await this.passwordHasher.verify(user?.passwordHash ?? this.dummyPasswordHash, password);
+  private async findAccount(area: Area, email: string) {
+    const generalEmail = normalizeEmail(this.settings.generalAdminEmail);
+    if (area === "CADE") return this.store.findByEmail("CADE", email);
+    if (email === generalEmail) {
+      const general = await this.store.findByEmail("CADE", email);
+      return general?.role === "administrador_general" ? general : null;
+    }
+    const regional = await this.store.findByEmail("PSDEL", email);
+    if (regional) return regional;
+    const general = await this.store.findByEmail("CADE", email).catch(() => null);
+    return general?.role === "administrador_general" ? general : null;
+  }
+
+  async login(area: Area, emailValue: string, password: string, oldToken?: string) {
+    const user = await this.findAccount(area, normalizeEmail(emailValue));
+    const valid = await this.hasher.verify(user?.passwordHash ?? this.dummyPasswordHash, password);
     if (!user || !valid || !user.isActive) {
-      if (user) await this.recordSecurityEvent(area, user.id, "login_failed");
+      if (user) await this.store.recordSecurityEvent(user.area, user.id, "login_failed");
       throw new UnauthorizedException(SAFE_CREDENTIAL_ERROR);
     }
-
-    const oldToken = sessionCookieValue(request.headers.cookie);
-    if (oldToken && /^[A-Za-z0-9_-]{43}$/.test(oldToken)) await this.removeSessionFromConfiguredStores(digest(oldToken));
-    const token = randomBytes(32).toString("base64url");
-    const id = digest(token);
-    const now = new Date();
-    const expiresAt = new Date(now.getTime() + loadApiEnvironment().sessionAbsoluteHours * 60 * 60 * 1000);
-    if (area === ProgramArea.CADE) {
-      await this.prisma.$transaction([
-        this.prisma.userSession.create({ data: { id, userId: user.id, credentialVersion: user.credentialVersion, expiresAt, lastSeenAt: now } }),
-        this.prisma.securityEvent.create({ data: { userId: user.id, event: "login_succeeded" } }),
-      ]);
-    } else {
-      this.psdel.assertConfigured();
-      await this.psdel.$transaction([
-        this.psdel.userSession.create({ data: { id, userId: user.id, credentialVersion: user.credentialVersion, expiresAt, lastSeenAt: now } }),
-        this.psdel.securityEvent.create({ data: { userId: user.id, event: "login_succeeded" } }),
-      ]);
+    if (oldToken && isSessionToken(oldToken)) {
+      const oldArea = sessionTokenArea(oldToken);
+      const areas = this.store.areas().filter(candidate => !oldArea || candidate === oldArea);
+      await Promise.allSettled(areas.map(candidate => this.store.deleteSession(candidate, tokenDigest(oldToken))));
     }
-    return { token, maxAge: expiresAt.getTime() - now.getTime(), user: accountView(user) };
+    const { token, now, expiresAt, maxAge } = this.issueSession(user.area);
+    await this.store.createSession(user, tokenDigest(token), expiresAt, now);
+    return { token, maxAge, user: publicUser(user) };
   }
 
-  async logout(request: AuthenticatedRequest): Promise<void> {
-    const id = request.authSession?.id;
-    const userId = request.auth?.id;
-    const area = request.auth?.area;
-    if (!id || !userId || !area) return;
-    if (area === ProgramArea.CADE) {
-      await this.prisma.$transaction([
-        this.prisma.userSession.deleteMany({ where: { id } }),
-        this.prisma.securityEvent.create({ data: { userId, event: "logout" } }),
-      ]);
-    } else {
-      await this.psdel.$transaction([
-        this.psdel.userSession.deleteMany({ where: { id } }),
-        this.psdel.securityEvent.create({ data: { userId, event: "logout" } }),
-      ]);
-    }
+  async logout(principal?: AuthenticatedPrincipal, session?: AuthenticatedSession): Promise<void> {
+    if (principal && session) await this.store.logout(principal.area, principal.id, session.id);
   }
 
-  getCurrentUser(principal: AuthenticatedPrincipal) { return accountView(principal); }
+  getCurrentUser(principal: AuthenticatedPrincipal) { return publicUser(principal); }
 
-  async changePassword(principal: AuthenticatedPrincipal, _request: AuthenticatedRequest, currentPassword: string, newPassword: string, requireTemporaryChange: boolean) {
-    const user = await this.findUser(principal.area, principal.id);
+  async updateProfile(principal: AuthenticatedPrincipal, displayName: string) {
+    if (principal.role !== "administrador_general") throw new ForbiddenException();
+    const user = await this.store.findUser(principal.area, principal.id);
+    if (!user || user.credentialVersion !== principal.credentialVersion) throw new UnauthorizedException();
+    const updated = await this.store.updateProfile(user, displayName);
+    if (!updated) throw new UnauthorizedException();
+    return publicUser(updated);
+  }
+
+  async changePassword(principal: AuthenticatedPrincipal, currentPassword: string, newPassword: string, temporary: boolean) {
+    const user = await this.store.findUser(principal.area, principal.id);
     if (!user || !user.isActive || user.credentialVersion !== principal.credentialVersion) throw new UnauthorizedException("La sesión no es válida o venció.");
-    if (requireTemporaryChange !== user.mustChangePassword) throw new ForbiddenException("No se puede completar este cambio desde el estado actual de la cuenta.");
-    if (!await this.passwordHasher.verify(user.passwordHash, currentPassword)) throw new UnauthorizedException("No se pudo validar la contraseña actual.");
-    if (await this.passwordHasher.verify(user.passwordHash, newPassword)) throw new BadRequestException("La contraseña nueva debe ser distinta de la actual.");
+    if (temporary !== user.mustChangePassword || (!temporary && !managesPassword(user.role))) throw new ForbiddenException("No se puede completar este cambio desde el estado actual de la cuenta.");
+    if (!await this.hasher.verify(user.passwordHash, currentPassword)) throw new UnauthorizedException("No se pudo validar la contraseña actual.");
+    if (await this.hasher.verify(user.passwordHash, newPassword)) throw new BadRequestException("La contraseña nueva debe ser distinta de la actual.");
 
-    const newHash = await this.passwordHasher.hash(newPassword);
-    const now = new Date();
-    const token = randomBytes(32).toString("base64url");
-    const sessionId = digest(token);
-    const expiresAt = new Date(now.getTime() + loadApiEnvironment().sessionAbsoluteHours * 60 * 60 * 1000);
-    const updated = principal.area === ProgramArea.CADE
-      ? await this.changeCadePassword(user, newHash, principal.credentialVersion, sessionId, expiresAt, now, requireTemporaryChange)
-      : await this.changePsdelPassword(user, newHash, principal.credentialVersion, sessionId, expiresAt, now, requireTemporaryChange);
-    return { token, maxAge: expiresAt.getTime() - now.getTime(), user: accountView(updated) };
+    const { token, now, expiresAt, maxAge } = this.issueSession(user.area);
+    const updated = await this.store.changePassword(user, await this.hasher.hash(newPassword), principal.credentialVersion, tokenDigest(token), expiresAt, now, temporary);
+    return { token, maxAge, user: publicUser(updated) };
   }
 
-  async requestPasswordReset(area: ProgramArea, emailValue: string): Promise<void> {
-    const email = normalizeEmail(emailValue);
-    const user = area === ProgramArea.CADE
-      ? await this.prisma.user.findUnique({ where: { email } }).then((row) => row ? this.asCadeUser(row) : null)
-      : process.env.PSDEL_DATABASE_URL
-        ? await this.psdel.user.findUnique({ where: { email } }).then((row) => row ? this.asPsdelUser(row) : null)
-        : null;
-    if (!user?.isActive || user.role !== UserRole.administrador || !this.mailer.isAvailableFor(user.area)) return;
-
-    const token = randomBytes(32).toString("base64url");
-    const tokenHash = digest(token);
-    const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MS);
-    const freshVersion = area === ProgramArea.CADE
-      ? await this.requestCadeReset(user.id, tokenHash, expiresAt)
-      : await this.requestPsdelReset(user.id, tokenHash, expiresAt);
-    if (!freshVersion) return;
-    void this.mailer.sendPasswordReset(area, token).catch(async () => {
-      if (area === ProgramArea.CADE) await this.prisma.passwordResetToken.deleteMany({ where: { tokenHash, usedAt: null } }).catch(() => undefined);
-      else await this.psdel.passwordResetToken.deleteMany({ where: { tokenHash, usedAt: null } }).catch(() => undefined);
-    });
+  async requestPasswordReset(area: Area, emailValue: string): Promise<void> {
+    const user = await this.findAccount(area, normalizeEmail(emailValue));
+    if (!user?.isActive || !managesPassword(user.role)) return;
+    const mailbox = user.role === "administrador_general" ? "GENERAL" : user.area;
+    if (!this.mailer.isAvailableFor(mailbox)) return;
+    const token = newToken();
+    const hash = tokenDigest(token);
+    await this.store.requestReset(user, hash, new Date(Date.now() + RESET_TOKEN_TTL_MS));
+    void this.mailer.sendPasswordReset(mailbox, token).catch(() => this.store.deleteReset(user.area, hash).catch(() => undefined));
   }
 
   async completePasswordReset(token: string, newPassword: string): Promise<void> {
     const now = new Date();
-    const tokenHash = digest(token);
-    const cade = await this.prisma.passwordResetToken.findUnique({ where: { tokenHash }, include: { user: true } });
-    const psdel = !cade && process.env.PSDEL_DATABASE_URL
-      ? await this.psdel.passwordResetToken.findUnique({ where: { tokenHash }, include: { user: true } })
-      : null;
-    const reset = cade ? this.asCadeReset(cade) : psdel ? this.asPsdelReset(psdel) : null;
-    if (!reset || reset.usedAt || reset.expiresAt <= now || !reset.user.isActive || reset.user.role !== UserRole.administrador || reset.generation !== reset.user.resetVersion) {
-      throw new BadRequestException("El enlace venció o ya fue utilizado. Solicita uno nuevo.");
+    const hash = tokenDigest(token);
+    const results = await Promise.allSettled(this.store.areas().map(area => this.store.findReset(area, hash)));
+    const reset = results.flatMap(result => result.status === "fulfilled" && result.value ? [result.value] : [])[0];
+    if (!reset || reset.usedAt || reset.expiresAt <= now || !reset.user.isActive || !managesPassword(reset.user.role) || reset.generation !== reset.user.resetVersion) {
+      throw new BadRequestException(INVALID_RESET);
     }
-    if (await this.passwordHasher.verify(reset.user.passwordHash, newPassword)) throw new BadRequestException("La contraseña nueva debe ser distinta de la actual.");
-    const passwordHash = await this.passwordHasher.hash(newPassword);
-    if (reset.user.area === ProgramArea.CADE) await this.completeCadeReset(reset, passwordHash, now);
-    else await this.completePsdelReset(reset, passwordHash, now);
+    if (await this.hasher.verify(reset.user.passwordHash, newPassword)) throw new BadRequestException("La contraseña nueva debe ser distinta de la actual.");
+    await this.store.completeReset(reset, await this.hasher.hash(newPassword), now);
   }
 
-  private async findUser(area: ProgramArea, id: string): Promise<AuthUser | null> {
-    if (area === ProgramArea.CADE) {
-      const user = await this.prisma.user.findUnique({ where: { id } });
-      return user ? this.asCadeUser(user) : null;
-    }
-    const user = await this.psdel.user.findUnique({ where: { id } });
-    return user ? this.asPsdelUser(user) : null;
-  }
-
-  private async recordSecurityEvent(area: ProgramArea, userId: string | undefined, event: string): Promise<void> {
-    if (area === ProgramArea.CADE) await this.prisma.securityEvent.create({ data: { userId, event } });
-    else if (process.env.PSDEL_DATABASE_URL) await this.psdel.securityEvent.create({ data: { userId, event } });
-  }
-
-  private async removeSessionFromConfiguredStores(id: string): Promise<void> {
-    const cade = await this.prisma.userSession.deleteMany({ where: { id } });
-    if (!cade.count && process.env.PSDEL_DATABASE_URL) {
-      try { await this.psdel.userSession.deleteMany({ where: { id } }); } catch { /* A PSDEL outage does not interrupt a CADE login. */ }
-    }
-  }
-
-  private async changeCadePassword(user: AuthUser, passwordHash: string, credentialVersion: number, sessionId: string, expiresAt: Date, now: Date, requireTemporaryChange: boolean): Promise<AuthUser> {
-    return this.prisma.$transaction(async (tx) => {
-      const result = await tx.user.updateMany({ where: { id: user.id, isActive: true, credentialVersion, mustChangePassword: requireTemporaryChange }, data: { passwordHash, mustChangePassword: false, passwordChangedAt: now, credentialVersion: { increment: 1 }, resetVersion: { increment: 1 } } });
-      if (!result.count) throw new UnauthorizedException("La sesión no es válida o venció.");
-      const fresh = await tx.user.findUniqueOrThrow({ where: { id: user.id } });
-      await tx.userSession.deleteMany({ where: { userId: user.id } });
-      await tx.userSession.create({ data: { id: sessionId, userId: user.id, credentialVersion: fresh.credentialVersion, expiresAt, lastSeenAt: now } });
-      await tx.passwordResetToken.deleteMany({ where: { userId: user.id, usedAt: null } });
-      await tx.securityEvent.create({ data: { userId: user.id, event: "password_changed" } });
-      return this.asCadeUser(fresh);
-    });
-  }
-
-  private async changePsdelPassword(user: AuthUser, passwordHash: string, credentialVersion: number, sessionId: string, expiresAt: Date, now: Date, requireTemporaryChange: boolean): Promise<AuthUser> {
-    return this.psdel.$transaction(async (tx) => {
-      const result = await tx.user.updateMany({ where: { id: user.id, isActive: true, credentialVersion, mustChangePassword: requireTemporaryChange }, data: { passwordHash, mustChangePassword: false, passwordChangedAt: now, credentialVersion: { increment: 1 }, resetVersion: { increment: 1 } } });
-      if (!result.count) throw new UnauthorizedException("La sesión no es válida o venció.");
-      const fresh = await tx.user.findUniqueOrThrow({ where: { id: user.id } });
-      await tx.userSession.deleteMany({ where: { userId: user.id } });
-      await tx.userSession.create({ data: { id: sessionId, userId: user.id, credentialVersion: fresh.credentialVersion, expiresAt, lastSeenAt: now } });
-      await tx.passwordResetToken.deleteMany({ where: { userId: user.id, usedAt: null } });
-      await tx.securityEvent.create({ data: { userId: user.id, event: "password_changed" } });
-      return this.asPsdelUser(fresh);
-    });
-  }
-
-  private async requestCadeReset(userId: string, tokenHash: string, expiresAt: Date): Promise<number> {
-    return this.prisma.$transaction(async (tx) => {
-      const user = await tx.user.update({ where: { id: userId, isActive: true }, data: { resetVersion: { increment: 1 } }, select: { resetVersion: true } });
-      await tx.passwordResetToken.deleteMany({ where: { userId, usedAt: null } });
-      await tx.passwordResetToken.create({ data: { userId, tokenHash, generation: user.resetVersion, expiresAt } });
-      await tx.securityEvent.create({ data: { userId, event: "password_reset_requested" } });
-      return user.resetVersion;
-    });
-  }
-
-  private async requestPsdelReset(userId: string, tokenHash: string, expiresAt: Date): Promise<number> {
-    return this.psdel.$transaction(async (tx) => {
-      const user = await tx.user.update({ where: { id: userId, isActive: true }, data: { resetVersion: { increment: 1 } }, select: { resetVersion: true } });
-      await tx.passwordResetToken.deleteMany({ where: { userId, usedAt: null } });
-      await tx.passwordResetToken.create({ data: { userId, tokenHash, generation: user.resetVersion, expiresAt } });
-      await tx.securityEvent.create({ data: { userId, event: "password_reset_requested" } });
-      return user.resetVersion;
-    });
-  }
-
-  private async completeCadeReset(reset: ResetToken, passwordHash: string, now: Date): Promise<void> {
-    await this.prisma.$transaction(async (tx) => {
-      const consumed = await tx.passwordResetToken.updateMany({ where: { id: reset.id, userId: reset.userId, generation: reset.generation, usedAt: null, expiresAt: { gt: now } }, data: { usedAt: now } });
-      if (!consumed.count) throw new BadRequestException("El enlace venció o ya fue utilizado. Solicita uno nuevo.");
-      const changed = await tx.user.updateMany({ where: { id: reset.userId, isActive: true, resetVersion: reset.generation }, data: { passwordHash, mustChangePassword: false, passwordChangedAt: now, credentialVersion: { increment: 1 }, resetVersion: { increment: 1 } } });
-      if (!changed.count) throw new BadRequestException("El enlace venció o ya fue utilizado. Solicita uno nuevo.");
-      await tx.userSession.deleteMany({ where: { userId: reset.userId } });
-      await tx.passwordResetToken.deleteMany({ where: { userId: reset.userId, id: { not: reset.id } } });
-      await tx.securityEvent.create({ data: { userId: reset.userId, event: "password_reset_completed" } });
-    });
-  }
-
-  private async completePsdelReset(reset: ResetToken, passwordHash: string, now: Date): Promise<void> {
-    await this.psdel.$transaction(async (tx) => {
-      const consumed = await tx.passwordResetToken.updateMany({ where: { id: reset.id, userId: reset.userId, generation: reset.generation, usedAt: null, expiresAt: { gt: now } }, data: { usedAt: now } });
-      if (!consumed.count) throw new BadRequestException("El enlace venció o ya fue utilizado. Solicita uno nuevo.");
-      const changed = await tx.user.updateMany({ where: { id: reset.userId, isActive: true, resetVersion: reset.generation }, data: { passwordHash, mustChangePassword: false, passwordChangedAt: now, credentialVersion: { increment: 1 }, resetVersion: { increment: 1 } } });
-      if (!changed.count) throw new BadRequestException("El enlace venció o ya fue utilizado. Solicita uno nuevo.");
-      await tx.userSession.deleteMany({ where: { userId: reset.userId } });
-      await tx.passwordResetToken.deleteMany({ where: { userId: reset.userId, id: { not: reset.id } } });
-      await tx.securityEvent.create({ data: { userId: reset.userId, event: "password_reset_completed" } });
-    });
-  }
-
-  private asCadeUser<T extends { id: string; email: string; passwordHash: string; role: UserRole; area: ProgramArea; isActive: boolean; mustChangePassword: boolean; credentialVersion: number; resetVersion: number }>(user: T): AuthUser {
-    return { ...user, area: ProgramArea.CADE };
-  }
-
-  private asPsdelUser<T extends { id: string; email: string; passwordHash: string; role: string; isActive: boolean; mustChangePassword: boolean; credentialVersion: number; resetVersion: number }>(user: T): AuthUser {
-    return { ...user, role: user.role as UserRole, area: ProgramArea.PSDEL };
-  }
-
-  private asCadeReset<T extends { id: string; userId: string; tokenHash: string; generation: number; expiresAt: Date; usedAt: Date | null; user: Parameters<AuthService["asCadeUser"]>[0] }>(reset: T): ResetToken {
-    return { id: reset.id, userId: reset.userId, tokenHash: reset.tokenHash, generation: reset.generation, expiresAt: reset.expiresAt, usedAt: reset.usedAt, user: this.asCadeUser(reset.user) };
-  }
-
-  private asPsdelReset<T extends { id: string; userId: string; tokenHash: string; generation: number; expiresAt: Date; usedAt: Date | null; user: Parameters<AuthService["asPsdelUser"]>[0] }>(reset: T): ResetToken {
-    return { id: reset.id, userId: reset.userId, tokenHash: reset.tokenHash, generation: reset.generation, expiresAt: reset.expiresAt, usedAt: reset.usedAt, user: this.asPsdelUser(reset.user) };
+  private issueSession(area: Area) {
+    const token = newSessionToken(area);
+    const now = new Date();
+    const maxAge = this.settings.sessionLifetimeMs;
+    return { token, now, expiresAt: new Date(now.getTime() + maxAge), maxAge };
   }
 }

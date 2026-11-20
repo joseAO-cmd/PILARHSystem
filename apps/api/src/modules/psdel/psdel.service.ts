@@ -1,388 +1,358 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
-import { createReadStream } from "node:fs";
-import { mkdir, unlink, writeFile } from "node:fs/promises";
-import { extname, join, resolve } from "node:path";
-import { randomUUID } from "node:crypto";
-import { ProgramArea, UserRole } from "../../generated/prisma/client.js";
-import { ProgramArea as PsdelArea, Prisma, UserRole as PsdelUserRole } from "../../generated/psdel/client.js";
+import { ProgramArea, Prisma, UserRole } from "../../generated/psdel/client.js";
 import { PsdelPrismaService } from "../../infrastructure/database/psdel-prisma.service.js";
 import type { AuthenticatedPrincipal } from "../auth/auth.types.js";
-import { detectFile, safeOriginalName, type EvidenceUpload, MAX_EVIDENCE_SIZE } from "../registry/evidences/evidences.service.js";
-import type { CreateAttendanceDto, CreateEducationParticipantDto, CreateEducationSessionDto, CreateGagDto, CreatePgagDto, CreatePgagMembershipDto, CreateQuarterReportDto, CreateRetiredGroupDto, ListPsdelQueryDto } from "./psdel.dto.js";
+import type { CreateAttendanceDto, CreateEducationParticipantDto, CreateEducationSessionDto, ListPsdelQueryDto, RegisterPsdelParticipantDto } from "./psdel.dto.js";
+import { PsdelGroupsService } from "./psdel-groups.service.js";
+import { PsdelRecordAccessService } from "./psdel-record-access.service.js";
+
+type PsdelSource = NonNullable<ListPsdelQueryDto["source"]>;
+
+function participantSource(source?: PsdelSource): Prisma.EducationParticipantWhereInput {
+  if (!source) return {};
+  const linked = { attendances: { some: { session: { registrationSource: source } } } };
+  // Standalone participants are created by the financial education endpoint.
+  return source === "gag" ? linked : { OR: [linked, { attendances: { none: {} } }] };
+}
 
 @Injectable()
 export class PsdelService {
-  constructor(private readonly psdel: PsdelPrismaService) {}
-  private readonly evidenceRoot = resolve(process.env.PSDEL_EVIDENCE_STORAGE_PATH || join(process.cwd(), "private", "psdel-evidence"));
+  constructor(
+    private readonly psdel: PsdelPrismaService,
+    private readonly access: PsdelRecordAccessService,
+    private readonly groups: PsdelGroupsService,
+  ) {}
 
-  private assertArea(principal: AuthenticatedPrincipal): void {
-    this.psdel.assertConfigured();
-    if (principal.area !== ProgramArea.PSDEL) throw new ForbiddenException("Este módulo sólo está disponible para cuentas PSDEL.");
+  private consultationModule(principal: AuthenticatedPrincipal, requested?: PsdelSource): PsdelSource | undefined {
+    this.access.assertArea(principal);
+    if (requested) this.access.assertModule(principal, requested);
+    if (principal.role === UserRole.administrador) return requested;
+    const source = principal.psdelModule;
+    if (!source || source === "rse") throw new ForbiddenException("Tu cuenta todavía no tiene un módulo PSDEL asignado.");
+    return source;
+  }
+
+  private sessionScope(principal: AuthenticatedPrincipal, write = false, requested?: PsdelSource, dashboard = false): Prisma.EducationSessionWhereInput {
+    if (principal.generalAnalysis && dashboard && !write) return requested ? { registrationSource: requested } : {};
+    if (principal.generalAnalysis && (write || requested === "gag")) throw new ForbiddenException("Esta consulta corresponde a los reportes de Educación Financiera.");
+    if (principal.generalAnalysis) return { registrationSource: "education" };
+    const source = this.consultationModule(principal, requested);
+    return { ...(source ? { registrationSource: source } : {}), ...(write ? this.access.scope(principal) : {}) };
+  }
+
+  participantsWhere(principal: AuthenticatedPrincipal, query: ListPsdelQueryDto): Prisma.EducationParticipantWhereInput {
+    const search = query.search.trim();
+    return { AND: [
+      { archivedAt: null },
+      participantSource(this.consultationModule(principal, query.source)),
+      ...(search ? [{ OR: [{ fullName: { contains: search, mode: "insensitive" as const } }, { location: { contains: search, mode: "insensitive" as const } }] }] : []),
+    ] };
   }
 
   private owned(principal: AuthenticatedPrincipal) {
-    return { OR: [{ createdById: principal.id }, { assignedUserId: principal.id }] };
+    return { createdById: principal.id };
   }
 
-  private scope(principal: AuthenticatedPrincipal) {
-    return principal.role === UserRole.administrador ? {} : this.owned(principal);
+  private assertCoordinator(principal: AuthenticatedPrincipal) {
+    this.access.assertArea(principal);
+    if (principal.role !== UserRole.administrador) throw new ForbiddenException("Este módulo requiere el rol de coordinador PSDEL.");
+  }
+
+  async suggestParticipants(principal: AuthenticatedPrincipal, search: string) {
+    this.access.assertModule(principal, "education");
+    const name = search.trim();
+    if (name.length < 2) return [];
+    return this.psdel.educationParticipant.findMany({
+      where: { archivedAt: null, attendances: { none: { session: { registrationSource: { not: "education" } } } }, fullName: { contains: name, mode: "insensitive" } },
+      select: { id: true, fullName: true, gender: true, phone: true, location: true, economicActivity: true },
+      orderBy: [{ fullName: "asc" }, { id: "asc" }],
+      take: 8,
+    });
+  }
+
+  async registrationOptions(principal: AuthenticatedPrincipal) {
+    this.access.assertArea(principal);
+    const [periods, reports, projects] = await Promise.all([
+      (principal.generalAnalysis || this.access.canAccessModule(principal, "gag")) ? this.psdel.psdelPeriod.findMany({ select: { year: true, quarter: true, municipality: true, programLead: true, sponsor: true }, orderBy: [{ year: "desc" }, { quarter: "asc" }] }) : [],
+      (principal.generalAnalysis || this.access.canAccessModule(principal, "gag")) ? this.psdel.gagQuarterReport.findMany({ distinct: ["year", "quarter"], select: { year: true, quarter: true } }) : [],
+      this.access.canAccessModule(principal, "education") ? this.psdel.psdelProject.findMany({ orderBy: { name: "asc" } }) : [],
+    ]);
+    const existing = new Set(periods.map(({ year, quarter }) => `${year}:${quarter}`));
+    return { periods: [...periods, ...reports.filter(({ year, quarter }) => !existing.has(`${year}:${quarter}`))], projects };
+  }
+
+  async registerParticipant(principal: AuthenticatedPrincipal, input: RegisterPsdelParticipantDto) {
+    this.access.assertModule(principal, input.source);
+    if (!input.sessionId && !input.group?.title.trim()) {
+      throw new ConflictException(input.source === "education" ? "Ingresa el nombre de la actividad." : "Ingresa el nombre del grupo.");
+    }
+    if (input.source === "gag" && !input.sessionId && !input.pgag && !input.gag?.municipality.trim()) {
+      throw new ConflictException("Ingresa el municipio del GAG.");
+    }
+    const { fullName, gender, phone, location, economicActivity } = input.participant;
+    return this.psdel.$transaction(async (tx) => {
+      if (input.project && input.newProject || input.period && input.newPeriod) {
+        throw new ConflictException("Selecciona un registro existente o crea uno nuevo.");
+      }
+      const period = input.period ?? input.newPeriod;
+      const project = input.project || input.newProject;
+      if (input.source === "gag" && !period || input.source === "education" && !project) {
+        throw new ConflictException("Selecciona o registra el trimestre o proyecto correspondiente.");
+      }
+      if (input.source === "education" && project) {
+        if (input.newProject) await tx.psdelProject.upsert({ where: { name: project }, create: { name: project }, update: {} });
+        else if (!await tx.psdelProject.findUnique({ where: { name: project } })) throw new NotFoundException("No se encontró el proyecto.");
+      }
+      if (input.source === "gag" && period) {
+        const key = { year: period.year, quarter: period.quarter };
+        if (input.newPeriod) await tx.psdelPeriod.upsert({
+          where: { year_quarter: key }, create: period, update: {},
+        });
+        else {
+          const savedPeriod = await tx.psdelPeriod.findUnique({ where: { year_quarter: key }, select: { year: true } });
+          if (!savedPeriod && !await tx.gagQuarterReport.findFirst({ where: key, select: { id: true } })) {
+            throw new NotFoundException("No se encontró el trimestre.");
+          }
+          const edits = {
+            municipality: period.municipality ?? undefined,
+            programLead: period.programLead ?? undefined,
+            sponsor: period.sponsor ?? undefined,
+          };
+          if (Object.values(edits).some((value) => value !== undefined)) {
+            await tx.psdelPeriod.upsert({ where: { year_quarter: key }, create: { ...key, ...edits }, update: edits });
+          }
+        }
+      }
+      const details = { fullName, gender, phone, location, economicActivity };
+      let gagGroupId: string | undefined;
+      let pgagId: string | undefined;
+      if (input.gag && input.pgag) throw new ConflictException("Selecciona GAG o PGAG.");
+      if (!input.sessionId && input.source === "gag" && input.pgag) {
+        const { assignedUserId: _ignored, createdOn, representatives: _representatives, ...fields } = input.pgag;
+        const group = await tx.pgag.create({ data: {
+          ...fields, name: input.group!.title, createdOn: createdOn ? new Date(createdOn) : null,
+          representatives: [{ name: fullName, phone: phone || null }], createdById: principal.id,
+        }, select: { id: true } });
+        pgagId = group.id;
+        await this.access.audit(principal, "create", "pgag", group.id, tx);
+      }
+      if (!input.sessionId && input.source === "gag" && input.gag) {
+        const { assignedUserId: _ignored, representatives, startedAt, ...gag } = input.gag;
+        const record = await tx.gagGroup.create({ data: {
+          ...gag, name: input.group!.title, municipality: input.group!.municipality || gag.municipality,
+          community: input.group!.community, startedAt: startedAt ? new Date(startedAt) : undefined,
+          representatives: (representatives ?? [{ name: fullName, phone: phone || null }]) as Prisma.InputJsonValue, createdById: principal.id,
+        }, select: { id: true } });
+        gagGroupId = record.id;
+        await this.access.audit(principal, "create", "gag_group", record.id, tx);
+      }
+      const group = input.sessionId
+        ? await tx.educationSession.findFirst({ where: { id: input.sessionId, ...this.access.scope(principal), registrationSource: input.source, archivedAt: null } })
+        : await tx.educationSession.create({ data: {
+          title: input.group!.title, municipality: input.group!.municipality, community: input.group!.community,
+          heldAt: input.group!.heldAt ? new Date(input.group!.heldAt) : null,
+          gagGroupId, pgagId, registrationSource: input.source, projectName: input.source === "gag" ? "84031 GAG" : project ?? "Educación Financiera",
+          createdById: principal.id,
+        } });
+      if (!group) throw new NotFoundException("No se encontró el grupo autorizado.");
+      if (input.source === "education" && project && (group.projectName ?? "Educación Financiera") !== project) {
+        throw new ConflictException("La actividad seleccionada pertenece a otro proyecto.");
+      }
+      if (period && input.source === "gag" && group.gagGroupId) {
+        const key = { gagGroupId: group.gagGroupId, year: period.year, quarter: period.quarter };
+        if (input.quarterReport || !await tx.gagQuarterReport.findUnique({ where: { gagGroupId_year_quarter: key }, select: { id: true } })) {
+          await this.groups.saveQuarterReport(tx, principal, group.gagGroupId, { ...input.quarterReport, year: period.year, quarter: period.quarter });
+        }
+      }
+      if (period && input.source === "gag" && group.pgagId) {
+        const key = { pgagId: group.pgagId, year: period.year, quarter: period.quarter };
+        await tx.psdelPgagQuarter.upsert({
+          where: { pgagId_year_quarter: key },
+          create: { ...key, income: 0, expenses: 0, ...input.pgagReport }, update: input.pgagReport ?? {},
+        });
+        await this.access.audit(principal, "upsert", "pgag_quarter_report", group.pgagId, tx);
+      }
+      if (input.participantId && input.source !== "education") {
+        throw new ConflictException("La selección de participantes existentes está disponible en Educación Financiera.");
+      }
+      const person = input.participantId
+        ? await tx.educationParticipant.findFirst({
+          where: { id: input.participantId, archivedAt: null, attendances: { none: { session: { registrationSource: { not: "education" } } } } },
+          select: { id: true },
+        })
+        : await tx.educationParticipant.create({ data: { ...details, createdById: principal.id }, select: { id: true } });
+      if (!person) throw new NotFoundException("No se encontró la persona autorizada.");
+      const attendance = await tx.educationAttendance.upsert({
+        where: { sessionId_participantId: { sessionId: group.id, participantId: person.id } },
+        create: { sessionId: group.id, participantId: person.id, createdById: principal.id }, update: {}, select: { id: true },
+      });
+      await this.access.audit(principal, "register", "education_attendance", attendance.id, tx);
+      return { groupId: group.id };
+    });
+  }
+
+  async getSession(principal: AuthenticatedPrincipal, id: string) {
+    this.access.assertArea(principal);
+    const group = await this.psdel.educationSession.findFirst({ where: { id, ...this.sessionScope(principal), archivedAt: null }, include: {
+      gagGroup: { select: { representatives: true } },
+      pgag: { select: { representatives: true, memberships: { orderBy: { sourceGagName: "asc" }, select: { id: true, sourceGagName: true, representative: true, womenCount: true } } } },
+    } });
+    if (!group) throw new NotFoundException("No se encontró el grupo autorizado.");
+    return group;
+  }
+
+  async archiveRecord(principal: AuthenticatedPrincipal, type: "participant" | "session", id: string) {
+    this.assertCoordinator(principal);
+    return this.psdel.$transaction(async (tx) => {
+      const data = { archivedAt: new Date() };
+      const result = type === "participant"
+        ? await tx.educationParticipant.updateMany({ where: { id, archivedAt: null }, data })
+        : await tx.educationSession.updateMany({ where: { id, ...this.sessionScope(principal, true), archivedAt: null }, data });
+      if (!result.count) throw new NotFoundException("No se encontró el registro autorizado.");
+      await this.access.audit(principal, "archive", type === "participant" ? "education_participant" : "education_session", id, tx);
+      return { id };
+    });
   }
 
   async listAssignableUsers(principal: AuthenticatedPrincipal) {
-    this.assertArea(principal);
+    this.access.assertArea(principal);
     if (principal.role !== UserRole.administrador) throw new ForbiddenException("Sólo un administrador PSDEL puede asignar registros.");
-    return this.psdel.user.findMany({ where: { area: PsdelArea.PSDEL, role: PsdelUserRole.user, isActive: true }, select: { id: true, email: true }, orderBy: { email: "asc" } });
+    return this.psdel.user.findMany({ where: { area: ProgramArea.PSDEL, role: UserRole.user, isActive: true }, select: { id: true, email: true }, orderBy: { email: "asc" } });
   }
 
-  async summary(principal: AuthenticatedPrincipal) {
-    this.assertArea(principal);
-    const scope = this.scope(principal);
-    const [gags, pgags, retiredGroups, participants, sessions, quarterReports] = await Promise.all([
-      this.psdel.gagGroup.count({ where: scope }), this.psdel.pgag.count({ where: scope }),
-      this.psdel.retiredGroup.count({ where: scope }), this.psdel.educationParticipant.count({ where: scope }),
-      this.psdel.educationSession.count({ where: scope }),
-      this.psdel.gagQuarterReport.count({ where: { gagGroup: { is: scope } } }),
-    ]);
-    return { gags, pgags, retiredGroups, participants, sessions, quarterReports, generatedAt: new Date().toISOString() };
-  }
-
-  private async assertAssignable(principal: AuthenticatedPrincipal, assignedUserId?: string): Promise<string | null> {
-    if (principal.role !== UserRole.administrador) return principal.id;
-    if (!assignedUserId) return null;
-    const account = await this.psdel.user.findFirst({ where: { id: assignedUserId, area: PsdelArea.PSDEL, role: PsdelUserRole.user, isActive: true }, select: { id: true } });
-    if (!account) throw new ForbiddenException("Sólo puedes asignar registros a una cuenta PSDEL habilitada.");
-    return account.id;
-  }
-
-  async listGags(principal: AuthenticatedPrincipal, query: ListPsdelQueryDto) {
-    this.assertArea(principal);
+  private sessionWhere(principal: AuthenticatedPrincipal, query: ListPsdelQueryDto, dashboard = false): Prisma.EducationSessionWhereInput {
     const search = query.search.trim();
-    const where = { AND: [this.scope(principal), ...(search ? [{ OR: [{ name: { contains: search, mode: "insensitive" as const } }, { municipality: { contains: search, mode: "insensitive" as const } }] }] : [])] };
-    const groups = await this.psdel.gagGroup.findMany({ where, orderBy: [{ municipality: "asc" }, { name: "asc" }], take: 200, include: { _count: { select: { reports: true } } } });
-    return { items: groups, pageSize: 200 };
+    if (query.from && query.until && query.from.slice(0, 10) > query.until.slice(0, 10)) {
+      throw new ConflictException("La fecha inicial no puede ser posterior a la fecha final.");
+    }
+    return {
+      ...this.sessionScope(principal, false, query.source, dashboard), archivedAt: null,
+      ...(query.groupType === "pgag" ? { pgagId: { not: null } } : {}),
+      heldAt: query.from || query.until ? { gte: query.from ? new Date(query.from) : undefined, lte: query.until ? new Date(query.until) : undefined } : undefined,
+      AND: [
+        ...(query.project ? [query.project === "Educación Financiera"
+          ? { OR: [{ projectName: query.project }, { projectName: null, registrationSource: "education" }] }
+          : { projectName: query.project }] : []),
+        ...(search ? [{ OR: ["title", "municipality", "community", "projectName", "technician"].map((key) => ({ [key]: { contains: search, mode: "insensitive" } })) }] : []),
+      ],
+    };
   }
 
-  async createGag(principal: AuthenticatedPrincipal, input: CreateGagDto) {
-    this.assertArea(principal);
-    const assignedUserId = await this.assertAssignable(principal, input.assignedUserId);
-    const { assignedUserId: _ignored, representatives, ...fields } = input;
-    const item = await this.psdel.gagGroup.create({ data: { ...fields, representatives: representatives as Prisma.InputJsonValue | undefined, startedAt: input.startedAt ? new Date(input.startedAt) : undefined, createdById: principal.id, assignedUserId } });
-    await this.audit(principal, "create", "gag_group", item.id);
-    return item;
+  analysisSessionWhere(principal: AuthenticatedPrincipal, query: ListPsdelQueryDto) {
+    this.assertAnalysis(principal);
+    return this.sessionWhere(principal, query, true);
   }
 
-  async updateGag(principal: AuthenticatedPrincipal, id: string, input: CreateGagDto) {
-    this.assertArea(principal);
-    await this.findGag(principal, id);
-    const assignedUserId = await this.assertAssignable(principal, input.assignedUserId);
-    const { assignedUserId: _ignored, representatives, startedAt, ...fields } = input;
-    const item = await this.psdel.gagGroup.update({ where: { id }, data: { ...fields, representatives: representatives as Prisma.InputJsonValue | undefined, startedAt: startedAt ? new Date(startedAt) : null, assignedUserId } });
-    await this.audit(principal, "update", "gag_group", item.id);
-    return item;
+  assertAnalysis(principal: AuthenticatedPrincipal): void {
+    if (principal.generalAnalysis) this.access.assertArea(principal);
+    else this.assertCoordinator(principal);
   }
 
-  async createPgag(principal: AuthenticatedPrincipal, input: CreatePgagDto) {
-    this.assertArea(principal);
-    const assignedUserId = await this.assertAssignable(principal, input.assignedUserId);
-    const { assignedUserId: _ignored, createdOn, representatives, ...fields } = input;
-    const item = await this.psdel.pgag.create({ data: { ...fields, representatives: representatives as Prisma.InputJsonValue | undefined, createdOn: createdOn ? new Date(createdOn) : undefined, createdById: principal.id, assignedUserId } });
-    await this.audit(principal, "create", "pgag", item.id);
-    return item;
-  }
-
-  async updatePgag(principal: AuthenticatedPrincipal, id: string, input: CreatePgagDto) {
-    this.assertArea(principal);
-    const existing = await this.psdel.pgag.findFirst({ where: { id, ...this.scope(principal) }, select: { id: true } });
-    if (!existing) throw new NotFoundException("No se encontró la PGAG dentro de tus registros autorizados.");
-    const assignedUserId = await this.assertAssignable(principal, input.assignedUserId);
-    const { assignedUserId: _ignored, createdOn, representatives, ...fields } = input;
-    const item = await this.psdel.pgag.update({ where: { id }, data: { ...fields, representatives: representatives as Prisma.InputJsonValue | undefined, createdOn: createdOn ? new Date(createdOn) : null, assignedUserId } });
-    await this.audit(principal, "update", "pgag", item.id);
-    return item;
-  }
-
-  async addPgagMembership(principal: AuthenticatedPrincipal, pgagId: string, input: CreatePgagMembershipDto) {
-    this.assertArea(principal);
-    const pgag = await this.psdel.pgag.findFirst({ where: { id: pgagId, ...this.scope(principal) }, select: { id: true } });
-    if (!pgag) throw new NotFoundException("No se encontró la PGAG dentro de tus registros autorizados.");
-    const gagGroup = await this.psdel.gagGroup.findFirst({ where: { name: { equals: input.sourceGagName, mode: "insensitive" }, ...this.scope(principal) }, select: { id: true } });
-    const item = await this.psdel.pgagMembership.upsert({
-      where: { pgagId_sourceGagName: { pgagId, sourceGagName: input.sourceGagName } },
-      create: { pgagId, sourceGagName: input.sourceGagName, gagGroupId: gagGroup?.id, womenCount: input.womenCount, monthlyFee: input.monthlyFee, roleNotes: input.roleNotes, representative: input.representative, phone: input.phone },
-      update: { gagGroupId: gagGroup?.id, womenCount: input.womenCount, monthlyFee: input.monthlyFee, roleNotes: input.roleNotes, representative: input.representative, phone: input.phone },
+  async getParticipant(principal: AuthenticatedPrincipal, id: string) {
+    const person = await this.psdel.educationParticipant.findFirst({
+      where: { id, archivedAt: null, ...participantSource(this.consultationModule(principal)) },
     });
-    await this.audit(principal, "upsert", "pgag_membership", item.id);
-    return item;
-  }
-
-  async createRetired(principal: AuthenticatedPrincipal, input: CreateRetiredGroupDto) {
-    this.assertArea(principal);
-    const assignedUserId = await this.assertAssignable(principal, input.assignedUserId);
-    const { assignedUserId: _ignored, startedAt, retiredAt, ...fields } = input;
-    const item = await this.psdel.retiredGroup.create({ data: { ...fields, startedAt: startedAt ? new Date(startedAt) : undefined, retiredAt: retiredAt ? new Date(retiredAt) : undefined, createdById: principal.id, assignedUserId } });
-    await this.audit(principal, "create", "retired_group", item.id);
-    return item;
-  }
-
-  async updateRetired(principal: AuthenticatedPrincipal, id: string, input: CreateRetiredGroupDto) {
-    this.assertArea(principal);
-    const existing = await this.psdel.retiredGroup.findFirst({ where: { id, ...this.scope(principal) }, select: { id: true } });
-    if (!existing) throw new NotFoundException("No se encontró el registro dentro de tus registros autorizados.");
-    const assignedUserId = await this.assertAssignable(principal, input.assignedUserId);
-    const { assignedUserId: _ignored, startedAt, retiredAt, ...fields } = input;
-    const item = await this.psdel.retiredGroup.update({ where: { id }, data: { ...fields, startedAt: startedAt ? new Date(startedAt) : null, retiredAt: retiredAt ? new Date(retiredAt) : null, assignedUserId } });
-    await this.audit(principal, "update", "retired_group", item.id);
-    return item;
-  }
-
-  async listGagReports(principal: AuthenticatedPrincipal, gagGroupId: string, query: ListPsdelQueryDto) {
-    this.assertArea(principal);
-    await this.findGag(principal, gagGroupId);
-    return this.psdel.gagQuarterReport.findMany({ where: { gagGroupId, ...(query.year ? { year: query.year } : {}), ...(query.quarter ? { quarter: query.quarter } : {}) }, orderBy: [{ year: "desc" }, { quarter: "desc" }], include: { months: { orderBy: { month: "asc" } } } });
-  }
-
-  async createGagReport(principal: AuthenticatedPrincipal, gagGroupId: string, input: CreateQuarterReportDto) {
-    this.assertArea(principal);
-    await this.findGag(principal, gagGroupId);
-    const { months, ...report } = input;
-    const item = await this.psdel.gagQuarterReport.upsert({
-      where: { gagGroupId_year_quarter: { gagGroupId, year: input.year, quarter: input.quarter } },
-      create: { ...report, gagGroupId, createdById: principal.id, months: { create: months?.map((month) => ({ ...month })) ?? [] } },
-      update: { ...report, months: months ? { deleteMany: {}, create: months.map((month) => ({ ...month })) } : undefined },
-      include: { months: { orderBy: { month: "asc" } } },
-    });
-    await this.audit(principal, "upsert", "gag_quarter_report", item.id);
-    return item;
-  }
-
-  async listPgags(principal: AuthenticatedPrincipal, query: ListPsdelQueryDto) {
-    this.assertArea(principal);
-    const search = query.search.trim();
-    const items = await this.psdel.pgag.findMany({
-      where: { ...this.scope(principal), ...(search ? { name: { contains: search, mode: "insensitive" } } : {}) },
-      orderBy: { name: "asc" }, take: 200, include: { memberships: true },
-    });
-    return { items, pageSize: 200 };
-  }
-
-  async listRetired(principal: AuthenticatedPrincipal, query: ListPsdelQueryDto) {
-    this.assertArea(principal);
-    const search = query.search.trim();
-    const items = await this.psdel.retiredGroup.findMany({
-      where: { AND: [this.scope(principal), ...(search ? [{ OR: [{ name: { contains: search, mode: "insensitive" as const } }, { municipality: { contains: search, mode: "insensitive" as const } }] }] : [])] },
-      orderBy: [{ retiredAt: "desc" }, { name: "asc" }], take: 200,
-    });
-    return { items, pageSize: 200 };
+    if (!person) throw new NotFoundException("No se encontró el participante.");
+    return person;
   }
 
   async listParticipants(principal: AuthenticatedPrincipal, query: ListPsdelQueryDto) {
-    this.assertArea(principal);
-    const search = query.search.trim();
-    const items = await this.psdel.educationParticipant.findMany({
-      where: { AND: [this.scope(principal), ...(search ? [{ OR: [{ fullName: { contains: search, mode: "insensitive" as const } }, { location: { contains: search, mode: "insensitive" as const } }] }] : [])] },
-      orderBy: { fullName: "asc" }, take: 200,
-    });
-    return { items, pageSize: 200 };
+    const where = this.participantsWhere(principal, query);
+    const pageSize = 200;
+    const page = query.page ?? 1;
+    const [items, total] = await this.psdel.$transaction([
+      this.psdel.educationParticipant.findMany({ where, orderBy: [{ fullName: "asc" }, { id: "asc" }], skip: (page - 1) * pageSize, take: pageSize }),
+      this.psdel.educationParticipant.count({ where }),
+    ]);
+    return { items, pageSize, page, total };
   }
 
   async createParticipant(principal: AuthenticatedPrincipal, input: CreateEducationParticipantDto) {
-    this.assertArea(principal);
-    const assignedUserId = await this.assertAssignable(principal, input.assignedUserId);
+    this.access.assertModule(principal, "education");
+    const assignedUserId = await this.access.assertAssignable(principal, input.assignedUserId);
     const { assignedUserId: _ignored, ...fields } = input;
     const item = await this.psdel.educationParticipant.create({ data: { ...fields, createdById: principal.id, assignedUserId } });
-    await this.audit(principal, "create", "education_participant", item.id);
+    await this.access.audit(principal, "create", "education_participant", item.id);
     return item;
   }
 
   async updateParticipant(principal: AuthenticatedPrincipal, id: string, input: CreateEducationParticipantDto) {
-    this.assertArea(principal);
-    const existing = await this.psdel.educationParticipant.findFirst({ where: { id, ...this.scope(principal) }, select: { id: true } });
+    this.assertCoordinator(principal);
+    const existing = await this.psdel.educationParticipant.findFirst({ where: { id, archivedAt: null, ...this.access.scope(principal) }, select: { id: true } });
     if (!existing) throw new NotFoundException("No se encontró la persona dentro de tus registros autorizados.");
-    const assignedUserId = await this.assertAssignable(principal, input.assignedUserId);
+    const assignedUserId = await this.access.assertAssignable(principal, input.assignedUserId);
     const { assignedUserId: _ignored, ...fields } = input;
     const item = await this.psdel.educationParticipant.update({ where: { id }, data: { ...fields, assignedUserId } });
-    await this.audit(principal, "update", "education_participant", item.id);
+    await this.access.audit(principal, "update", "education_participant", item.id);
     return item;
   }
 
   async listSessions(principal: AuthenticatedPrincipal, query: ListPsdelQueryDto) {
-    this.assertArea(principal);
-    const search = query.search.trim();
+    this.access.assertArea(principal);
     const items = await this.psdel.educationSession.findMany({
-      where: { AND: [this.scope(principal), ...(search ? [{ OR: [{ title: { contains: search, mode: "insensitive" as const } }, { municipality: { contains: search, mode: "insensitive" as const } }] }] : [])] },
-      orderBy: [{ heldAt: "desc" }, { title: "asc" }], take: 200, include: { _count: { select: { attendances: true } } },
+      where: this.sessionWhere(principal, query),
+      orderBy: [{ heldAt: "desc" }, { title: "asc" }, { id: "asc" }],
+      include: { _count: { select: { attendances: { where: { participant: { archivedAt: null } } } } }, pgag: { select: { _count: { select: { memberships: true } } } } },
     });
-    return { items, pageSize: 200 };
+    return { items };
   }
 
   async createSession(principal: AuthenticatedPrincipal, input: CreateEducationSessionDto) {
-    this.assertArea(principal);
-    const assignedUserId = await this.assertAssignable(principal, input.assignedUserId);
+    this.access.assertModule(principal, "education");
+    const assignedUserId = await this.access.assertAssignable(principal, input.assignedUserId);
     const { assignedUserId: _ignored, ...fields } = input;
     const item = await this.psdel.educationSession.create({ data: { ...fields, heldAt: input.heldAt ? new Date(input.heldAt) : undefined, createdById: principal.id, assignedUserId } });
-    await this.audit(principal, "create", "education_session", item.id);
+    await this.access.audit(principal, "create", "education_session", item.id);
     return item;
   }
 
   async updateSession(principal: AuthenticatedPrincipal, id: string, input: CreateEducationSessionDto) {
-    this.assertArea(principal);
-    const existing = await this.psdel.educationSession.findFirst({ where: { id, ...this.scope(principal) }, select: { id: true } });
-    if (!existing) throw new NotFoundException("No se encontró la jornada dentro de tus registros autorizados.");
-    const assignedUserId = await this.assertAssignable(principal, input.assignedUserId);
+    this.access.assertArea(principal);
+    const existing = await this.psdel.educationSession.findFirst({ where: { id, archivedAt: null, ...this.sessionScope(principal, true) }, select: { id: true } });
+    if (!existing) throw new NotFoundException("No se encontró la actividad dentro de tus registros autorizados.");
+    const assignedUserId = await this.access.assertAssignable(principal, input.assignedUserId);
     const { assignedUserId: _ignored, heldAt, ...fields } = input;
-    const item = await this.psdel.educationSession.update({ where: { id }, data: { ...fields, heldAt: heldAt ? new Date(heldAt) : null, assignedUserId } });
-    await this.audit(principal, "update", "education_session", item.id);
-    return item;
+    const date = heldAt ? new Date(heldAt) : null;
+    return this.psdel.$transaction(async (tx) => {
+      const item = await tx.educationSession.update({ where: { id }, data: { ...fields, heldAt: date, assignedUserId } });
+      if (item.gagGroupId) await tx.gagGroup.update({ where: { id: item.gagGroupId }, data: {
+        name: item.title, municipality: item.municipality ?? "", community: item.community, startedAt: date,
+      } });
+      if (item.pgagId) await tx.pgag.update({ where: { id: item.pgagId }, data: { name: item.title, createdOn: date } });
+      await this.access.audit(principal, "update", "education_session", item.id, tx);
+      return item;
+    });
   }
 
   async addAttendance(principal: AuthenticatedPrincipal, sessionId: string, input: CreateAttendanceDto) {
-    this.assertArea(principal);
-    const session = await this.psdel.educationSession.findFirst({ where: { id: sessionId, ...this.scope(principal) } });
-    if (!session) throw new NotFoundException("No se encontró la jornada dentro de tus registros autorizados.");
-    const participant = await this.psdel.educationParticipant.findFirst({ where: { id: input.participantId, ...this.scope(principal) } });
+    this.access.assertArea(principal);
+    const session = await this.psdel.educationSession.findFirst({ where: { id: sessionId, archivedAt: null, ...this.sessionScope(principal, true) } });
+    if (!session) throw new NotFoundException("No se encontró la actividad dentro de tus registros autorizados.");
+    const participant = await this.psdel.educationParticipant.findFirst({ where: { id: input.participantId, archivedAt: null, ...this.access.scope(principal), NOT: { attendances: { some: { session: { registrationSource: { not: session.registrationSource } } } } } } });
     if (!participant) throw new NotFoundException("No se encontró la persona dentro de tus registros autorizados.");
     const item = await this.psdel.educationAttendance.upsert({
       where: { sessionId_participantId: { sessionId, participantId: input.participantId } },
       create: { sessionId, participantId: input.participantId, status: input.status, notes: input.notes, createdById: principal.id },
       update: { status: input.status, notes: input.notes },
     });
-    await this.audit(principal, "upsert", "education_attendance", item.id);
+    await this.access.audit(principal, "upsert", "education_attendance", item.id);
     return item;
   }
 
   async listAttendance(principal: AuthenticatedPrincipal, sessionId: string) {
-    this.assertArea(principal);
-    const session = await this.psdel.educationSession.findFirst({ where: { id: sessionId, ...this.scope(principal) }, select: { id: true } });
-    if (!session) throw new NotFoundException("No se encontró la jornada dentro de tus registros autorizados.");
-    return this.psdel.educationAttendance.findMany({ where: { sessionId }, include: { participant: { select: { id: true, fullName: true, gender: true, phone: true, location: true } } }, orderBy: { participant: { fullName: "asc" } } });
+    this.access.assertArea(principal);
+    const session = await this.psdel.educationSession.findFirst({ where: { id: sessionId, archivedAt: null, ...this.sessionScope(principal) }, select: { id: true } });
+    if (!session) throw new NotFoundException("No se encontró la actividad dentro de tus registros autorizados.");
+    return this.psdel.educationAttendance.findMany({ where: { sessionId, participant: { archivedAt: null } }, include: { participant: { select: { id: true, fullName: true, gender: true, ...(principal.role === UserRole.administrador || principal.generalAnalysis ? { phone: true, location: true } : {}) } } }, orderBy: { participant: { fullName: "asc" } } });
   }
 
-  async listEvidence(principal: AuthenticatedPrincipal, entityType: string, entityId: string) {
-    this.assertArea(principal);
-    await this.assertEvidenceParent(principal, entityType, entityId);
-    const rows = await this.psdel.psdelEvidence.findMany({ where: { entityType, entityId, isVoided: false }, orderBy: { createdAt: "desc" } });
-    return rows.map(({ storageKey, fileSize, ...row }) => ({ ...row, hasFile: Boolean(storageKey), fileSize: fileSize?.toString() ?? null }));
-  }
-
-  async createEvidence(principal: AuthenticatedPrincipal, input: { name: string; entityType: string; entityId: string; externalUrl?: string; observations?: string }, file?: EvidenceUpload) {
-    this.assertArea(principal);
-    await this.assertEvidenceParent(principal, input.entityType, input.entityId);
-    const externalUrl = this.validateExternalUrl(input.externalUrl);
-    if (!file && !externalUrl) throw new ConflictException("Adjunta un archivo o proporciona un enlace HTTPS.");
-    if (file && externalUrl) throw new ConflictException("Registra un archivo o un enlace por evidencia, no ambos.");
-    if (file && file.size > MAX_EVIDENCE_SIZE) throw new ConflictException("El archivo supera el máximo de 30 MB.");
-    const detected = file ? detectFile(file) : null;
-    const storageKey = detected ? `${randomUUID()}${detected.extension}` : null;
-    const storagePath = storageKey ? join(this.evidenceRoot, storageKey) : null;
-    if (file && storagePath) {
-      await mkdir(this.evidenceRoot, { recursive: true });
-      await writeFile(storagePath, file.buffer, { flag: "wx", mode: 0o600 });
-    }
-    try {
-      const item = await this.psdel.psdelEvidence.create({
-        data: {
-          entityType: input.entityType, entityId: input.entityId, name: input.name.trim(),
-          externalUrl, observations: input.observations?.trim() || null, storageKey,
-          originalName: file ? safeOriginalName(file.originalname) : null,
-          mimeType: detected?.mimeType ?? null, fileSize: file ? BigInt(file.size) : null, createdById: principal.id,
-        },
-      });
-      await this.audit(principal, "create", "evidence", item.id);
-      const { storageKey: _key, fileSize, ...safe } = item;
-      return { ...safe, hasFile: Boolean(_key), fileSize: fileSize?.toString() ?? null };
-    } catch (error) {
-      if (storagePath) await unlink(storagePath).catch(() => undefined);
-      throw error;
-    }
-  }
-
-  async voidEvidence(principal: AuthenticatedPrincipal, id: string) {
-    this.assertArea(principal);
-    const item = await this.psdel.psdelEvidence.findFirst({ where: { id, isVoided: false } });
-    if (!item) throw new NotFoundException("No se encontró la evidencia autorizada.");
-    await this.assertEvidenceParent(principal, item.entityType, item.entityId);
-    const changed = await this.psdel.psdelEvidence.update({ where: { id }, data: { isVoided: true } });
-    await this.audit(principal, "void", "evidence", id);
-    return { id: changed.id, isVoided: changed.isVoided };
-  }
-
-  async downloadEvidence(principal: AuthenticatedPrincipal, id: string) {
-    this.assertArea(principal);
-    const item = await this.psdel.psdelEvidence.findFirst({ where: { id, isVoided: false } });
-    if (!item) throw new NotFoundException("No se encontró la evidencia autorizada.");
-    await this.assertEvidenceParent(principal, item.entityType, item.entityId);
-    if (!item.storageKey) throw new NotFoundException("Esta evidencia sólo cuenta con un enlace externo.");
-    const path = resolve(this.evidenceRoot, item.storageKey);
-    if (!path.startsWith(`${this.evidenceRoot}${process.platform === "win32" ? "\\" : "/"}`)) throw new NotFoundException("No se encontró el archivo.");
-    return { stream: createReadStream(path), mimeType: item.mimeType || "application/octet-stream", name: safeOriginalName(item.originalName || "evidencia") };
-  }
-
-  async exportCsv(principal: AuthenticatedPrincipal, dataset: string, query: ListPsdelQueryDto) {
-    this.assertArea(principal);
-    const search = query.search.trim();
-    let rows: Array<Record<string, unknown>>;
-    let fileName: string;
-    if (dataset === "gags") {
-      fileName = "psdel-gags.csv";
-      rows = await this.psdel.gagGroup.findMany({ where: { AND: [this.scope(principal), ...(search ? [{ OR: [{ name: { contains: search, mode: "insensitive" as const } }, { municipality: { contains: search, mode: "insensitive" as const } }] }] : [])] }, orderBy: { name: "asc" }, take: 5000, select: { name: true, municipality: true, community: true, meetingDay: true, meetingTime: true, startedAt: true, lifeYears: true, womenCount: true, girlsCount: true, boysCount: true, weeklySavingsQuota: true, representatives: true, volunteer: true, status: true } }) as unknown as Array<Record<string, unknown>>;
-    } else if (dataset === "gag-reports") {
-      fileName = "psdel-informes-gag.csv";
-      rows = await this.psdel.gagQuarterReport.findMany({ where: { ...(query.year ? { year: query.year } : {}), ...(query.quarter ? { quarter: query.quarter } : {}), gagGroup: { is: { AND: [this.scope(principal), ...(search ? [{ OR: [{ name: { contains: search, mode: "insensitive" as const } }, { municipality: { contains: search, mode: "insensitive" as const } }] }] : [])] } } }, orderBy: [{ year: "desc" }, { quarter: "desc" }], take: 5000, include: { gagGroup: { select: { name: true, municipality: true } }, months: { orderBy: { month: "asc" } } } }) as unknown as Array<Record<string, unknown>>;
-    } else if (dataset === "pgags") {
-      fileName = "psdel-pgags.csv";
-      rows = await this.psdel.pgag.findMany({ where: { AND: [this.scope(principal), ...(search ? [{ name: { contains: search, mode: "insensitive" as const } }] : [])] }, orderBy: { name: "asc" }, take: 5000, select: { name: true, location: true, createdOn: true, monthlyContribution: true, quarterlyIncome: true, investmentType: true, actionPlanProgress: true, managementActions: true, managementRoles: true, coordinatingActors: true, meetingDay: true, meetingTime: true, representatives: true, volunteer: true, regulationFrequency: true, rubricScores: true, observations: true } }) as unknown as Array<Record<string, unknown>>;
-    } else if (dataset === "retired-groups") {
-      fileName = "psdel-grupos-retirados.csv";
-      rows = await this.psdel.retiredGroup.findMany({ where: { AND: [this.scope(principal), ...(search ? [{ OR: [{ name: { contains: search, mode: "insensitive" as const } }, { municipality: { contains: search, mode: "insensitive" as const } }] }] : [])] }, orderBy: { name: "asc" }, take: 5000, select: { kind: true, name: true, municipality: true, community: true, startedAt: true, retiredAt: true, womenCount: true, girlsCount: true, boysCount: true, finalSavings: true, finalLoans: true, reason: true } }) as unknown as Array<Record<string, unknown>>;
-    } else if (dataset === "participants") {
-      fileName = "psdel-participantes.csv";
-      rows = await this.psdel.educationParticipant.findMany({ where: { AND: [this.scope(principal), ...(search ? [{ OR: [{ fullName: { contains: search, mode: "insensitive" as const } }, { location: { contains: search, mode: "insensitive" as const } }] }] : [])] }, orderBy: { fullName: "asc" }, take: 5000, select: { fullName: true, gender: true, phone: true, location: true, economicActivity: true } }) as unknown as Array<Record<string, unknown>>;
-    } else if (dataset === "sessions") {
-      fileName = "psdel-jornadas.csv";
-      rows = await this.psdel.educationSession.findMany({ where: { AND: [this.scope(principal), ...(search ? [{ OR: [{ title: { contains: search, mode: "insensitive" as const } }, { municipality: { contains: search, mode: "insensitive" as const } }] }] : [])] }, orderBy: { title: "asc" }, take: 5000, select: { title: true, heldAt: true, municipality: true, community: true, topics: true, technician: true, observations: true } }) as unknown as Array<Record<string, unknown>>;
-    } else {
-      throw new NotFoundException("No existe ese conjunto de exportación.");
-    }
-    const content = toCsv(rows);
-    await this.audit(principal, "export_csv", dataset, principal.id);
-    return { fileName, content: `\uFEFF${content}` };
-  }
-
-  private async assertEvidenceParent(principal: AuthenticatedPrincipal, entityType: string, entityId: string): Promise<void> {
+  async assertEvidenceParent(principal: AuthenticatedPrincipal, entityType: string, entityId: string, write = false): Promise<void> {
+    if (entityType === "gag_group") this.access.assertModule(principal, "gag");
     const parent = entityType === "gag_group"
-      ? await this.psdel.gagGroup.findFirst({ where: { id: entityId, ...this.scope(principal) }, select: { id: true } })
+      ? await this.psdel.gagGroup.findFirst({ where: { id: entityId, ...(write ? this.access.scope(principal) : {}) }, select: { id: true } })
       : entityType === "education_session"
-        ? await this.psdel.educationSession.findFirst({ where: { id: entityId, ...this.scope(principal) }, select: { id: true } })
+        ? await this.psdel.educationSession.findFirst({ where: { id: entityId, archivedAt: null, ...this.sessionScope(principal, write) }, select: { id: true } })
         : null;
     if (!parent) throw new NotFoundException("No se encontró el registro dentro de tus registros autorizados.");
   }
-
-  private validateExternalUrl(value?: string): string | null {
-    if (!value?.trim()) return null;
-    let url: URL;
-    try { url = new URL(value.trim()); } catch { throw new ConflictException("El enlace no tiene un formato válido."); }
-    if (url.protocol !== "https:" || url.username || url.password) throw new ConflictException("El enlace externo debe usar HTTPS y no incluir credenciales.");
-    return url.toString();
-  }
-
-  private async findGag(principal: AuthenticatedPrincipal, id: string) {
-    const item = await this.psdel.gagGroup.findFirst({ where: { id, ...this.scope(principal) } });
-    if (!item) throw new NotFoundException("No se encontró el grupo dentro de tus registros autorizados.");
-    return item;
-  }
-
-  private async audit(principal: AuthenticatedPrincipal, action: string, entity: string, entityId: string): Promise<void> {
-    await this.psdel.psdelAuditLog.create({ data: { actorId: principal.id, action, entity, entityId } });
-  }
-}
-
-function toCsv(rows: Array<Record<string, unknown>>): string {
-  if (!rows.length) return "";
-  const columns = Object.keys(rows[0]);
-  const escape = (value: unknown) => {
-    const raw = value instanceof Date ? value.toISOString().slice(0, 10) : typeof value === "object" && value !== null ? JSON.stringify(value) : String(value ?? "");
-    const guarded = /^[=+@\-\t\r]/.test(raw) ? `'${raw}` : raw;
-    return `"${guarded.replace(/"/g, '""')}"`;
-  };
-  return [columns.map(escape).join(","), ...rows.map((row) => columns.map((column) => escape(row[column])).join(","))].join("\r\n");
 }

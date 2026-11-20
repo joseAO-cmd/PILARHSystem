@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import type { ProgramArea } from "../../generated/prisma/client.js";
 import type { AuthenticatedPrincipal } from "./auth.types.js";
+type ProgramArea = AuthenticatedPrincipal["area"];
 
 export type ScopedRecord = {
   area: ProgramArea;
@@ -12,17 +12,17 @@ export type ScopedRecord = {
 export class RecordAccessPolicy {
   canRead(principal: AuthenticatedPrincipal, record: ScopedRecord): boolean {
     if (record.area !== principal.area) return false;
-    if (principal.role === "administrador") return true;
+    if (principal.role === "administrador" || principal.generalAnalysis) return true;
     if (principal.role !== "user") return false;
     return record.createdById === principal.id || record.assignedUserIds?.includes(principal.id) === true;
   }
 
   canEdit(principal: AuthenticatedPrincipal, record: ScopedRecord): boolean {
-    return this.canRead(principal, record);
+    return principal.role !== "administrador_general" && this.canRead(principal, record);
   }
 
   canCancel(principal: AuthenticatedPrincipal, record: ScopedRecord): boolean {
-    return this.canRead(principal, record);
+    return this.canEdit(principal, record);
   }
 
   canManageAccount(principal: AuthenticatedPrincipal, targetArea: ProgramArea): boolean {

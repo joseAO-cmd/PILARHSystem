@@ -1,3 +1,4 @@
+import { ageDateRange } from "../common/age-date-range.js";
 import { ConflictException, Injectable } from "@nestjs/common";
 import { ActivityStatus, ParticipationStatus, Prisma } from "../../../generated/prisma/client.js";
 import { PrismaService } from "../../../infrastructure/database/prisma.service.js";
@@ -5,20 +6,6 @@ import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { activityAccessWhere } from "../common/access-filters.js";
 import { IndicatorsService } from "../indicators/indicators.service.js";
 import type { AnalysisFilterDto, GroupParticipationQueryDto, ObservationQueryDto } from "../registry.dto.js";
-
-function ageDateRange(group: NonNullable<AnalysisFilterDto["ageGroup"]>): { gte?: Date; lt?: Date } {
-  const today = new Date();
-  today.setUTCHours(0, 0, 0, 0);
-  const cutoff = (years: number) => {
-    const value = new Date(today);
-    value.setUTCFullYear(value.getUTCFullYear() - years);
-    value.setUTCDate(value.getUTCDate() + 1);
-    return value;
-  };
-  const ranges = { "0-5": [6, 0], "6-11": [12, 6], "12-17": [18, 12], "18-29": [30, 18], "30-59": [60, 30], "60+": [null, 60] } as const;
-  const [oldest, youngest] = ranges[group];
-  return { ...(oldest ? { gte: cutoff(oldest) } : {}), ...(youngest !== null ? { lt: cutoff(youngest) } : {}) };
-}
 
 @Injectable()
 export class AnalysisService {
@@ -53,7 +40,7 @@ export class AnalysisService {
       byLocation: byLocation.map((item) => ({ department: item.department ?? "Sin departamento", municipality: item.municipality ?? "Sin municipio", activities: item._count.id })),
       byPeopleLocation: charts.byPeopleLocation,
       byCoordinates: coordinateGroups.flatMap((item) => item.latitude !== null && item.longitude !== null ? [{ latitude: Number(item.latitude), longitude: Number(item.longitude), activities: item._count.id }] : []),
-      charts: { bySex: charts.bySex, byAge: charts.byAge, byMonth: charts.byMonth, byTheme: charts.byTheme, byTechnician: charts.byTechnician, byMunicipality: charts.byMunicipality, observations: charts.observations, indicators: charts.indicators },
+      charts: { bySex: charts.bySex, byAge: charts.byAge, byMonth: charts.byMonth, byTechnician: charts.byTechnician, byMunicipality: charts.byMunicipality, observations: charts.observations, indicators: charts.indicators },
       generatedAt: new Date().toISOString(),
     };
   }
@@ -81,13 +68,40 @@ export class AnalysisService {
       this.prisma.$queryRaw<Array<{ label: string; value: number }>>(Prisma.sql`SELECT COALESCE(c.name, 'Sin dato') label, COUNT(DISTINCT p.person_id)::int value FROM participations p JOIN people person ON person.id=p.person_id AND person.area=p.area LEFT JOIN catalog_items c ON c.id=person.sex_catalog_id AND c.area=person.area JOIN activities a ON a.id=p.activity_id AND a.area=p.area WHERE ${attendance} GROUP BY c.name ORDER BY value DESC LIMIT 12`),
       this.prisma.$queryRaw<Array<{ label: string; value: number }>>(Prisma.sql`SELECT CASE WHEN person.birth_date IS NULL THEN 'Sin dato' WHEN age(current_date, person.birth_date) < interval '6 years' THEN '0–5' WHEN age(current_date, person.birth_date) < interval '12 years' THEN '6–11' WHEN age(current_date, person.birth_date) < interval '18 years' THEN '12–17' WHEN age(current_date, person.birth_date) < interval '30 years' THEN '18–29' WHEN age(current_date, person.birth_date) < interval '60 years' THEN '30–59' ELSE '60+' END label, COUNT(DISTINCT p.person_id)::int value FROM participations p JOIN people person ON person.id=p.person_id AND person.area=p.area JOIN activities a ON a.id=p.activity_id AND a.area=p.area WHERE ${attendance} GROUP BY label ORDER BY MIN(person.birth_date) DESC NULLS LAST`),
       this.prisma.$queryRaw<Array<{ label: string; value: number }>>(Prisma.sql`SELECT to_char(date_trunc('month', a.activity_date), 'YYYY-MM') label, COUNT(*)::int value FROM activities a WHERE ${where} GROUP BY date_trunc('month', a.activity_date) ORDER BY label`),
-      this.prisma.$queryRaw<Array<{ label: string; value: number }>>(Prisma.sql`SELECT COALESCE(NULLIF(a.thematic_area,''), 'Sin tema') label, COUNT(*)::int value FROM activities a WHERE ${where} GROUP BY a.thematic_area ORDER BY value DESC LIMIT 12`),
-      this.prisma.$queryRaw<Array<{ label: string; value: number }>>(Prisma.sql`SELECT t.label, COUNT(DISTINCT a.id)::int value FROM activities a CROSS JOIN LATERAL (SELECT NULLIF(a.lead_technician,'') label UNION SELECT unnest(a.field_technicians) label) t WHERE ${where} AND t.label IS NOT NULL AND btrim(t.label)<>'' GROUP BY t.label ORDER BY value DESC LIMIT 12`),
+      this.prisma.$queryRaw<Array<{ label: string; value: number }>>(Prisma.sql`SELECT t.label, COUNT(DISTINCT a.id)::int value FROM activities a CROSS JOIN LATERAL unnest(a.field_technicians) AS t(label) WHERE ${where} AND t.label IS NOT NULL AND btrim(t.label)<>'' GROUP BY t.label ORDER BY value DESC LIMIT 12`),
       this.prisma.$queryRaw<Array<{ label: string; value: number }>>(Prisma.sql`SELECT COALESCE(NULLIF(person.municipality,''), NULLIF(a.municipality,''), 'Sin municipio') label, COUNT(DISTINCT p.person_id)::int value FROM participations p JOIN people person ON person.id=p.person_id AND person.area=p.area JOIN activities a ON a.id=p.activity_id AND a.area=p.area WHERE ${attendance} GROUP BY 1 ORDER BY value DESC LIMIT 10`),
-      this.prisma.$queryRaw<Array<{ label: string; value: number }>>(Prisma.sql`SELECT a.activity_code label, COUNT(*)::int value FROM participations p JOIN activities a ON a.id=p.activity_id AND a.area=p.area WHERE a.area=${principal.area}::"program_area" AND a.status='active' AND p.status='active' AND p.observations IS NOT NULL AND btrim(p.observations)<>'' ${principal.role === "user" ? Prisma.sql`AND p.created_by_id=${principal.id}::uuid AND (a.created_by_id=${principal.id}::uuid OR EXISTS(SELECT 1 FROM activity_assignments aa WHERE aa.activity_id=a.id AND aa.area=a.area AND aa.user_id=${principal.id}::uuid))` : Prisma.empty} ${filters.projectId ? Prisma.sql`AND a.project_id=${filters.projectId}::uuid` : Prisma.empty} ${start ? Prisma.sql`AND a.activity_date>=${start}::date` : Prisma.empty} ${end ? Prisma.sql`AND a.activity_date<=${end}::date` : Prisma.empty} ${filters.department ? Prisma.sql`AND a.department ILIKE ${`%${filters.department}%`}` : Prisma.empty} ${filters.municipality ? Prisma.sql`AND a.municipality ILIKE ${`%${filters.municipality}%`}` : Prisma.empty} GROUP BY a.activity_code ORDER BY value DESC LIMIT 10`),
+      this.prisma.$queryRaw<Array<{ label: string; value: number }>>(Prisma.sql`
+        SELECT COALESCE(NULLIF(g.opinion_name, ''), g.record_id, a.activity_code) label, COUNT(*)::int value
+        FROM participations p
+        JOIN activities a ON a.id = p.activity_id AND a.area = p.area
+        JOIN people person ON person.id = p.person_id AND person.area = p.area
+        LEFT JOIN roster_groups g ON g.id = a.roster_group_id AND g.area = a.area
+        WHERE ${where} AND p.status = 'active' AND btrim(p.observations) <> ''
+          ${principal.role === "user" ? Prisma.sql`AND p.created_by_id = ${principal.id}::uuid` : Prisma.empty}
+          AND ${Prisma.join([Prisma.sql`TRUE`, ...this.personSqlFilters(filters, "person")], " AND ")}
+        GROUP BY a.id, a.activity_code, g.opinion_name, g.record_id
+        ORDER BY value DESC, a.activity_code LIMIT 10
+      `),
       this.prisma.$queryRaw<Array<{ department: string; municipality: string; activities: number }>>(Prisma.sql`SELECT COALESCE(NULLIF(person.department,''), NULLIF(a.department,''), 'Sin departamento') department, COALESCE(NULLIF(person.municipality,''), NULLIF(a.municipality,''), 'Sin municipio') municipality, COUNT(DISTINCT p.person_id)::int activities FROM participations p JOIN people person ON person.id=p.person_id AND person.area=p.area JOIN activities a ON a.id=p.activity_id AND a.area=p.area WHERE ${attendance} GROUP BY 1,2 ORDER BY activities DESC LIMIT 1000`),
       this.indicators.dashboardProgress(principal, filters),
-    ]).then(([bySex, byAge, byMonth, byTheme, byTechnician, byMunicipality, observations, byPeopleLocation, indicators]) => ({ bySex, byAge, byMonth, byTheme, byTechnician, byMunicipality, observations, byPeopleLocation, indicators }));
+    ]).then(([bySex, byAge, byMonth, byTechnician, byMunicipality, observations, byPeopleLocation, indicators]) => ({ bySex, byAge, byMonth, byTechnician, byMunicipality, observations, byPeopleLocation, indicators }));
+  }
+
+  async observationActivities(principal: AuthenticatedPrincipal) {
+    return this.prisma.activity.findMany({
+      where: { AND: [activityAccessWhere(principal), {
+        status: ActivityStatus.active,
+        participations: { some: {
+          area: principal.area,
+          status: ParticipationStatus.active,
+          observations: { not: null },
+          NOT: { observations: "" },
+          ...(principal.role === "user" ? { createdById: principal.id } : {}),
+        } },
+      }] },
+      select: { id: true, activityCode: true, topic: true, thematicArea: true },
+      orderBy: [{ activityDate: "desc" }, { id: "asc" }],
+    });
   }
 
   async observations(principal: AuthenticatedPrincipal, filters: ObservationQueryDto) {
@@ -96,16 +110,18 @@ export class AnalysisService {
     const end = filters.endDate ? new Date(`${filters.endDate.slice(0, 10)}T00:00:00.000Z`) : undefined;
     const technician = filters.technician?.trim();
     const activityFilters = { AND: [activityAccessWhere(principal), { area: principal.area, status: ActivityStatus.active },
+      ...(filters.activityId ? [{ id: filters.activityId }] : []),
       ...(filters.projectId ? [{ projectId: filters.projectId }] : []),
       ...(start || end ? [{ activityDate: { ...(start ? { gte: start } : {}), ...(end ? { lte: end } : {}) } }] : []),
       ...(filters.department ? [{ department: { contains: filters.department, mode: "insensitive" as const } }] : []),
       ...(filters.municipality ? [{ municipality: { contains: filters.municipality, mode: "insensitive" as const } }] : []),
       ...(technician ? [{ OR: [{ leadTechnician: { contains: technician, mode: "insensitive" as const } }, { fieldTechnicians: { has: technician } }] }] : []),
     ] };
-    const where = { area: principal.area, status: ParticipationStatus.active, observations: { not: null }, activity: activityFilters, ...(principal.role === "user" ? { createdById: principal.id } : {}) };
+    const where = { area: principal.area, status: ParticipationStatus.active, observations: { not: null }, AND: [{ NOT: { observations: "" } }, ...(filters.observationText?.split(/\s+/).filter(Boolean).map((term) => ({ observations: { contains: term, mode: "insensitive" as const } })) ?? []),
+      ...(filters.registrationDate ? [{ createdAt: { gte: new Date(`${filters.registrationDate.slice(0, 10)}T00:00:00-06:00`), lt: new Date(new Date(`${filters.registrationDate.slice(0, 10)}T00:00:00-06:00`).getTime() + 86400000) } }] : []),], activity: activityFilters, ...(principal.role === "user" ? { createdById: principal.id } : {}) };
     const pageSize = 20;
     const [items, total] = await this.prisma.$transaction([
-      this.prisma.participation.findMany({ where, select: { id: true, observations: true, person: { select: { firstNames: true, lastNames: true, nationalId: true } }, activity: { select: { id: true, activityCode: true, activityDate: true, project: { select: { name: true } } } } }, orderBy: [{ participationDate: "desc" }, { participationCode: "asc" }], skip: (filters.page - 1) * pageSize, take: pageSize }),
+      this.prisma.participation.findMany({ where, select: { id: true, observations: true, person: { select: { personCode: true, firstNames: true, lastNames: true, nationalId: true } }, activity: { select: { id: true, activityCode: true, activityDate: true, topic: true, thematicArea: true, observations: true, project: { select: { name: true } } } } }, orderBy: [{ createdAt: "desc" }, { participationCode: "asc" }], skip: (filters.page - 1) * pageSize, take: pageSize }),
       this.prisma.participation.count({ where }),
     ]);
     return { items, total, page: filters.page, pageSize };
@@ -113,22 +129,70 @@ export class AnalysisService {
 
   async groupParticipations(principal: AuthenticatedPrincipal, filters: GroupParticipationQueryDto) {
     this.assertDateRange(filters.startDate, filters.endDate);
-    const start = filters.startDate ? new Date(`${filters.startDate.slice(0, 10)}T00:00:00.000Z`) : undefined;
-    const end = filters.endDate ? new Date(`${filters.endDate.slice(0, 10)}T00:00:00.000Z`) : undefined;
-    const activityWhere = { AND: [activityAccessWhere(principal), { area: principal.area, status: ActivityStatus.active, rosterGroupId: { not: null } },
-      ...(filters.projectId ? [{ projectId: filters.projectId }] : []),
-      ...(start || end ? [{ activityDate: { ...(start ? { gte: start } : {}), ...(end ? { lte: end } : {}) } }] : []),
-      ...(filters.technician ? [{ OR: [{ leadTechnician: { contains: filters.technician, mode: "insensitive" as const } }, { fieldTechnicians: { has: filters.technician } }] }] : []),
-      ...(filters.groupDepartment ? [{ rosterGroup: { is: { department: { contains: filters.groupDepartment, mode: "insensitive" as const } } } }] : []),
-      ...(filters.opinion ? [{ rosterGroup: { is: { opinionName: { contains: filters.opinion, mode: "insensitive" as const } } } }] : []),
-    ] };
-    const where = { area: principal.area, status: ParticipationStatus.active, activity: activityWhere, ...(principal.role === "user" ? { createdById: principal.id } : {}) };
-    const pageSize = 20;
-    const [items, total] = await this.prisma.$transaction([
-      this.prisma.participation.findMany({ where, select: { id: true, participationCode: true, participationDate: true, attended: true, organization: true, jobRole: true, activity: { select: { id: true, activityCode: true, activityDate: true, leadTechnician: true, fieldTechnicians: true, project: { select: { name: true } }, rosterGroup: { select: { recordId: true, department: true, municipality: true, opinionName: true } } } }, person: { select: { personCode: true, firstNames: true, lastNames: true } } }, orderBy: [{ participationDate: "desc" }, { participationCode: "asc" }], skip: (filters.page - 1) * pageSize, take: pageSize }),
-      this.prisma.participation.count({ where }),
-    ]);
-    return { items, total, page: filters.page, pageSize };
+    const start = filters.startDate?.slice(0, 10);
+    const end = filters.endDate?.slice(0, 10);
+    const pageSize = 100;
+    type Match = { participationId: string; groupId: string; groupName: string; opinionId: string; opinionName: string; department: string | null; municipality: string | null; total: bigint };
+    const matches = await this.prisma.$queryRaw<Match[]>(Prisma.sql`
+      WITH scoped AS (
+        SELECT p.id AS "participationId", p.person_id, a.id AS activity_id, a.activity_date,
+          g.id AS "groupId", g.name AS "groupName", o.id AS "opinionId", o.name AS "opinionName",
+          g.department, g.municipality
+        FROM local_groups g
+        JOIN group_opinions o ON o.id = g.opinion_id AND o.area = g.area
+        JOIN participations p ON p.area = g.area AND p.status = 'active' AND p.attended
+        JOIN people person ON person.id = p.person_id AND person.area = p.area
+        JOIN activities a ON a.id = p.activity_id AND a.area = p.area AND a.status = 'active'
+        WHERE g.area = ${principal.area}::"program_area"
+          AND lower(btrim(coalesce(nullif(btrim(p.organization), ''), person.organization))) = lower(btrim(g.name))
+          ${principal.role === "user" ? Prisma.sql`
+            AND p.created_by_id = ${principal.id}::uuid
+            AND (a.created_by_id = ${principal.id}::uuid OR EXISTS (
+              SELECT 1 FROM activity_assignments aa
+              WHERE aa.activity_id = a.id AND aa.area = a.area AND aa.user_id = ${principal.id}::uuid
+            ))
+            AND (g.created_by_id = ${principal.id}::uuid OR EXISTS (
+              SELECT 1 FROM local_group_assignments ga
+              WHERE ga.group_id = g.id AND ga.area = g.area AND ga.user_id = ${principal.id}::uuid
+            ))
+          ` : Prisma.empty}
+          ${filters.projectId ? Prisma.sql`AND a.project_id = ${filters.projectId}::uuid AND g.project_id = ${filters.projectId}::uuid` : Prisma.empty}
+          ${start ? Prisma.sql`AND a.activity_date >= ${start}::date` : Prisma.empty}
+          ${end ? Prisma.sql`AND a.activity_date <= ${end}::date` : Prisma.empty}
+          ${filters.technician ? Prisma.sql`AND (
+            (${filters.technician} = '__sin_tecnico_asignado' AND coalesce(btrim(a.lead_technician), '') = '' AND NOT EXISTS (SELECT 1 FROM unnest(a.field_technicians) AS t(name) WHERE btrim(t.name) <> ''))
+            OR lower(btrim(a.lead_technician)) = lower(${filters.technician})
+            OR EXISTS (SELECT 1 FROM unnest(a.field_technicians) AS t(name) WHERE lower(btrim(t.name)) = lower(${filters.technician}))
+          )` : Prisma.empty}
+          ${filters.groupDepartment ? Prisma.sql`AND lower(btrim(g.department)) = lower(${filters.groupDepartment})` : Prisma.empty}
+          ${filters.opinion ? Prisma.sql`AND (o.id::text = ${filters.opinion} OR lower(btrim(o.name)) = lower(${filters.opinion}))` : Prisma.empty}
+      ), qualified AS (
+        SELECT "groupId", activity_id FROM scoped GROUP BY "groupId", activity_id HAVING count(DISTINCT person_id) >= 3
+      )
+      SELECT s.*, count(*) OVER () AS total FROM scoped s
+      JOIN qualified q ON q."groupId" = s."groupId" AND q.activity_id = s.activity_id
+      ORDER BY s.activity_date DESC, s.activity_id, s."groupId", s."participationId"
+      LIMIT ${pageSize} OFFSET ${(filters.page - 1) * pageSize}
+    `);
+    const records = await this.prisma.participation.findMany({
+      where: { area: principal.area, id: { in: matches.map((match) => match.participationId) } },
+      select: {
+        id: true, participationCode: true, participationDate: true, attended: true, organization: true, jobRole: true,
+        activity: { select: { id: true, activityCode: true, activityDate: true, leadTechnician: true, fieldTechnicians: true, topic: true, thematicArea: true, department: true, municipality: true, community: true, project: { select: { name: true } } } },
+        person: { select: { personCode: true, nationalId: true, firstNames: true, lastNames: true } },
+      },
+    });
+    const byId = new Map(records.map((record) => [record.id, record]));
+    const items = matches.flatMap((match) => {
+      const record = byId.get(match.participationId);
+      if (!record) return [];
+      return [{
+        ...record,
+        id: `${record.id}-${match.groupId}`,
+        activity: { ...record.activity, group: { id: match.groupId, name: match.groupName, department: match.department, municipality: match.municipality, opinionId: match.opinionId, opinionName: match.opinionName } },
+      }];
+    });
+    return { items, total: Number(matches[0]?.total ?? 0), page: filters.page, pageSize };
   }
 
   private assertDateRange(startDate?: string, endDate?: string): void {

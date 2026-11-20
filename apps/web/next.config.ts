@@ -35,11 +35,12 @@ const contentSecurityPolicy = [
   `connect-src 'self'${apiOrigin === "'self'" ? "" : ` ${apiOrigin}`}${developmentConnectSources}`,
 ].join("; ");
 
+const lanPilot = process.env.DCM_LAN_PILOT === "1";
 const nextConfig: NextConfig = {
   allowedDevOrigins: additionalDevOrigins,
   poweredByHeader: false,
   reactStrictMode: true,
-  output: "standalone",
+  ...(lanPilot ? { distDir: "dist/lan-pilot" } : { output: "standalone" }),
   outputFileTracingRoot: path.join(process.cwd(), "../.."),
   async rewrites() {
     const internalApi = process.env.INTERNAL_API_URL?.replace(/\/+$/, "");

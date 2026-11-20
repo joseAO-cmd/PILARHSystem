@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from "@nestjs/common";
-import { CurrentUser, Roles } from "../../auth/auth.decorators.js";
+import { CurrentUser, GeneralAdminAccess, Roles } from "../../auth/auth.decorators.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { UserRole } from "../../../generated/prisma/client.js";
 import { ProjectWriteDto, RegistryListQueryDto } from "../registry.dto.js";
@@ -11,9 +11,15 @@ import { CadeModulesGuard } from "../../auth/cade-modules.guard.js";
 export class ProjectsController {
   constructor(private readonly projects: ProjectsService) {}
 
+  @GeneralAdminAccess("CADE")
   @Get()
   list(@CurrentUser() principal: AuthenticatedPrincipal, @Query() query: RegistryListQueryDto) {
     return this.projects.list(principal, query);
+  }
+
+  @Get("options")
+  options(@CurrentUser() principal: AuthenticatedPrincipal) {
+    return this.projects.options(principal);
   }
 
   @Get(":id")
@@ -22,7 +28,6 @@ export class ProjectsController {
   }
 
   @Post()
-  @Roles(UserRole.administrador)
   create(@CurrentUser() principal: AuthenticatedPrincipal, @Body() body: ProjectWriteDto) {
     return this.projects.create(principal, body);
   }

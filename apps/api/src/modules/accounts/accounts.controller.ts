@@ -3,7 +3,7 @@ import { CurrentUser, Roles } from "../auth/auth.decorators.js";
 import type { AuthenticatedPrincipal } from "../auth/auth.types.js";
 import { UserRole } from "../../generated/prisma/client.js";
 import { AccountsService } from "./accounts.service.js";
-import { CreateAccountDto, ListAccountsQueryDto, UpdateAccountDto } from "./accounts.dto.js";
+import { CreateAccountDto, ListAccountsQueryDto, ResetAccountPasswordDto, UpdateAccountDto } from "./accounts.dto.js";
 
 @Controller("admin/accounts")
 @Roles(UserRole.administrador)
@@ -23,7 +23,7 @@ export class AccountsController {
   @Post()
   @Header("Cache-Control", "no-store, private")
   create(@CurrentUser() principal: AuthenticatedPrincipal, @Body() body: CreateAccountDto) {
-    return this.accounts.create(principal, body.email);
+    return this.accounts.create(principal, body.email, body.password, body.psdelModule);
   }
 
   @Patch(":id")
@@ -32,7 +32,7 @@ export class AccountsController {
     @Param("id", ParseUUIDPipe) id: string,
     @Body() body: UpdateAccountDto,
   ) {
-    return this.accounts.updateEmail(principal, id, body.email);
+    return this.accounts.updateEmail(principal, id, body.email, body.psdelModule);
   }
 
   @Post(":id/disable")
@@ -47,7 +47,7 @@ export class AccountsController {
 
   @Post(":id/reset-password")
   @Header("Cache-Control", "no-store, private")
-  resetPassword(@CurrentUser() principal: AuthenticatedPrincipal, @Param("id", ParseUUIDPipe) id: string) {
-    return this.accounts.resetStandardUserPassword(principal, id);
+  resetPassword(@CurrentUser() principal: AuthenticatedPrincipal, @Param("id", ParseUUIDPipe) id: string, @Body() body: ResetAccountPasswordDto) {
+    return this.accounts.resetStandardUserPassword(principal, id, body.password);
   }
 }

@@ -39,6 +39,7 @@ export type UserSumAggregateOutputType = {
 export type UserMinAggregateOutputType = {
   id: string | null
   email: string | null
+  displayName: string | null
   passwordHash: string | null
   role: $Enums.UserRole | null
   area: $Enums.ProgramArea | null
@@ -54,6 +55,7 @@ export type UserMinAggregateOutputType = {
 export type UserMaxAggregateOutputType = {
   id: string | null
   email: string | null
+  displayName: string | null
   passwordHash: string | null
   role: $Enums.UserRole | null
   area: $Enums.ProgramArea | null
@@ -69,6 +71,7 @@ export type UserMaxAggregateOutputType = {
 export type UserCountAggregateOutputType = {
   id: number
   email: number
+  displayName: number
   passwordHash: number
   role: number
   area: number
@@ -96,6 +99,7 @@ export type UserSumAggregateInputType = {
 export type UserMinAggregateInputType = {
   id?: true
   email?: true
+  displayName?: true
   passwordHash?: true
   role?: true
   area?: true
@@ -111,6 +115,7 @@ export type UserMinAggregateInputType = {
 export type UserMaxAggregateInputType = {
   id?: true
   email?: true
+  displayName?: true
   passwordHash?: true
   role?: true
   area?: true
@@ -126,6 +131,7 @@ export type UserMaxAggregateInputType = {
 export type UserCountAggregateInputType = {
   id?: true
   email?: true
+  displayName?: true
   passwordHash?: true
   role?: true
   area?: true
@@ -228,6 +234,7 @@ export type UserGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
 export type UserGroupByOutputType = {
   id: string
   email: string
+  displayName: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -266,6 +273,7 @@ export type UserWhereInput = {
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   id?: Prisma.UuidFilter<"User"> | string
   email?: Prisma.StringFilter<"User"> | string
+  displayName?: Prisma.StringNullableFilter<"User"> | string | null
   passwordHash?: Prisma.StringFilter<"User"> | string
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFilter<"User"> | $Enums.ProgramArea
@@ -306,6 +314,7 @@ export type UserWhereInput = {
 export type UserOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  displayName?: Prisma.SortOrderInput | Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   role?: Prisma.SortOrder
   area?: Prisma.SortOrder
@@ -350,6 +359,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   OR?: Prisma.UserWhereInput[]
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
+  displayName?: Prisma.StringNullableFilter<"User"> | string | null
   passwordHash?: Prisma.StringFilter<"User"> | string
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFilter<"User"> | $Enums.ProgramArea
@@ -390,6 +400,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
 export type UserOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  displayName?: Prisma.SortOrderInput | Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   role?: Prisma.SortOrder
   area?: Prisma.SortOrder
@@ -413,6 +424,7 @@ export type UserScalarWhereWithAggregatesInput = {
   NOT?: Prisma.UserScalarWhereWithAggregatesInput | Prisma.UserScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"User"> | string
   email?: Prisma.StringWithAggregatesFilter<"User"> | string
+  displayName?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   passwordHash?: Prisma.StringWithAggregatesFilter<"User"> | string
   role?: Prisma.EnumUserRoleWithAggregatesFilter<"User"> | $Enums.UserRole
   area?: Prisma.EnumProgramAreaWithAggregatesFilter<"User"> | $Enums.ProgramArea
@@ -428,6 +440,7 @@ export type UserScalarWhereWithAggregatesInput = {
 export type UserCreateInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -468,6 +481,7 @@ export type UserCreateInput = {
 export type UserUncheckedCreateInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -508,6 +522,7 @@ export type UserUncheckedCreateInput = {
 export type UserUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -548,6 +563,7 @@ export type UserUpdateInput = {
 export type UserUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -588,6 +604,7 @@ export type UserUncheckedUpdateInput = {
 export type UserCreateManyInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -603,6 +620,7 @@ export type UserCreateManyInput = {
 export type UserUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -618,6 +636,7 @@ export type UserUpdateManyMutationInput = {
 export type UserUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -638,6 +657,7 @@ export type UserIdAreaCompoundUniqueInput = {
 export type UserCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  displayName?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   role?: Prisma.SortOrder
   area?: Prisma.SortOrder
@@ -658,6 +678,7 @@ export type UserAvgOrderByAggregateInput = {
 export type UserMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  displayName?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   role?: Prisma.SortOrder
   area?: Prisma.SortOrder
@@ -673,6 +694,7 @@ export type UserMaxOrderByAggregateInput = {
 export type UserMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  displayName?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   role?: Prisma.SortOrder
   area?: Prisma.SortOrder
@@ -702,6 +724,10 @@ export type UserNullableScalarRelationFilter = {
 
 export type StringFieldUpdateOperationsInput = {
   set?: string
+}
+
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
 }
 
 export type EnumUserRoleFieldUpdateOperationsInput = {
@@ -1101,6 +1127,7 @@ export type UserUpdateOneWithoutSecurityEventsAsActorNestedInput = {
 export type UserCreateWithoutProjectsCreatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -1140,6 +1167,7 @@ export type UserCreateWithoutProjectsCreatedInput = {
 export type UserUncheckedCreateWithoutProjectsCreatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -1184,6 +1212,7 @@ export type UserCreateOrConnectWithoutProjectsCreatedInput = {
 export type UserCreateWithoutProjectsUpdatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -1223,6 +1252,7 @@ export type UserCreateWithoutProjectsUpdatedInput = {
 export type UserUncheckedCreateWithoutProjectsUpdatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -1278,6 +1308,7 @@ export type UserUpdateToOneWithWhereWithoutProjectsCreatedInput = {
 export type UserUpdateWithoutProjectsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -1317,6 +1348,7 @@ export type UserUpdateWithoutProjectsCreatedInput = {
 export type UserUncheckedUpdateWithoutProjectsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -1367,6 +1399,7 @@ export type UserUpdateToOneWithWhereWithoutProjectsUpdatedInput = {
 export type UserUpdateWithoutProjectsUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -1406,6 +1439,7 @@ export type UserUpdateWithoutProjectsUpdatedInput = {
 export type UserUncheckedUpdateWithoutProjectsUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -1445,6 +1479,7 @@ export type UserUncheckedUpdateWithoutProjectsUpdatedInput = {
 export type UserCreateWithoutCatalogsCreatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -1484,6 +1519,7 @@ export type UserCreateWithoutCatalogsCreatedInput = {
 export type UserUncheckedCreateWithoutCatalogsCreatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -1539,6 +1575,7 @@ export type UserUpdateToOneWithWhereWithoutCatalogsCreatedInput = {
 export type UserUpdateWithoutCatalogsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -1578,6 +1615,7 @@ export type UserUpdateWithoutCatalogsCreatedInput = {
 export type UserUncheckedUpdateWithoutCatalogsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -1617,6 +1655,7 @@ export type UserUncheckedUpdateWithoutCatalogsCreatedInput = {
 export type UserCreateWithoutPeopleCreatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -1656,6 +1695,7 @@ export type UserCreateWithoutPeopleCreatedInput = {
 export type UserUncheckedCreateWithoutPeopleCreatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -1700,6 +1740,7 @@ export type UserCreateOrConnectWithoutPeopleCreatedInput = {
 export type UserCreateWithoutPeopleUpdatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -1739,6 +1780,7 @@ export type UserCreateWithoutPeopleUpdatedInput = {
 export type UserUncheckedCreateWithoutPeopleUpdatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -1794,6 +1836,7 @@ export type UserUpdateToOneWithWhereWithoutPeopleCreatedInput = {
 export type UserUpdateWithoutPeopleCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -1833,6 +1876,7 @@ export type UserUpdateWithoutPeopleCreatedInput = {
 export type UserUncheckedUpdateWithoutPeopleCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -1883,6 +1927,7 @@ export type UserUpdateToOneWithWhereWithoutPeopleUpdatedInput = {
 export type UserUpdateWithoutPeopleUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -1922,6 +1967,7 @@ export type UserUpdateWithoutPeopleUpdatedInput = {
 export type UserUncheckedUpdateWithoutPeopleUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -1961,6 +2007,7 @@ export type UserUncheckedUpdateWithoutPeopleUpdatedInput = {
 export type UserCreateWithoutPersonAssignmentsInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -2000,6 +2047,7 @@ export type UserCreateWithoutPersonAssignmentsInput = {
 export type UserUncheckedCreateWithoutPersonAssignmentsInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -2055,6 +2103,7 @@ export type UserUpdateToOneWithWhereWithoutPersonAssignmentsInput = {
 export type UserUpdateWithoutPersonAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -2094,6 +2143,7 @@ export type UserUpdateWithoutPersonAssignmentsInput = {
 export type UserUncheckedUpdateWithoutPersonAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -2133,6 +2183,7 @@ export type UserUncheckedUpdateWithoutPersonAssignmentsInput = {
 export type UserCreateWithoutActivitiesCreatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -2172,6 +2223,7 @@ export type UserCreateWithoutActivitiesCreatedInput = {
 export type UserUncheckedCreateWithoutActivitiesCreatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -2216,6 +2268,7 @@ export type UserCreateOrConnectWithoutActivitiesCreatedInput = {
 export type UserCreateWithoutActivitiesUpdatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -2255,6 +2308,7 @@ export type UserCreateWithoutActivitiesUpdatedInput = {
 export type UserUncheckedCreateWithoutActivitiesUpdatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -2310,6 +2364,7 @@ export type UserUpdateToOneWithWhereWithoutActivitiesCreatedInput = {
 export type UserUpdateWithoutActivitiesCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -2349,6 +2404,7 @@ export type UserUpdateWithoutActivitiesCreatedInput = {
 export type UserUncheckedUpdateWithoutActivitiesCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -2399,6 +2455,7 @@ export type UserUpdateToOneWithWhereWithoutActivitiesUpdatedInput = {
 export type UserUpdateWithoutActivitiesUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -2438,6 +2495,7 @@ export type UserUpdateWithoutActivitiesUpdatedInput = {
 export type UserUncheckedUpdateWithoutActivitiesUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -2477,6 +2535,7 @@ export type UserUncheckedUpdateWithoutActivitiesUpdatedInput = {
 export type UserCreateWithoutActivityAssignmentsInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -2516,6 +2575,7 @@ export type UserCreateWithoutActivityAssignmentsInput = {
 export type UserUncheckedCreateWithoutActivityAssignmentsInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -2571,6 +2631,7 @@ export type UserUpdateToOneWithWhereWithoutActivityAssignmentsInput = {
 export type UserUpdateWithoutActivityAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -2610,6 +2671,7 @@ export type UserUpdateWithoutActivityAssignmentsInput = {
 export type UserUncheckedUpdateWithoutActivityAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -2649,6 +2711,7 @@ export type UserUncheckedUpdateWithoutActivityAssignmentsInput = {
 export type UserCreateWithoutParticipationsCreatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -2688,6 +2751,7 @@ export type UserCreateWithoutParticipationsCreatedInput = {
 export type UserUncheckedCreateWithoutParticipationsCreatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -2743,6 +2807,7 @@ export type UserUpdateToOneWithWhereWithoutParticipationsCreatedInput = {
 export type UserUpdateWithoutParticipationsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -2782,6 +2847,7 @@ export type UserUpdateWithoutParticipationsCreatedInput = {
 export type UserUncheckedUpdateWithoutParticipationsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -2821,6 +2887,7 @@ export type UserUncheckedUpdateWithoutParticipationsCreatedInput = {
 export type UserCreateWithoutAuditLogsInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -2860,6 +2927,7 @@ export type UserCreateWithoutAuditLogsInput = {
 export type UserUncheckedCreateWithoutAuditLogsInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -2915,6 +2983,7 @@ export type UserUpdateToOneWithWhereWithoutAuditLogsInput = {
 export type UserUpdateWithoutAuditLogsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -2954,6 +3023,7 @@ export type UserUpdateWithoutAuditLogsInput = {
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -2993,6 +3063,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
 export type UserCreateWithoutGroupOpinionsCreatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -3032,6 +3103,7 @@ export type UserCreateWithoutGroupOpinionsCreatedInput = {
 export type UserUncheckedCreateWithoutGroupOpinionsCreatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -3087,6 +3159,7 @@ export type UserUpdateToOneWithWhereWithoutGroupOpinionsCreatedInput = {
 export type UserUpdateWithoutGroupOpinionsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -3126,6 +3199,7 @@ export type UserUpdateWithoutGroupOpinionsCreatedInput = {
 export type UserUncheckedUpdateWithoutGroupOpinionsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -3165,6 +3239,7 @@ export type UserUncheckedUpdateWithoutGroupOpinionsCreatedInput = {
 export type UserCreateWithoutGroupsCreatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -3204,6 +3279,7 @@ export type UserCreateWithoutGroupsCreatedInput = {
 export type UserUncheckedCreateWithoutGroupsCreatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -3248,6 +3324,7 @@ export type UserCreateOrConnectWithoutGroupsCreatedInput = {
 export type UserCreateWithoutGroupsUpdatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -3287,6 +3364,7 @@ export type UserCreateWithoutGroupsUpdatedInput = {
 export type UserUncheckedCreateWithoutGroupsUpdatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -3342,6 +3420,7 @@ export type UserUpdateToOneWithWhereWithoutGroupsCreatedInput = {
 export type UserUpdateWithoutGroupsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -3381,6 +3460,7 @@ export type UserUpdateWithoutGroupsCreatedInput = {
 export type UserUncheckedUpdateWithoutGroupsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -3431,6 +3511,7 @@ export type UserUpdateToOneWithWhereWithoutGroupsUpdatedInput = {
 export type UserUpdateWithoutGroupsUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -3470,6 +3551,7 @@ export type UserUpdateWithoutGroupsUpdatedInput = {
 export type UserUncheckedUpdateWithoutGroupsUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -3509,6 +3591,7 @@ export type UserUncheckedUpdateWithoutGroupsUpdatedInput = {
 export type UserCreateWithoutGroupAssignmentsInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -3548,6 +3631,7 @@ export type UserCreateWithoutGroupAssignmentsInput = {
 export type UserUncheckedCreateWithoutGroupAssignmentsInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -3603,6 +3687,7 @@ export type UserUpdateToOneWithWhereWithoutGroupAssignmentsInput = {
 export type UserUpdateWithoutGroupAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -3642,6 +3727,7 @@ export type UserUpdateWithoutGroupAssignmentsInput = {
 export type UserUncheckedUpdateWithoutGroupAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -3681,6 +3767,7 @@ export type UserUncheckedUpdateWithoutGroupAssignmentsInput = {
 export type UserCreateWithoutRosterImportsInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -3720,6 +3807,7 @@ export type UserCreateWithoutRosterImportsInput = {
 export type UserUncheckedCreateWithoutRosterImportsInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -3775,6 +3863,7 @@ export type UserUpdateToOneWithWhereWithoutRosterImportsInput = {
 export type UserUpdateWithoutRosterImportsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -3814,6 +3903,7 @@ export type UserUpdateWithoutRosterImportsInput = {
 export type UserUncheckedUpdateWithoutRosterImportsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -3853,6 +3943,7 @@ export type UserUncheckedUpdateWithoutRosterImportsInput = {
 export type UserCreateWithoutManualMembershipsCreatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -3892,6 +3983,7 @@ export type UserCreateWithoutManualMembershipsCreatedInput = {
 export type UserUncheckedCreateWithoutManualMembershipsCreatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -3947,6 +4039,7 @@ export type UserUpdateToOneWithWhereWithoutManualMembershipsCreatedInput = {
 export type UserUpdateWithoutManualMembershipsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -3986,6 +4079,7 @@ export type UserUpdateWithoutManualMembershipsCreatedInput = {
 export type UserUncheckedUpdateWithoutManualMembershipsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -4025,6 +4119,7 @@ export type UserUncheckedUpdateWithoutManualMembershipsCreatedInput = {
 export type UserCreateWithoutIndicatorsCreatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -4064,6 +4159,7 @@ export type UserCreateWithoutIndicatorsCreatedInput = {
 export type UserUncheckedCreateWithoutIndicatorsCreatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -4108,6 +4204,7 @@ export type UserCreateOrConnectWithoutIndicatorsCreatedInput = {
 export type UserCreateWithoutIndicatorsUpdatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -4147,6 +4244,7 @@ export type UserCreateWithoutIndicatorsUpdatedInput = {
 export type UserUncheckedCreateWithoutIndicatorsUpdatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -4202,6 +4300,7 @@ export type UserUpdateToOneWithWhereWithoutIndicatorsCreatedInput = {
 export type UserUpdateWithoutIndicatorsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -4241,6 +4340,7 @@ export type UserUpdateWithoutIndicatorsCreatedInput = {
 export type UserUncheckedUpdateWithoutIndicatorsCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -4291,6 +4391,7 @@ export type UserUpdateToOneWithWhereWithoutIndicatorsUpdatedInput = {
 export type UserUpdateWithoutIndicatorsUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -4330,6 +4431,7 @@ export type UserUpdateWithoutIndicatorsUpdatedInput = {
 export type UserUncheckedUpdateWithoutIndicatorsUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -4369,6 +4471,7 @@ export type UserUncheckedUpdateWithoutIndicatorsUpdatedInput = {
 export type UserCreateWithoutEvidencesCreatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -4408,6 +4511,7 @@ export type UserCreateWithoutEvidencesCreatedInput = {
 export type UserUncheckedCreateWithoutEvidencesCreatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -4452,6 +4556,7 @@ export type UserCreateOrConnectWithoutEvidencesCreatedInput = {
 export type UserCreateWithoutEvidencesUpdatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -4491,6 +4596,7 @@ export type UserCreateWithoutEvidencesUpdatedInput = {
 export type UserUncheckedCreateWithoutEvidencesUpdatedInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -4546,6 +4652,7 @@ export type UserUpdateToOneWithWhereWithoutEvidencesCreatedInput = {
 export type UserUpdateWithoutEvidencesCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -4585,6 +4692,7 @@ export type UserUpdateWithoutEvidencesCreatedInput = {
 export type UserUncheckedUpdateWithoutEvidencesCreatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -4635,6 +4743,7 @@ export type UserUpdateToOneWithWhereWithoutEvidencesUpdatedInput = {
 export type UserUpdateWithoutEvidencesUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -4674,6 +4783,7 @@ export type UserUpdateWithoutEvidencesUpdatedInput = {
 export type UserUncheckedUpdateWithoutEvidencesUpdatedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -4713,6 +4823,7 @@ export type UserUncheckedUpdateWithoutEvidencesUpdatedInput = {
 export type UserCreateWithoutSessionsInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -4752,6 +4863,7 @@ export type UserCreateWithoutSessionsInput = {
 export type UserUncheckedCreateWithoutSessionsInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -4807,6 +4919,7 @@ export type UserUpdateToOneWithWhereWithoutSessionsInput = {
 export type UserUpdateWithoutSessionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -4846,6 +4959,7 @@ export type UserUpdateWithoutSessionsInput = {
 export type UserUncheckedUpdateWithoutSessionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -4885,6 +4999,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
 export type UserCreateWithoutPasswordResetTokensInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -4924,6 +5039,7 @@ export type UserCreateWithoutPasswordResetTokensInput = {
 export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -4979,6 +5095,7 @@ export type UserUpdateToOneWithWhereWithoutPasswordResetTokensInput = {
 export type UserUpdateWithoutPasswordResetTokensInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -5018,6 +5135,7 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
 export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -5057,6 +5175,7 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
 export type UserCreateWithoutSecurityEventsInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -5096,6 +5215,7 @@ export type UserCreateWithoutSecurityEventsInput = {
 export type UserUncheckedCreateWithoutSecurityEventsInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -5140,6 +5260,7 @@ export type UserCreateOrConnectWithoutSecurityEventsInput = {
 export type UserCreateWithoutSecurityEventsAsActorInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -5179,6 +5300,7 @@ export type UserCreateWithoutSecurityEventsAsActorInput = {
 export type UserUncheckedCreateWithoutSecurityEventsAsActorInput = {
   id?: string
   email: string
+  displayName?: string | null
   passwordHash: string
   role: $Enums.UserRole
   area: $Enums.ProgramArea
@@ -5234,6 +5356,7 @@ export type UserUpdateToOneWithWhereWithoutSecurityEventsInput = {
 export type UserUpdateWithoutSecurityEventsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -5273,6 +5396,7 @@ export type UserUpdateWithoutSecurityEventsInput = {
 export type UserUncheckedUpdateWithoutSecurityEventsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -5323,6 +5447,7 @@ export type UserUpdateToOneWithWhereWithoutSecurityEventsAsActorInput = {
 export type UserUpdateWithoutSecurityEventsAsActorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -5362,6 +5487,7 @@ export type UserUpdateWithoutSecurityEventsAsActorInput = {
 export type UserUncheckedUpdateWithoutSecurityEventsAsActorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
@@ -5648,6 +5774,7 @@ export type UserCountOutputTypeCountEvidencesUpdatedArgs<ExtArgs extends runtime
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   email?: boolean
+  displayName?: boolean
   passwordHash?: boolean
   role?: boolean
   area?: boolean
@@ -5689,6 +5816,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
 export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   email?: boolean
+  displayName?: boolean
   passwordHash?: boolean
   role?: boolean
   area?: boolean
@@ -5704,6 +5832,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
 export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   email?: boolean
+  displayName?: boolean
   passwordHash?: boolean
   role?: boolean
   area?: boolean
@@ -5719,6 +5848,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
 export type UserSelectScalar = {
   id?: boolean
   email?: boolean
+  displayName?: boolean
   passwordHash?: boolean
   role?: boolean
   area?: boolean
@@ -5731,7 +5861,7 @@ export type UserSelectScalar = {
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "passwordHash" | "role" | "area" | "isActive" | "mustChangePassword" | "credentialVersion" | "resetVersion" | "passwordChangedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "displayName" | "passwordHash" | "role" | "area" | "isActive" | "mustChangePassword" | "credentialVersion" | "resetVersion" | "passwordChangedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   passwordResetTokens?: boolean | Prisma.User$passwordResetTokensArgs<ExtArgs>
@@ -5795,6 +5925,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     email: string
+    displayName: string | null
     passwordHash: string
     role: $Enums.UserRole
     area: $Enums.ProgramArea
@@ -6255,6 +6386,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
 export interface UserFieldRefs {
   readonly id: Prisma.FieldRef<"User", 'String'>
   readonly email: Prisma.FieldRef<"User", 'String'>
+  readonly displayName: Prisma.FieldRef<"User", 'String'>
   readonly passwordHash: Prisma.FieldRef<"User", 'String'>
   readonly role: Prisma.FieldRef<"User", 'UserRole'>
   readonly area: Prisma.FieldRef<"User", 'ProgramArea'>

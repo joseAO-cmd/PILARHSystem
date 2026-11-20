@@ -12,6 +12,7 @@ type Payload = {
   version: number;
   sourceHashes: Record<string, string>;
   gagReports: GagRow[];
+  quarterSummaries?: { year: number; quarter: Quarter; indicators: Cells }[];
   retiredGroups: SourceRow[];
   pgags: SourceRow[];
   pgagMemberships: Array<SourceRow & { pgagName: string }>;
@@ -58,6 +59,15 @@ async function main(): Promise<void> {
     await prisma.$connect();
     const admin = await prisma.user.findUnique({ where: { email: adminEmail }, select: { id: true, role: true, isActive: true } });
     if (!admin || admin.role !== UserRole.administrador || !admin.isActive) throw new Error("No existe un administrador PSDEL activo configurado para registrar la importación.");
+    if (!payload.quarterSummaries?.length) throw new Error("Vuelve a preparar los libros para incluir el informe trimestral.");
+    await prisma.$transaction(payload.quarterSummaries.map(({ year, quarter, indicators }) => prisma.psdelPeriod.upsert({
+      where: { year_quarter: { year, quarter } },
+      create: { year, quarter, workbookSummary: indicators },
+      update: { workbookSummary: indicators },
+    })));
+    console.info(`Resúmenes trimestrales actualizados: ${payload.quarterSummaries.length}.`);
+    if (process.argv.includes("--quarter-summary-only")) return;
+
     const priorImport = await prisma.psdelDataImport.findUnique({ where: { contentHash }, select: { id: true, importedAt: true } });
     if (priorImport) {
       console.info("Estos mismos libros ya se importaron; no se aplicaron cambios.");
@@ -82,6 +92,12 @@ async function main(): Promise<void> {
         create: { sourceKey, ...groupFields, status: GroupStatus.active, createdById: admin.id },
         update: groupFields,
         select: { id: true },
+      });
+      const sessionFields = { title: name, municipality, community: community?.slice(0, 200), heldAt: groupFields.startedAt, registrationSource: "gag", projectName: "84031 GAG" };
+      await prisma.educationSession.upsert({
+        where: { gagGroupId: group.id },
+        create: { ...sessionFields, gagGroupId: group.id, createdById: admin.id },
+        update: sessionFields,
       });
       groupIds.set(identity, group.id);
     }
@@ -144,6 +160,12 @@ async function main(): Promise<void> {
       }));
       const pgagFields = { name, location: text(at(row.cells, 2)), createdOn: date(at(row.cells, 3)), monthlyContribution: num(at(row.cells, 6)), quarterlyIncome: num(at(row.cells, 7)), investmentType: text(at(row.cells, 8)), actionPlanProgress: text(at(row.cells, 9)), managementActions: text(at(row.cells, 10)), managementRoles: text(at(row.cells, 11)), coordinatingActors: text(at(row.cells, 12)), meetingDay: text(at(row.cells, 13)), meetingTime: text(at(row.cells, 14)), representatives: [at(row.cells, 15), at(row.cells, 16)].map(text), volunteer: text(at(row.cells, 17)), regulationFrequency: text(at(row.cells, 22)), observations: text(at(row.cells, 26)), rubricScores };
       const pgag = await prisma.pgag.upsert({ where: { sourceKey }, create: { sourceKey, ...pgagFields, createdById: admin.id }, update: pgagFields, select: { id: true } });
+      const sessionFields = { title: name, heldAt: pgagFields.createdOn, registrationSource: "gag", projectName: "84031 GAG" };
+      await prisma.educationSession.upsert({
+        where: { pgagId: pgag.id },
+        create: { ...sessionFields, pgagId: pgag.id, createdById: admin.id },
+        update: sessionFields,
+      });
       pgagIds.set(name.normalize("NFC").trim().toLocaleLowerCase("es-HN"), pgag.id);
     }
     for (const row of payload.pgagMemberships) {
@@ -154,11 +176,22 @@ async function main(): Promise<void> {
     }
 
     let participantCount = 0;
+    const workbookSessionId = "7d497986-bfe1-4dd2-9ad8-177341dad5d9";
     for (const row of payload.educationParticipants) {
       const fullName = text(at(row.cells, 2));
       if (!fullName) continue;
       const sourceKey = key(`education:${fullName}|${text(at(row.cells, 4)) ?? ""}|${row.row}`);
-      await prisma.educationParticipant.upsert({ where: { sourceKey }, create: { sourceKey, fullName, gender: text(at(row.cells, 3)), phone: text(at(row.cells, 4)), location: text(at(row.cells, 5)), economicActivity: text(at(row.cells, 6)), sourceRow: row.row, createdById: admin.id }, update: { fullName, gender: text(at(row.cells, 3)), phone: text(at(row.cells, 4)), location: text(at(row.cells, 5)), economicActivity: text(at(row.cells, 6)), sourceRow: row.row } });
+      const participant = await prisma.educationParticipant.upsert({ where: { sourceKey }, create: { sourceKey, fullName, gender: text(at(row.cells, 3)), phone: text(at(row.cells, 4)), location: text(at(row.cells, 5)), economicActivity: text(at(row.cells, 6)), sourceRow: row.row, createdById: admin.id }, update: { fullName, gender: text(at(row.cells, 3)), phone: text(at(row.cells, 4)), location: text(at(row.cells, 5)), economicActivity: text(at(row.cells, 6)), sourceRow: row.row } });
+      await prisma.educationSession.upsert({
+        where: { id: workbookSessionId },
+        create: { id: workbookSessionId, title: "Participación Total Jornadas", registrationSource: "education", projectName: "Educación Financiera", createdById: admin.id },
+        update: {},
+      });
+      await prisma.educationAttendance.upsert({
+        where: { sessionId_participantId: { sessionId: workbookSessionId, participantId: participant.id } },
+        create: { sessionId: workbookSessionId, participantId: participant.id, createdById: admin.id },
+        update: {},
+      });
       participantCount++;
     }
 

@@ -7,7 +7,7 @@ type ConfirmationDialogProps = {
   title: string;
   description: string;
   confirmLabel: string;
-  cancelLabel?: string;
+  cancelLabel?: string | null;
   destructive?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
@@ -47,7 +47,7 @@ export function ConfirmationDialog({
       <h2 id={titleId} className="panel-heading">{title}</h2>
       <p id={descriptionId} className="page-description">{description}</p>
       <div className="action-row">
-        <button className="button button-secondary" type="button" onClick={onCancel}>{cancelLabel}</button>
+        {cancelLabel ? <button className="button button-secondary" type="button" onClick={onCancel}>{cancelLabel}</button> : null}
         <button className={`button ${destructive ? "button-danger" : "button-primary"}`} type="button" onClick={onConfirm}>{confirmLabel}</button>
       </div>
     </dialog>
