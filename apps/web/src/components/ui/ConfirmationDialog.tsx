@@ -9,6 +9,7 @@ type ConfirmationDialogProps = {
   confirmLabel: string;
   cancelLabel?: string | null;
   destructive?: boolean;
+  role?: "alertdialog";
   onConfirm: () => void;
   onCancel: () => void;
 };
@@ -20,6 +21,7 @@ export function ConfirmationDialog({
   confirmLabel,
   cancelLabel = "Cancelar",
   destructive = false,
+  role,
   onConfirm,
   onCancel,
 }: ConfirmationDialogProps) {
@@ -39,6 +41,7 @@ export function ConfirmationDialog({
     <dialog
       ref={dialogRef}
       className="confirmation-dialog"
+      role={role}
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
       onCancel={(event) => { event.preventDefault(); onCancel(); }}

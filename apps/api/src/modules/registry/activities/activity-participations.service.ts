@@ -4,6 +4,7 @@ import { PrismaService } from "../../../infrastructure/database/prisma.service.j
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { AuditLogService } from "../common/audit-log.service.js";
 import { isUniqueViolation, opaqueCode, personAccessWhere } from "../common/access-filters.js";
+import { rosterParticipantGroupSelect, rosterParticipantWhere } from "../common/roster-participant-filter.js";
 import type { ActivityRosterParticipantDto, ParticipationUpdateDto, ParticipationWriteDto } from "../registry.dto.js";
 import { ActivitiesService } from "./activities.service.js";
 
@@ -26,11 +27,14 @@ export class ActivityParticipationsService {
   async listParticipations(principal: AuthenticatedPrincipal, activityId: string) {
     const activity = await this.activities.getAccessibleActivity(principal, activityId);
     this.activities.assertReadable(principal, activity);
-    return this.prisma.participation.findMany({
+    const participations = await this.prisma.participation.findMany({
       where: { activityId, area: principal.area },
       select: participationSelect,
-      orderBy: [{ createdAt: "asc" }],
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     });
+    return participations.sort((a, b) =>
+      a.person.firstNames.localeCompare(b.person.firstNames, "es-HN")
+      || a.person.lastNames.localeCompare(b.person.lastNames, "es-HN"));
   }
 
   async createParticipation(principal: AuthenticatedPrincipal, activityId: string, input: ParticipationWriteDto) {
@@ -77,32 +81,36 @@ export class ActivityParticipationsService {
     if (!participants.length) throw new ConflictException("Selecciona al menos una persona de la lista.");
     const ids = participants.map((participant) => participant.personId);
     if (new Set(ids).size !== ids.length) throw new ConflictException("La lista contiene personas repetidas.");
-    const memberships = await this.prisma.rosterMembership.findMany({
-      where: { area: principal.area, rosterGroupId: activity.rosterGroupId, personId: { in: ids } },
-      select: { personId: true, person: { select: { organization: true, jobRole: true } } },
+    const group = await this.prisma.rosterGroup.findFirst({
+      where: { id: activity.rosterGroupId, area: principal.area },
+      select: rosterParticipantGroupSelect,
     });
-    const rosterIds = new Set(memberships.map((member) => member.personId));
-    const additionalIds = ids.filter((id) => !rosterIds.has(id));
-    const additional = additionalIds.length ? await this.prisma.person.findMany({
-      where: { id: { in: additionalIds }, area: principal.area, status: PersonStatus.active, createdById: principal.id, importedMembership: { is: null } },
+    if (!group) throw new ConflictException("No se encontró la organización seleccionada en este ámbito.");
+    const people = await this.prisma.person.findMany({
+      where: {
+        id: { in: ids }, area: principal.area, status: PersonStatus.active,
+        OR: [
+          rosterParticipantWhere(principal, group),
+          { createdById: principal.id, importedMembership: { is: null } },
+        ],
+      },
       select: { id: true, organization: true, jobRole: true },
-    }) : [];
-    if (memberships.length + additional.length !== ids.length) throw new ConflictException("Hay personas fuera del padrón que no puedes agregar a esta lista.");
+    });
+    if (people.length !== ids.length) throw new ConflictException("Hay personas fuera del padrón que no puedes agregar a esta lista.");
     const existing = await this.prisma.participation.findMany({ where: { area: principal.area, activityId, status: ParticipationStatus.active, personId: { in: ids } }, select: { personId: true } });
     if (existing.length) throw new ConflictException("Una o más personas ya están registradas en esta actividad. Selecciona sólo integrantes sin participación activa.");
-    const membershipByPerson = new Map(memberships.map((membership) => [membership.personId, membership.person]));
-    for (const person of additional) membershipByPerson.set(person.id, person);
+    const peopleById = new Map(people.map((person) => [person.id, person]));
     return this.prisma.$transaction(async (tx) => {
       const created = [];
       for (const input of participants) {
-        const person = membershipByPerson.get(input.personId)!;
+        const person = peopleById.get(input.personId)!;
         const item = await tx.participation.create({ data: {
           area: principal.area, participationCode: opaqueCode("PAR"), activityId, personId: input.personId,
-          participationDate: activity.activityDate, attended: false, signatureRecorded: input.signatureRecorded ?? true,
+          participationDate: activity.activityDate, attended: true, signatureRecorded: input.signatureRecorded ?? true,
           organization: person.organization, jobRole: person.jobRole, observations: input.observations?.trim() || null,
           createdById: principal.id,
         }, select: participationSelect });
-        await this.audit.record(tx, principal, "participation", item.id, "created_from_roster", ["personId", "participationDate", "signatureRecorded", "observations"]);
+        await this.audit.record(tx, principal, "participation", item.id, "created_from_roster", ["personId", "participationDate", "attended", "signatureRecorded", "observations"]);
         created.push(item);
       }
       return created;

@@ -3,21 +3,19 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { ApiRequestError, authApi, generalAnalysisArea, generalAnalysisDestination, psdelHome } from "@/lib/auth-api";
+import { ApiRequestError, authApi, isPsdelPath, signedInDestination } from "@/lib/auth-api";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Notice } from "@/components/ui/Notice";
 import { useAuthSession } from "@/components/layout/AuthSessionProvider";
 
 export function LoginForm({ nextPath = "/" }: { nextPath?: string }) {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [area, setArea] = useState<"CADE" | "PSDEL">(() => generalAnalysisArea(nextPath.split(/[?#]/, 1)[0]) ?? "CADE");
+  const [area, setArea] = useState<"CADE" | "PSDEL">(() => isPsdelPath(nextPath.split(/[?#]/, 1)[0]) ? "PSDEL" : "CADE");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<"credentials" | "service" | "rate-limit" | null>(null);
-  const { signIn, beginWelcome } = useAuthSession();
+  const { beginWelcome } = useAuthSession();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -26,16 +24,9 @@ export function LoginForm({ nextPath = "/" }: { nextPath?: string }) {
     try {
       const result = await authApi.login(area, email, password);
       setPassword("");
-      const signedInDestination = result.user.role === "administrador_general"
-        ? generalAnalysisDestination(nextPath, area)
-        : result.user.area === "PSDEL" ? psdelHome(result.user) : nextPath;
-      const destination = result.user.mustChangePassword
-        ? `/cambiar-contrasena?next=${encodeURIComponent(signedInDestination)}`
-        : signedInDestination;
+      const destination = signedInDestination(result.user, nextPath, area);
       if (result.user.mustChangePassword) {
-        signIn(result.user);
-        router.replace(destination);
-        router.refresh();
+        window.location.replace(`/cambiar-contrasena?next=${encodeURIComponent(destination)}`);
       } else {
         beginWelcome(result.user, destination);
       }

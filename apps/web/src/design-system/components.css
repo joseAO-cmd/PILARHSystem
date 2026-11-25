@@ -925,32 +925,55 @@
 }
 
 @media screen {
-  .table-scroll-region:has(> .activities-table) {
-    container: activities-list / inline-size;
+  .table-scroll-region:has(> :is(.activities-table, .people-table)) {
+    container: registry-list / inline-size;
   }
 
-  .activities-table {
+  :is(.activities-table, .people-table) {
     min-width: 0;
     table-layout: fixed;
   }
 
-  .activities-table :is(th, td) {
+  :is(.activities-table, .people-table) :is(th, td) {
     overflow-wrap: anywhere;
   }
 }
 
-@container activities-list (width >= 44rem) {
-  .activities-table :is(th, td) { padding-inline: 0.625rem; }
-  .activities-table [data-column="activityDate"] { width: 6.5rem; }
-  .activities-table [data-column="rosterGroup"] { width: clamp(6rem, 14cqi, 8rem); }
-  .activities-table [data-column="status"] { width: 7rem; }
-  .activities-table [data-column="actions"] { width: 13rem; }
-  .activities-table .registry-row-actions { min-width: 0; }
+@container registry-list (width >= 44rem) {
+  :is(.activities-table, .people-table) :is(th, td) { padding-inline: 0.625rem; }
+  :is(.activities-table, .people-table) .registry-row-actions { min-width: 0; }
+
+  .activities-table {
+    --activity-date-width: 6.5rem;
+    --activity-actions-base: 13rem;
+    --activity-organization-base: clamp(6rem, 14cqi, 8rem);
+    /* Proyecto y Técnicos de campo compartían el ancho sobrante con Estado en 7rem. */
+    --activity-column-base: calc((100cqi - var(--activity-date-width) - var(--activity-actions-base) - var(--activity-organization-base) - 7rem) / 2);
+    --activity-project-width: max(5.5rem, calc(var(--activity-column-base) - 70px));
+    --activity-technicians-width: max(5rem, calc(var(--activity-column-base) - 80px));
+    --activity-actions-width: calc(var(--activity-actions-base) + 20px);
+    /* Reserva espacio para Indicadores antes del cambio a tarjetas. */
+    --activity-organization-limit: calc(100cqi - var(--activity-date-width) - var(--activity-project-width) - var(--activity-technicians-width) - var(--activity-actions-width) - 5.5rem);
+  }
+
+  .activities-table [data-column="activityDate"] { width: var(--activity-date-width); }
+  .activities-table [data-column="project"] { width: var(--activity-project-width); }
+  .activities-table [data-column="fieldTechnicians"] { width: var(--activity-technicians-width); }
+  .activities-table [data-column="rosterGroup"] { width: min(calc(var(--activity-organization-base) + 80px), var(--activity-organization-limit)); }
+  .activities-table [data-column="actions"] { width: var(--activity-actions-width); }
   .activities-table .registry-row-actions .button { white-space: nowrap; }
+
+  .people-table [data-column="lastNames"] { width: calc(20cqi - 10px); }
+  .people-table [data-column="nationalId"] { width: 16%; }
+  .people-table [data-column="sex"] { width: 8%; }
+  .people-table [data-column="organization"] { width: 11%; }
+  .people-table [data-column="_count"] { width: 15%; }
+  .people-table [data-column="actions"] { width: 19%; }
+  .people-table .registry-row-actions .button { white-space: nowrap; }
 }
 
-@container activities-list (width < 44rem) {
-  .activities-table thead {
+@container registry-list (width < 44rem) {
+  :is(.activities-table, .people-table) thead {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -960,15 +983,15 @@
     white-space: nowrap;
   }
 
-  .activities-table,
-  .activities-table :is(tbody, tr) { display: block; }
+  :is(.activities-table, .people-table),
+  :is(.activities-table, .people-table) :is(tbody, tr) { display: block; }
 
-  .activities-table tbody {
+  :is(.activities-table, .people-table) tbody {
     display: grid;
     gap: 0.75rem;
   }
 
-  .activities-table tbody tr {
+  :is(.activities-table, .people-table) tbody tr {
     margin: 0;
     padding: 0.25rem 0.75rem;
     border: 1px solid var(--color-border);
@@ -976,7 +999,7 @@
     background: var(--color-surface);
   }
 
-  .activities-table td[data-label] {
+  :is(.activities-table, .people-table) td[data-label] {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     gap: 0.625rem;
@@ -985,31 +1008,31 @@
     border-bottom: 1px solid var(--color-border);
   }
 
-  .activities-table td[data-label]::before {
+  :is(.activities-table, .people-table) td[data-label]::before {
     content: attr(data-label);
     color: var(--color-text);
     font-size: 0.8125rem;
     font-weight: 700;
   }
 
-  .activities-table td[data-action-cell="true"] {
+  :is(.activities-table, .people-table) td[data-action-cell="true"] {
     display: block;
     border: 0;
   }
 
-  .activities-table td[data-action-cell="true"]::before {
+  :is(.activities-table, .people-table) td[data-action-cell="true"]::before {
     display: block;
     margin-bottom: 0.5rem;
   }
 
-  .activities-table td[colspan] {
+  :is(.activities-table, .people-table) td[colspan] {
     display: block;
     padding: 0.75rem 0;
     border: 0;
   }
 
-  .activities-table [data-action-cell] .registry-row-actions { min-width: 0; }
-  .activities-table [data-action-cell] .button { min-height: 2.75rem; }
+  :is(.activities-table, .people-table) [data-action-cell] .registry-row-actions { min-width: 0; }
+  :is(.activities-table, .people-table) [data-action-cell] .button { min-height: 2.75rem; }
 }
 
 .mobile-navigation-wrap {
@@ -1524,6 +1547,14 @@
   align-items: end;
   gap: 0.875rem;
   margin: 1.125rem 0;
+}
+
+.registry-filters.registry-list-filters {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(10rem, 30%)), 1fr));
+}
+
+@media screen and (width < 768px) {
+  .registry-filters.registry-list-filters { grid-template-columns: minmax(0, 1fr); }
 }
 
 .registry-row-actions {

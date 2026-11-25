@@ -14,6 +14,8 @@ export type SignedInUser = {
   mustChangePassword: boolean;
 };
 
+export const cadeDashboardPath = "/analisis";
+
 export const psdelAnalysisPages = [
   { href: "/psdel/analisis", label: "Dashboard", administratorsOnly: false },
   { href: "/psdel/reportes", label: "Reportes", administratorsOnly: false },
@@ -30,7 +32,7 @@ export function generalAnalysisDestination(nextPath: string | null | undefined, 
   const target = safeLocalPath(nextPath);
   const pathname = target.split(/[?#]/, 1)[0];
   if (pathname !== "/" && (generalAnalysisArea(pathname) || pathname === "/perfil")) return target;
-  return selectedArea === "PSDEL" ? psdelAnalysisPages[0].href : "/";
+  return selectedArea === "PSDEL" ? psdelAnalysisPages[0].href : cadeDashboardPath;
 }
 
 export function canAccessPsdelModule(user: SignedInUser, module: PsdelModule) {
@@ -43,6 +45,29 @@ export function psdelHome(user: SignedInUser) {
   if (canAccessPsdelModule(user, "gag")) return "/psdel/grupos";
   if (canAccessPsdelModule(user, "education")) return "/psdel/jornadas";
   return "/perfil";
+}
+
+export function isPsdelPath(pathname: string) {
+  return pathname === "/psdel" || pathname.startsWith("/psdel/");
+}
+
+export function signedInDestination(user: SignedInUser, nextPath?: string | null, selectedArea?: SignedInUser["area"]) {
+  const target = safeLocalPath(nextPath);
+  const [path] = target.split(/[?#]/, 1);
+  const pathname = path.replace(/\/+$/, "") || "/";
+  const destination = pathname + target.slice(path.length);
+  if (user.role === "administrador_general") {
+    const requestedArea = pathname === "/" ? undefined : generalAnalysisArea(pathname);
+    const area = selectedArea ?? requestedArea ?? user.area;
+    return generalAnalysisDestination(requestedArea && requestedArea !== area ? undefined : destination, area);
+  }
+  if (user.area === "PSDEL") return psdelHome(user);
+  if (pathname === "/" || pathname === "/login" || pathname === "/recuperar-contrasena" ||
+    pathname === "/cambiar-contrasena" || isPsdelPath(pathname) ||
+    (user.role === "user" && (pathname === "/administracion" || pathname.startsWith("/administracion/")))) {
+    return cadeDashboardPath;
+  }
+  return destination;
 }
 
 export type ManagedAccount = {

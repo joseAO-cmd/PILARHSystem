@@ -12,7 +12,7 @@ import type { AnalysisFilterDto, ReportActivitiesQueryDto, ReportQueryDto } from
 function buildReportPersonWhere(filters: AnalysisFilterDto): Prisma.PersonWhereInput {
   return {
     ...(filters.sexCatalogId ? { sexCatalogId: filters.sexCatalogId } : {}),
-    ...(filters.organization ? { organization: { contains: filters.organization, mode: "insensitive" as const } } : {}),
+    ...(filters.organization ? { organization: { equals: filters.organization, mode: "insensitive" as const } } : {}),
     ...(filters.ageGroup ? { birthDate: ageDateRange(filters.ageGroup) } : {}),
     ...(filters.peopleAge === "new" ? { importedMembership: { is: null } } : {}),
     ...(filters.peopleAge === "roster" ? { importedMembership: { isNot: null } } : {}),
@@ -39,7 +39,7 @@ function buildActivityWhere(principal: AuthenticatedPrincipal, filters: Analysis
       ...(filters.municipality ? [{ municipality: { contains: filters.municipality, mode: "insensitive" as const } }] : []),
       ...(filters.community ? [{ community: { contains: filters.community, mode: "insensitive" as const } }] : []),
       ...(filters.topic ? [{ topic: { contains: filters.topic, mode: "insensitive" as const } }] : []),
-      ...(filters.technician ? [{ OR: [{ leadTechnician: { contains: filters.technician, mode: "insensitive" as const } }, { fieldTechnicians: { has: filters.technician } }] }] : []),
+      ...(filters.technician ? [{ fieldTechnicians: { has: filters.technician } }] : []),
       ...(filters.search ? [{ OR: [{ activityCode: { contains: filters.search, mode: "insensitive" as const } }, { topic: { contains: filters.search, mode: "insensitive" as const } }, { leadTechnician: { contains: filters.search, mode: "insensitive" as const } }, { project: { name: { contains: filters.search, mode: "insensitive" as const } } }] }] : []),
       ...(filters.activityTypeId ? [{ typeCatalogId: filters.activityTypeId }] : []),
       ...(filters.indicatorId ? [{ activityIndicators: { some: { indicatorId: filters.indicatorId } } }] : []),
@@ -71,7 +71,7 @@ export class ReportsService {
           area: principal.area,
           ...(filters.projectId ? { projectId: filters.projectId } : {}),
           ...(filters.department ? { department: { equals: filters.department, mode: "insensitive" } } : {}),
-          ...(filters.organization ? { name: { contains: filters.organization, mode: "insensitive" } } : {}),
+          ...(filters.organization ? { name: { equals: filters.organization, mode: "insensitive" } } : {}),
           ...(principal.role === "user" ? { OR: [{ createdById: principal.id }, { assignments: { some: { area: principal.area, userId: principal.id } } }] } : {}),
         },
         select: { name: true, department: true, municipality: true, community: true },
@@ -117,19 +117,20 @@ export class ReportsService {
 
   async filterOptions(principal: AuthenticatedPrincipal) {
     const activity = { AND: [activityAccessWhere(principal), { status: ActivityStatus.active }] };
-    const [activities, people] = await Promise.all([
-      this.prisma.activity.findMany({ where: activity, select: { community: true, leadTechnician: true, fieldTechnicians: true } }),
-      this.prisma.participation.findMany({
-        where: { area: principal.area, status: ParticipationStatus.active, activity, ...(principal.role === "user" ? { createdById: principal.id } : {}) },
-        select: { person: { select: { organization: true } } },
-        distinct: ["personId"],
+    const [activities, groups] = await Promise.all([
+      this.prisma.activity.findMany({ where: activity, select: { community: true, fieldTechnicians: true } }),
+      this.prisma.localGroup.findMany({
+        where: { area: principal.area, ...(principal.role === "user" && principal.area !== "CADE" ? {
+          OR: [{ createdById: principal.id }, { assignments: { some: { area: principal.area, userId: principal.id } } }],
+        } : {}) },
+        select: { name: true },
       }),
     ]);
     const options = (values: Array<string | null>) => [...new Set(values.flatMap((value) => value?.trim() || []))].sort((a, b) => a.localeCompare(b, "es-HN"));
     return {
       communities: options(activities.map((row) => row.community)),
-      technicians: options(activities.flatMap((row) => [row.leadTechnician, ...row.fieldTechnicians])),
-      organizations: options(people.map((row) => row.person.organization)),
+      technicians: options(activities.flatMap((row) => row.fieldTechnicians)),
+      organizations: options(groups.map((group) => group.name)),
     };
   }
 
@@ -156,13 +157,7 @@ export class ReportsService {
   async exportCsv(principal: AuthenticatedPrincipal, filters: ReportQueryDto) {
     if (filters.startDate && filters.endDate && filters.startDate.slice(0, 10) > filters.endDate.slice(0, 10)) throw new ConflictException("La fecha inicial no puede ser posterior a la fecha final.");
     const activityWhere = buildActivityWhere(principal, filters);
-    const personWhere = {
-      ...(filters.sexCatalogId ? { sexCatalogId: filters.sexCatalogId } : {}),
-      ...(filters.organization ? { organization: { contains: filters.organization, mode: "insensitive" as const } } : {}),
-      ...(filters.ageGroup ? { birthDate: ageDateRange(filters.ageGroup) } : {}),
-      ...(filters.peopleAge === "new" ? { importedMembership: { is: null } } : {}),
-      ...(filters.peopleAge === "roster" ? { importedMembership: { isNot: null } } : {}),
-    };
+    const personWhere = buildReportPersonWhere(filters);
     const hasPersonFilter = Object.keys(personWhere).length > 0;
     const limit = 5000;
     let csv: string;

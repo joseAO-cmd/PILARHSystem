@@ -1,4 +1,6 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, UploadedFiles, UseGuards, UseInterceptors } from "@nestjs/common";
+import { FileFieldsInterceptor } from "@nestjs/platform-express";
+import { MAX_SPREADSHEET_BYTES, type SpreadsheetUpload } from "../../../infrastructure/files/spreadsheet-column.js";
 import { CurrentUser, GeneralAdminAccess, Roles } from "../../auth/auth.decorators.js";
 import { CadeModulesGuard } from "../../auth/cade-modules.guard.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
@@ -37,6 +39,23 @@ export class GroupsController {
 
   @Get(":id")
   get(@CurrentUser() user: AuthenticatedPrincipal, @Param("id", ParseUUIDPipe) id: string) { return this.groups.get(user, id); }
+
+  @Get("import/options")
+  importOptions(@CurrentUser() user: AuthenticatedPrincipal) {
+    return this.groups.importOptions(user);
+  }
+
+  @Post(":id/members/import")
+  @UseInterceptors(FileFieldsInterceptor([{ name: "names", maxCount: 1 }, { name: "documents", maxCount: 1 }], {
+    limits: { fileSize: MAX_SPREADSHEET_BYTES, files: 2, fields: 0 },
+  }))
+  importPeople(
+    @CurrentUser() user: AuthenticatedPrincipal,
+    @Param("id", ParseUUIDPipe) id: string,
+    @UploadedFiles() files?: { names?: SpreadsheetUpload[]; documents?: SpreadsheetUpload[] },
+  ) {
+    return this.groups.importPeople(user, id, files?.names?.[0], files?.documents?.[0]);
+  }
 
   @Post()
   create(@CurrentUser() user: AuthenticatedPrincipal, @Body() body: GroupWriteDto) { return this.groups.create(user, body); }

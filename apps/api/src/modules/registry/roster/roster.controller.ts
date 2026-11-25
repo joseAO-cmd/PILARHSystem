@@ -20,6 +20,9 @@ export class RosterController {
   @Get("groups/:groupId/memberships")
   memberships(@CurrentUser() user: AuthenticatedPrincipal, @Param("groupId", ParseUUIDPipe) groupId: string) { return this.roster.listMemberships(user, groupId); }
 
+  @Get("groups/:groupId/participants")
+  participants(@CurrentUser() user: AuthenticatedPrincipal, @Param("groupId", ParseUUIDPipe) groupId: string) { return this.roster.listParticipants(user, groupId); }
+
   @Post("groups/:groupId/manual-memberships")
   @Roles(UserRole.administrador)
   addManualMembership(@CurrentUser() user: AuthenticatedPrincipal, @Param("groupId", ParseUUIDPipe) groupId: string, @Body() body: ManualRosterMembershipWriteDto) { return this.roster.addManualMembership(user, groupId, body); }

@@ -4,9 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
-import { LoginForm } from "@/components/auth/LoginForm";
 import { Notice } from "@/components/ui/Notice";
-import { generalAnalysisArea, generalAnalysisDestination, psdelHome } from "@/lib/auth-api";
+import { cadeDashboardPath, generalAnalysisArea, generalAnalysisDestination, isPsdelPath, signedInDestination } from "@/lib/auth-api";
 import { safeLocalPath } from "@/lib/safe-local-path";
 import { MobileNavigation } from "./MobileNavigation";
 import { PrimaryNavigation } from "./PrimaryNavigation";
@@ -40,6 +39,9 @@ function SessionAwareShell({ children }: AppShellProps) {
   const general = user?.role === "administrador_general";
   const currentArea = general ? generalAnalysisArea(pathname) : user?.area;
   const outsideGeneralRoutes = general && !currentArea && pathname !== "/perfil" && !isPasswordChange;
+  const sharedRoute = ["/perfil", "/administracion/usuarios", "/acceso-denegado", "/estado-error"].includes(pathname);
+  const outsideUserArea = status === "authenticated" && !general && !isAuthPage && !isPasswordChange && !sharedRoute
+    && isPsdelPath(pathname) !== (user.area === "PSDEL");
   const connectionNotice = status === "unavailable" && sessionNotice
     ? <div className="auth-connection-notice"><Notice title="No se pudo verificar la sesión" tone="error" announce>{sessionNotice}</Notice></div>
     : null;
@@ -47,7 +49,7 @@ function SessionAwareShell({ children }: AppShellProps) {
   useEffect(() => {
     if (isRecovery) return;
     if (welcome) {
-      if (pathname !== "/login" && pathname !== "/cambiar-contrasena") finishWelcome();
+      if (pathname === welcome.destination.split(/[?#]/, 1)[0]) finishWelcome();
       return;
     }
     if ((status === "anonymous" || status === "unavailable") && !isAuthPage) {
@@ -58,25 +60,24 @@ function SessionAwareShell({ children }: AppShellProps) {
 
     if (status === "authenticated" && isLogin) {
       const requestedPath = new URLSearchParams(window.location.search).get("next");
-      const nextPath = general ? generalAnalysisDestination(requestedPath, user.area)
-        : user?.area === "PSDEL" ? psdelHome(user) : safeLocalPath(requestedPath);
+      const nextPath = signedInDestination(user, requestedPath);
       router.replace(mustChangePassword ? `/cambiar-contrasena?next=${encodeURIComponent(nextPath)}` : nextPath);
       return;
     }
 
-    if (status === "authenticated" && user?.area === "PSDEL" && !mustChangePassword && pathname === "/") {
-      router.replace(psdelHome(user));
-      return;
-    }
-    if (mustChangePassword && !isPasswordChange) {
-      const returnPath = safeLocalPath(`${window.location.pathname}${window.location.search}`);
+    if (status === "authenticated" && mustChangePassword && !isPasswordChange) {
+      const returnPath = signedInDestination(user, `${window.location.pathname}${window.location.search}`);
       router.replace(`/cambiar-contrasena?next=${encodeURIComponent(returnPath)}`);
       return;
     }
-    if (status === "authenticated" && (outsideGeneralRoutes || (general && isPasswordChange && !mustChangePassword))) {
-      router.replace(isPasswordChange ? "/perfil" : "/");
+    if (status === "authenticated" && outsideUserArea) {
+      router.replace(signedInDestination(user));
+      return;
     }
-  }, [finishWelcome, general, outsideGeneralRoutes, isAuthPage, isLogin, isPasswordChange, isRecovery, mustChangePassword, pathname, router, status, user, welcome]);
+    if (status === "authenticated" && (outsideGeneralRoutes || (general && isPasswordChange && !mustChangePassword))) {
+      router.replace(isPasswordChange ? "/perfil" : cadeDashboardPath);
+    }
+  }, [finishWelcome, general, outsideGeneralRoutes, outsideUserArea, isAuthPage, isLogin, isPasswordChange, isRecovery, mustChangePassword, pathname, router, status, user, welcome]);
 
   if (isRecovery) return <AuthOnlyLayout>{children}</AuthOnlyLayout>;
 
@@ -87,12 +88,12 @@ function SessionAwareShell({ children }: AppShellProps) {
 
   if (status === "anonymous" || status === "unavailable") {
     if (isLogin) return <AuthOnlyLayout>{connectionNotice}{children}</AuthOnlyLayout>;
-    return <AuthOnlyLayout>{connectionNotice}<LoginForm nextPath={safeLocalPath(pathname)} /></AuthOnlyLayout>;
+    return <AuthOnlyLayout>{connectionNotice}<Notice title="Abriendo el acceso institucional" announce>Te dirigimos a la pantalla de inicio de sesión.</Notice></AuthOnlyLayout>;
   }
 
   if (mustChangePassword && isPasswordChange) return <AuthOnlyLayout>{children}</AuthOnlyLayout>;
   if (mustChangePassword) return <AuthOnlyLayout><Notice title="Actualizando acceso" announce>Te dirigimos al cambio de contraseña obligatorio.</Notice></AuthOnlyLayout>;
-  if (outsideGeneralRoutes || (general && isPasswordChange)) return <AuthOnlyLayout><Notice title="Abriendo tu espacio" announce>Te dirigimos a los módulos autorizados.</Notice></AuthOnlyLayout>;
+  if (outsideUserArea || outsideGeneralRoutes || (general && isPasswordChange)) return <AuthOnlyLayout><Notice title="Abriendo tu espacio" announce>Te dirigimos a los módulos autorizados.</Notice></AuthOnlyLayout>;
 
   return (
     <>
@@ -103,7 +104,7 @@ function SessionAwareShell({ children }: AppShellProps) {
         </aside>
         <div className="app-main-column">
           <header className="site-header">
-            <Link className="site-brand header-brand" href={general ? generalAnalysisDestination(undefined, currentArea ?? "CADE") : user?.area === "PSDEL" ? psdelHome(user) : "/"} aria-label="DataComprehensiveMonitoring, inicio">
+            <Link className="site-brand header-brand" href={general ? generalAnalysisDestination(undefined, currentArea ?? "CADE") : signedInDestination(user)} aria-label="DataComprehensiveMonitoring, inicio">
               <span className="brand-image-frame"><Image src="/LogoPILARHplano.png" alt="" width={3000} height={2100} sizes="56px" /></span>
               <span className="min-w-0"><span className="brand-title block">Registro de monitoreo</span><span className="brand-caption block">{currentArea ?? (general ? "CADE y PSDEL" : "")}</span></span>
             </Link>
@@ -112,7 +113,7 @@ function SessionAwareShell({ children }: AppShellProps) {
           <MobileNavigation>
             <PrimaryNavigation />
           </MobileNavigation>
-          <main key={pathname} id="main-content" className="main-content" tabIndex={-1}>{children}</main>
+          <main key={`${user.area}:${user.id}:${pathname}`} id="main-content" className="main-content" tabIndex={-1}>{children}</main>
           <footer className="site-footer">Sistema interno de monitoreo · Interfaz base</footer>
         </div>
       </div>

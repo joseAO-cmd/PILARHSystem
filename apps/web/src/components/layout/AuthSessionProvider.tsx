@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { ApiRequestError, authApi, type SignedInUser } from "@/lib/auth-api";
 import { clearPreloadedGets } from "@/lib/preload-cache";
 
@@ -19,13 +19,17 @@ export function AuthSessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<SessionState>({ status: "checking", user: null });
   const [sessionNotice, setSessionNotice] = useState<string | null>(null);
   const [welcome, setWelcome] = useState<WelcomeTransition | null>(null);
+  const sessionRevision = useRef(0);
 
   const refresh = useCallback(async () => {
+    const revision = ++sessionRevision.current;
     try {
       const result = await authApi.me();
+      if (revision !== sessionRevision.current) return;
       setSession({ status: "authenticated", user: result.user });
       setSessionNotice(null);
     } catch (error) {
+      if (revision !== sessionRevision.current) return;
       const hasNoSession = (error instanceof ApiRequestError && error.status === 401)
         || (error instanceof Error && error.message === "La sesión no es válida o venció.");
       if (hasNoSession) {
@@ -43,22 +47,25 @@ export function AuthSessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => { void refresh(); }, [refresh]);
 
   const signOut = useCallback(async () => {
-    clearPreloadedGets();
     await authApi.logout();
-    setSession({ status: "anonymous", user: null });
+    sessionRevision.current++;
+    clearPreloadedGets();
+    setWelcome(null);
+    setSession({ status: "checking", user: null });
     setSessionNotice(null);
   }, []);
 
   const signIn = useCallback((user: SignedInUser) => {
+    sessionRevision.current++;
     setSession({ status: "authenticated", user });
     setSessionNotice(null);
   }, []);
 
   const beginWelcome = useCallback((user: SignedInUser, destination: string) => {
-    setSession({ status: "authenticated", user });
-    setSessionNotice(null);
+    clearPreloadedGets();
+    signIn(user);
     setWelcome({ user, destination });
-  }, []);
+  }, [signIn]);
 
   const finishWelcome = useCallback(() => setWelcome(null), []);
 

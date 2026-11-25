@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmationDialog } from "@/components/ui/ConfirmationDialog";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { FormField } from "@/components/ui/FormField";
+import { useFormErrorDialog } from "@/components/ui/FormErrorDialog";
 import { Notice } from "@/components/ui/Notice";
 import { ReportExportActions } from "@/components/registry/ReportExportActions";
 import { HondurasLocationFields } from "@/components/registry/HondurasLocationFields";
@@ -66,6 +67,7 @@ export function GroupsContent({ mode = "consult", detailId }: { mode?: "register
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { formErrorDialog, reportFormError } = useFormErrorDialog(setError);
   const [message, setMessage] = useState<string | null>(null);
   const [queryGroupHandled, setQueryGroupHandled] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -133,7 +135,7 @@ export function GroupsContent({ mode = "consult", detailId }: { mode?: "register
       else await registryApi.createGroup({ ...form, ...(admin ? {} : { assignedUserIds: undefined }) });
       setForm(empty); setEditing(null); setMessage(editing ? "Grupo actualizado." : "Grupo creado."); await load();
       if (mode === "register" || mode === "edit") router.push("/grupos");
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo guardar el grupo."); }
+    } catch (cause) { reportFormError(cause, "No se pudo guardar el grupo."); }
     finally { setSaving(false); }
   }
 
@@ -183,12 +185,17 @@ export function GroupsContent({ mode = "consult", detailId }: { mode?: "register
     { key: "municipality", header: "Ubicación", render: (group) => "emptyOpinion" in group ? group.emptyOpinion.department ?? "-" : [group.department, group.municipality, group.community].filter(Boolean).join(" · ") || "—" },
     { key: "_count", header: "Miembros", render: (group) => "emptyOpinion" in group ? 0 : group._count.members },
     { key: "status", header: "Estado", render: (group) => "emptyOpinion" in group ? "-" : group.status === "active" ? "Activo" : "Inactivo" },
-    { key: "id", header: "Acciones", render: (group) => "emptyOpinion" in group ? null : <div className="registry-row-actions">{canEdit(group) ? <><Link className="button button-secondary" href={`/grupos/${encodeURIComponent(group.id)}/edit`}>Editar</Link><Button variant="secondary" onClick={() => setPendingStatus(group)} disabled={saving}>{group.status === "active" ? "Eliminar" : "Reactivar"}</Button></> : null}</div> },
+    { key: "id", header: "Acciones", render: (group) => "emptyOpinion" in group || !canEdit(group) ? null : <div className="registry-row-actions">
+      {group.status === "active" ? <Link className="button button-secondary" href={`/grupos/${encodeURIComponent(group.id)}/importar`} aria-label={`Añadir personas a ${group.name}`}>Añadir</Link> : null}
+      <Link className="button button-secondary" href={`/grupos/${encodeURIComponent(group.id)}/edit`}>Editar</Link>
+      <Button variant="secondary" onClick={() => setPendingStatus(group)} disabled={saving}>{group.status === "active" ? "Eliminar" : "Reactivar"}</Button>
+    </div> },
   ];
 
   if (status !== "authenticated" || !user) return <RegistryAccessState status={status} />;
   return <div className="registry-workspace">
     <RegistryHeader eyebrow={mode === "register" ? "Registro · grupos" : detailId ? "Consulta · grupo" : "Consultar · grupos"} title={mode === "edit" ? "Editar grupo" : mode === "register" ? "Registrar grupo" : detailId ? "Ficha del grupo" : "Grupos y miembros"} description={mode === "register" ? "Registra un grupo local en tu ámbito y define su proyecto, dictamen y ubicación." : detailId ? "Consulta los datos e integrantes autorizados del grupo." : "Consulta grupos locales, su relación con proyectos y las personas autorizadas."} area={user.area} />
+    {formErrorDialog}
     {error ? <Notice tone="error" title="No se pudo completar la operación" announce>{error}</Notice> : null}
     {detailId && detailLoading ? <Notice title="Cargando grupo" announce>Estamos cargando la ficha y sus integrantes autorizados.</Notice> : null}
     {message ? <Notice tone="success" title="Cambios guardados" announce>{message}</Notice> : null}

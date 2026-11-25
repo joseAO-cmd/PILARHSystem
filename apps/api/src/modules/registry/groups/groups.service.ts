@@ -1,12 +1,14 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
-import { RegistryRecordStatus, UserRole } from "../../../generated/prisma/client.js";
+import { Prisma, RegistryRecordStatus, UserRole } from "../../../generated/prisma/client.js";
 import { PrismaService } from "../../../infrastructure/database/prisma.service.js";
+import type { SpreadsheetUpload } from "../../../infrastructure/files/spreadsheet-column.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { RecordAccessPolicy } from "../../auth/record-access.policy.js";
 import { AuditLogService } from "../common/audit-log.service.js";
-import { personAccessWhere } from "../common/access-filters.js";
+import { opaqueCode, personAccessWhere } from "../common/access-filters.js";
 import { groupMemberWhere } from "../common/group-member-filter.js";
 import type { GroupMembershipWriteDto, GroupOpinionWriteDto, GroupWriteDto, RegistryListQueryDto } from "../registry.dto.js";
+import { readGroupPeople } from "./group-person-import.js";
 
 @Injectable()
 export class GroupsService {
@@ -169,6 +171,69 @@ export class GroupsService {
       });
     } catch (error) {
       if (isUnique(error)) throw new ConflictException("La persona ya está asociada a un grupo o existe una membresía vigente.");
+      throw error;
+    }
+  }
+
+  async importOptions(principal: AuthenticatedPrincipal) {
+    const groups = await this.prisma.localGroup.findMany({
+      where: { area: principal.area, status: RegistryRecordStatus.active },
+      select: { id: true, name: true, area: true, createdById: true, assignments: { select: { userId: true } } },
+    });
+    return groups
+      .filter((group) => this.access.canEdit(principal, {
+        area: group.area, createdById: group.createdById, assignedUserIds: group.assignments.map((item) => item.userId),
+      }))
+      .map(({ id, name }) => ({ id, name }))
+      .sort((a, b) => a.name.localeCompare(b.name, "es-HN"));
+  }
+
+  async importPeople(principal: AuthenticatedPrincipal, groupId: string, names?: SpreadsheetUpload, documents?: SpreadsheetUpload) {
+    const people = readGroupPeople(names, documents);
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const area = principal.area;
+        await tx.$queryRaw`SELECT id FROM local_groups WHERE id = ${groupId}::uuid AND area = ${area}::program_area FOR UPDATE`;
+        const group = await tx.localGroup.findFirst({ where: { id: groupId, area }, select: groupSelect });
+        if (!group || !this.access.canEdit(principal, {
+          area, createdById: group.createdById, assignedUserIds: group.assignments.map((item) => item.userId),
+        })) throw new NotFoundException("No se encontró el grupo entre tus registros autorizados.");
+        if (group.status !== RegistryRecordStatus.active) throw new ConflictException("No se pueden agregar personas a un grupo inactivo.");
+
+        const existing = await tx.$queryRaw<Array<{ nationalId: string }>>`
+          SELECT regexp_replace(national_id, '[[:space:]-]', '', 'g') AS "nationalId"
+          FROM people
+          WHERE area = ${area}::program_area
+            AND regexp_replace(national_id, '[[:space:]-]', '', 'g') IN (${Prisma.join(people.map((person) => person.nationalId))})
+        `;
+        if (existing.length) {
+          const registered = new Set(existing.map((person) => person.nationalId));
+          const firstDuplicate = people.find((person) => registered.has(person.nationalId));
+          throw new ConflictException(`Fila ${firstDuplicate?.row} del archivo de DNI: el documento ya está registrado en este ámbito.`);
+        }
+        const created = await tx.person.createManyAndReturn({
+          data: people.map(({ firstNames, lastNames, nationalId }) => ({
+            area, createdById: principal.id, personCode: opaqueCode("P"), firstNames, lastNames, nationalId,
+            organization: group.name, department: group.department, municipality: group.municipality,
+            village: group.village, hamlet: group.hamlet, community: group.community,
+            observations: "persona nueva, agregadas bajo documento",
+          })),
+          select: { id: true },
+        });
+        await tx.localGroupMembership.createMany({
+          data: created.map((person) => ({ area, groupId, personId: person.id })),
+        });
+        await tx.auditLog.createMany({
+          data: created.map((person) => ({
+            area, actorId: principal.id, entityType: "person", entityId: person.id, action: "created",
+            fields: ["firstNames", "lastNames", "nationalId", "organization", "location", "observations", "localGroupMembership"],
+          })),
+        });
+        await this.audit.record(tx, principal, "local_group", groupId, "members_imported", ["members"]);
+        return { imported: created.length };
+      }, { timeout: 15000 });
+    } catch (error) {
+      if (isUnique(error)) throw new ConflictException("Un DNI del lote ya está registrado. Revisa los documentos y vuelve a intentarlo.");
       throw error;
     }
   }

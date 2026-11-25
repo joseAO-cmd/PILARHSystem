@@ -153,6 +153,7 @@ export function AnalysisContent({ title = "Análisis de monitoreo", initialFilte
   const [indicators, setIndicators] = useState<Indicator[]>([]);
   const [activityTypes, setActivityTypes] = useState<CatalogItem[]>([]);
   const [reportOptions, setReportOptions] = useState<{ communities: string[]; technicians: string[]; organizations: string[] }>({ communities: [], technicians: [], organizations: [] });
+  const [filterOptionsError, setFilterOptionsError] = useState(false);
   const [sexes, setSexes] = useState<CatalogItem[]>([]);
   const [projectId, setProjectId] = useState(initialFilters.projectId ?? "");
   const [startDate, setStartDate] = useState(initialFilters.startDate ?? "");
@@ -180,9 +181,16 @@ export function AnalysisContent({ title = "Análisis de monitoreo", initialFilte
     void registryApi.projects("", "all", 1).then((page) => setProjects(page.items)).catch(() => setProjects([]));
     void registryApi.indicators({}, false).then((page) => setIndicators(page.items)).catch(() => setIndicators([]));
     void registryApi.catalogs("activity_type").then((items) => setActivityTypes(items.filter((item) => item.isActive))).catch(() => setActivityTypes([]));
-    if (title === "Reportes") void registryApi.reportFilterOptions().then(setReportOptions).catch(() => undefined);
     void registryApi.catalogs("sex").then((items) => setSexes(items.filter((item) => item.isActive))).catch(() => setSexes([]));
   }, [load, status, title]);
+  useEffect(() => {
+    if (status !== "authenticated") return;
+    let active = true;
+    void registryApi.reportFilterOptions()
+      .then((options) => { if (active) { setReportOptions(options); setFilterOptionsError(false); } })
+      .catch(() => { if (active) setFilterOptionsError(true); });
+    return () => { active = false; };
+  }, [status, user?.id]);
   useEffect(() => {
     if (status !== "authenticated" || title !== "Reportes") return;
     let cancelled = false;
@@ -258,6 +266,7 @@ export function AnalysisContent({ title = "Análisis de monitoreo", initialFilte
       {title === "Reportes" ? <ReportExportActions printDataset csvUrl={registryApi.reportCsvUrl({ ...Object.fromEntries(reportParams), entity: "activities" })} fileBaseName="reporte-actividades-cade" sheetName="Actividades" /> : <Button variant="secondary" onClick={() => window.print()}>Imprimir / Guardar PDF</Button>}
     </div>
     {error ? <Notice tone="error" title="No se pudo cargar el análisis" announce>{error}</Notice> : null}
+    {filterOptionsError ? <Notice tone="error" title="No se pudieron cargar las opciones de los filtros" announce>Recarga la página para volver a consultar los técnicos y las organizaciones.</Notice> : null}
     {title === "Reportes" ? <div className="no-print"><MonthlyReportPanel projects={projects} indicators={indicators} inheritedFilters={filters} /></div> : null}
     <section className="panel no-print"><h2 className="panel-heading">{title === "Reportes" ? "Filtrar actividades para reportes" : "Período y alcance"}</h2><form className="registry-form" onSubmit={apply}><div className="registry-form-grid">
       <div className="field"><label htmlFor="analysis-project" className="field-label">Proyecto</label><select id="analysis-project" className="field-control" value={projectId} onChange={(event) => setProjectId(event.target.value)}><option value="">Todos los proyectos</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></div>
@@ -266,9 +275,9 @@ export function AnalysisContent({ title = "Análisis de monitoreo", initialFilte
       <HondurasLocationFields prefix="analysis" department={department} municipality={municipality} onDepartmentChange={(value) => { setDepartment(value); setMunicipality(""); }} onMunicipalityChange={setMunicipality} />
       <FormField label="Mes" name="analysis-month" type="month" value={extended.month ?? ""} onChange={(event) => setExtraFilter("month", event.target.value)} />
       {title === "Reportes" ? <div className="field"><label className="field-label" htmlFor="analysis-community">Comunidad</label><select id="analysis-community" className="field-control" value={extended.community ?? ""} onChange={(event) => setExtraFilter("community", event.target.value)}><option value="">Todos</option>{extended.community && !reportOptions.communities.includes(extended.community) ? <option>{extended.community}</option> : null}{reportOptions.communities.map((option) => <option key={option}>{option}</option>)}</select></div> : <FormField label="Comunidad" name="analysis-community" value={extended.community ?? ""} maxLength={200} onChange={(event) => setExtraFilter("community", event.target.value)} />}
-      {title === "Reportes" ? <div className="field"><label className="field-label" htmlFor="analysis-technician">Técnico</label><select id="analysis-technician" className="field-control" value={extended.technician ?? ""} onChange={(event) => setExtraFilter("technician", event.target.value)}><option value="">Todos</option>{extended.technician && !reportOptions.technicians.includes(extended.technician) ? <option>{extended.technician}</option> : null}{reportOptions.technicians.map((option) => <option key={option}>{option}</option>)}</select></div> : <FormField label="Técnico de campo" name="analysis-technician" value={extended.technician ?? ""} maxLength={120} onChange={(event) => setExtraFilter("technician", event.target.value)} />}
+      <div className="field"><label className="field-label" htmlFor="analysis-technician">Técnico de campo</label><select id="analysis-technician" className="field-control" value={extended.technician ?? ""} onChange={(event) => setExtraFilter("technician", event.target.value)}><option value="">Todos</option>{reportOptions.technicians.map((option) => <option key={option}>{option}</option>)}</select></div>
       <FormField label="Tema" name="analysis-topic" value={extended.topic ?? ""} maxLength={255} onChange={(event) => setExtraFilter("topic", event.target.value)} />
-      {title === "Reportes" ? <div className="field"><label className="field-label" htmlFor="analysis-organization">Organización</label><select id="analysis-organization" className="field-control" value={extended.organization ?? ""} onChange={(event) => setExtraFilter("organization", event.target.value)}><option value="">Todos</option>{extended.organization && !reportOptions.organizations.includes(extended.organization) ? <option>{extended.organization}</option> : null}{reportOptions.organizations.map((option) => <option key={option}>{option}</option>)}</select></div> : <FormField label="Organización" name="analysis-organization" value={extended.organization ?? ""} maxLength={255} onChange={(event) => setExtraFilter("organization", event.target.value)} />}
+      <div className="field"><label className="field-label" htmlFor="analysis-organization">Organización</label><select id="analysis-organization" className="field-control" value={extended.organization ?? ""} onChange={(event) => setExtraFilter("organization", event.target.value)}><option value="">Todos</option>{reportOptions.organizations.map((option) => <option key={option}>{option}</option>)}</select></div>
       <div className="field"><label htmlFor="analysis-indicator" className="field-label">Indicador</label><select id="analysis-indicator" className="field-control" value={extended.indicatorId ?? ""} onChange={(event) => setExtraFilter("indicatorId", event.target.value)}><option value="">Todos los indicadores</option>{indicators.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
       <div className="field"><label htmlFor="analysis-activity-type" className="field-label">Tipo de actividad</label><select id="analysis-activity-type" className="field-control" value={extended.activityTypeId ?? ""} onChange={(event) => setExtraFilter("activityTypeId", event.target.value)}><option value="">Todos los tipos</option>{activityTypes.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
       <div className="field"><label htmlFor="analysis-sex" className="field-label">Sexo</label><select id="analysis-sex" className="field-control" value={extended.sexCatalogId ?? ""} onChange={(event) => setExtraFilter("sexCatalogId", event.target.value)}><option value="">Todos</option>{sexes.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>

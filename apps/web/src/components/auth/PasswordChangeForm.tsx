@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { psdelHome, authApi } from "@/lib/auth-api";
+import { authApi, signedInDestination } from "@/lib/auth-api";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Notice } from "@/components/ui/Notice";
@@ -38,7 +38,7 @@ export function PasswordChangeForm({ firstAccess, returnTo = "/" }: PasswordChan
       setCurrentPassword("");
       setNewPassword("");
       setConfirmation("");
-      const destination = firstAccess && result.user.area === "PSDEL" ? psdelHome(result.user) : returnTo;
+      const destination = firstAccess ? signedInDestination(result.user, returnTo) : returnTo;
       if (firstAccess) beginWelcome(result.user, destination);
       else {
         signIn(result.user);

@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { ConfirmationDialog } from "@/components/ui/ConfirmationDialog";
 import { FormField } from "@/components/ui/FormField";
+import { useFormErrorDialog } from "@/components/ui/FormErrorDialog";
 import { Notice } from "@/components/ui/Notice";
 import { ApiRequestError } from "@/lib/auth-api";
 import { monitoring, type Field, type Kind, type Option, type Row, type Values, type Workspace } from "@/lib/psdel-monitoring-api";
@@ -45,6 +46,7 @@ export function MonitoringForm({ workspace, kind, editing, query, afterSave, aft
   const hasEmblematic = emblematicKeys.some((key) => Boolean(String(values[key] ?? "").trim()));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const { formErrorDialog, reportFormError } = useFormErrorDialog(setError);
   const [conflict, setConflict] = useState("");
   const [success, setSuccess] = useState("");
   const errorRef = useRef<HTMLDivElement>(null);
@@ -109,7 +111,7 @@ export function MonitoringForm({ workspace, kind, editing, query, afterSave, aft
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "No se pudo guardar el registro.";
       if (cause instanceof ApiRequestError && cause.status === 409 && (kind === "rse-project" || kind === "rse-activity" || kind === "rse-investment")) setConflict(message);
-      else setError(message);
+      else reportFormError(cause, "No se pudo guardar el registro.");
     } finally {
       submitLock.current = false;
       setSaving(false);
@@ -178,6 +180,7 @@ export function MonitoringForm({ workspace, kind, editing, query, afterSave, aft
         <Link href={afterCancel ?? destination} className="button button-secondary">{savedActivity ? "Salir del registro" : "Cancelar"}</Link>
       </div>
     </form>
+    {formErrorDialog}
     <ConfirmationDialog open={Boolean(conflict)} title={kind === "rse-activity" ? "Fondos insuficientes" : "No se pudo guardar el monto"} description={conflict}
       confirmLabel="Volver al formulario" cancelLabel={null} onCancel={() => setConflict("")} onConfirm={() => setConflict("")} />
   </section>;

@@ -2,13 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { canAccessPsdelModule, psdelAnalysisPages, type SignedInUser } from "@/lib/auth-api";
+import { cadeDashboardPath, canAccessPsdelModule, generalAnalysisArea, psdelAnalysisPages, type SignedInUser } from "@/lib/auth-api";
 import { clearPreloadedGets, preloadGetPaths } from "@/lib/preload-cache";
 import type { WelcomeTransition } from "./AuthSessionProvider";
 import { AnimatedBrandLogo } from "./AnimatedBrandLogo";
 
-const CADE_ROUTES = ["/", "/actividades", "/personas", "/grupos", "/participaciones/crear", "/evidencias", "/indicadores", "/analisis/reportes", "/observaciones", "/analisis/grupos", "/calidad", "/proyectos", "/administracion/catalogos", "/administracion/usuarios", "/perfil"];
-const GENERAL_ROUTES = ["/", "/indicadores", "/analisis/reportes", "/observaciones", "/analisis/grupos", "/calidad", ...psdelAnalysisPages.map(({ href }) => href)];
+const CADE_ROUTES = [cadeDashboardPath, "/actividades", "/personas", "/grupos", "/participaciones/crear", "/evidencias", "/indicadores", "/analisis/reportes", "/observaciones", "/analisis/grupos", "/calidad", "/proyectos", "/administracion/catalogos", "/administracion/usuarios", "/perfil"];
+const GENERAL_ROUTES = [cadeDashboardPath, "/indicadores", "/analisis/reportes", "/observaciones", "/analisis/grupos", "/calidad", ...psdelAnalysisPages.map(({ href }) => href)];
 function psdelRoutes(user: SignedInUser) {
   return [
     "/perfil",
@@ -27,10 +27,11 @@ function displayName(user: SignedInUser) {
   return localPart.replace(/[._-]+/g, " ").replace(/\b\p{L}/gu, (letter) => letter.toLocaleUpperCase("es"));
 }
 
-function preloadPaths(user: SignedInUser) {
-  if (user.role === "administrador_general" || user.area === "PSDEL") {
-    return user.role === "administrador_general" ? ["/analysis/dashboard"] : [];
+function preloadPaths(user: SignedInUser, destination: string) {
+  if (user.role === "administrador_general") {
+    return generalAnalysisArea(destination.split(/[?#]/, 1)[0]) === "CADE" ? ["/analysis/dashboard"] : [];
   }
+  if (user.area === "PSDEL") return [];
   return [
     "/projects?status=all&page=1", "/activities?status=all&page=1", "/people?status=all&page=1", "/groups?status=all&page=1",
     "/analysis/dashboard", "/groups/opinions", "/reports/activities?page=1",
@@ -57,7 +58,7 @@ export function PostLoginWelcome({ transition, onComplete }: { transition: Welco
     const routes = transition.user.role === "administrador_general" ? GENERAL_ROUTES : transition.user.area === "PSDEL" ? psdelRoutes(transition.user) : CADE_ROUTES;
     for (const path of routes) router.prefetch(path);
 
-    const dataPaths = preloadPaths(transition.user);
+    const dataPaths = preloadPaths(transition.user, transition.destination);
     let finished = 0;
     void preloadGetPaths(API_BASE_URL, dataPaths, () => {
       finished += 1;
@@ -74,7 +75,7 @@ export function PostLoginWelcome({ transition, onComplete }: { transition: Welco
       disposed = true;
       window.clearTimeout(completionTimer);
     };
-  }, [router, transition.user]);
+  }, [router, transition.destination, transition.user]);
 
   const status = preloadWarning ? "Algunos módulos terminarán de cargar al abrirse." : ready ? "Entrando a tu espacio." : "Cargando módulos y preparando tu espacio.";
   return (

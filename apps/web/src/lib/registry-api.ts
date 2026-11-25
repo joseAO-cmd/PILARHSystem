@@ -14,7 +14,7 @@ export type Project = {
 };
 export type CatalogItem = { id: string; area: "CADE" | "PSDEL"; type: CatalogType; name: string; value: string | null; sortOrder: number; isActive: boolean };
 export type CatalogType = "activity_type" | "sex" | "modality" | "age_range" | "evidence_type" | "evidence_status";
-export type PersonRow = { registrationType?: "new" | "old"; id: string; personCode: string; firstNames: string; lastNames: string; nationalId: string | null; organization: string | null; status: "active" | "inactive"; createdById: string; assignments: { userId: string }[]; createdAt: string; birthDate?: string | null; importedMembership?: { id: string } | null; sex?: { name: string } | null; _count?: { participations: number } };
+export type PersonRow = { registrationType?: "new" | "old"; id: string; personCode: string; firstNames: string; lastNames: string; nationalId: string | null; organization: string | null; status: "active" | "inactive"; createdById: string; assignments: { userId: string }[]; createdAt: string; birthDate?: string | null; importedMembership?: { id: string } | null; sex?: { name: string } | null; _count?: { participations: number }; indicatorNames?: string[] };
 export type Person = PersonRow & {
   area: "CADE" | "PSDEL"; sexCatalogId: string | null; sex: { name: string } | null; birthDate: string | null;
   ethnicGroup: string | null; disability: string | null; phone: string | null; email: string | null;
@@ -138,6 +138,13 @@ export const registryApi = {
   assignableUsers: () => request<AssignableUser[]>("/admin/accounts/assignable"),
   groups: (search = "", status: "all" | RegistryStatus = "active", page = 1, filters: { department?: string; opinionId?: string } = {}) => request<PageResult<RegistryGroup> & { emptyOpinions: GroupOpinion[] }>(`/groups${queryString({ search, status, page: String(page), ...filters })}`),
   group: (id: string) => request<RegistryGroup>(`/groups/${id}`),
+  groupImportOptions: () => request<Array<Pick<RegistryGroup, "id" | "name">>>("/groups/import/options"),
+  importGroupPeople: (id: string, names: File, documents: File) => {
+    const body = new FormData();
+    body.set("names", names);
+    body.set("documents", documents);
+    return request<{ imported: number }>(`/groups/${id}/members/import`, { method: "POST", body });
+  },
   updateGroupOpinion: (id: string, data: { name: string; department?: string }) => request<GroupOpinion>(`/groups/opinions/${id}`, { method: "PATCH", body: bodyJson(data) }),
   removeGroupOpinion: (id: string) => request<{ id: string }>(`/groups/opinions/${id}`, { method: "DELETE" }),
   groupOpinions: () => request<GroupOpinion[]>("/groups/opinions"),
@@ -173,6 +180,7 @@ export const registryApi = {
   rosterGroups: () => request<RosterGroupOption[]>("/roster/groups"),
   rosterPeople: (search: string) => request<RosterPerson[]>(`/roster/people${queryString({ search })}`),
   rosterMemberships: (groupId: string) => request<RosterMembership[]>(`/roster/groups/${groupId}/memberships`),
+  rosterParticipants: (groupId: string) => request<RosterParticipant[]>(`/roster/groups/${groupId}/participants`),
   addManualRosterMembership: (groupId: string, data: { personId: string; memberName?: string }) => request("/roster/groups/" + groupId + "/manual-memberships", { method: "POST", body: JSON.stringify(data) }),
   deactivateManualRosterMembership: (groupId: string, membershipId: string) => request(`/roster/groups/${groupId}/manual-memberships/${membershipId}/status`, { method: "PATCH" }),
   evidenceDownloadUrl: (id: string) => `${API_BASE_URL}/evidences/${id}/download`,
@@ -188,6 +196,7 @@ export const registryApi = {
 
 export type RosterPerson = { id: string; personCode: string; firstNames: string; lastNames: string; nationalId: string | null; organization: string | null; birthDate: string | null };
 export type RosterMembership = { id: string; memberName: string | null; reportedAge: number | null; source: "manual" | "imported"; sourceRow: number | null; person: RosterPerson; createdAt: string };
+export type RosterParticipant = Pick<RosterMembership, "person" | "memberName" | "reportedAge">;
 export type QualityIssue = { activityId: string; activityCode: string; date: string; title: string; project: string; code: string; severity: "info" | "warning"; label: string; detail: string };
 export type QualityPage = { items: QualityIssue[]; totalActivities: number; page: number; pageSize: number; filters: Record<string, string | null>; definitions: Record<string, string> };
 export type ReportActivityRow = { id: string; activityCode: string; activityDate: string; topic: string | null; municipality: string | null; project: { name: string }; participantCount: number };

@@ -19,7 +19,7 @@ export class AnalysisService {
     const hasPersonFilter = Object.keys(personWhere).length > 0;
     const monthStart = filters.month ? new Date(`${filters.month}-01T00:00:00.000Z`) : undefined;
     const monthEnd = monthStart ? new Date(Date.UTC(monthStart.getUTCFullYear(), monthStart.getUTCMonth() + 1, 1)) : undefined;
-    const activityWhere = { AND: [activityAccessWhere(principal), { area: principal.area, status: ActivityStatus.active }, ...(filters.projectId ? [{ projectId: filters.projectId }] : []), ...(start || end ? [{ activityDate: { ...(start ? { gte: start } : {}), ...(end ? { lte: end } : {}) } }] : []), ...(monthStart && monthEnd ? [{ activityDate: { gte: monthStart, lt: monthEnd } }] : []), ...(filters.department ? [{ department: { contains: filters.department, mode: "insensitive" as const } }] : []), ...(filters.municipality ? [{ municipality: { contains: filters.municipality, mode: "insensitive" as const } }] : []), ...(filters.community ? [{ community: { contains: filters.community, mode: "insensitive" as const } }] : []), ...(filters.topic ? [{ topic: { contains: filters.topic, mode: "insensitive" as const } }] : []), ...(filters.technician ? [{ OR: [{ leadTechnician: { contains: filters.technician, mode: "insensitive" as const } }, { fieldTechnicians: { has: filters.technician } }] }] : []), ...(filters.activityTypeId ? [{ typeCatalogId: filters.activityTypeId }] : []), ...(filters.indicatorId ? [{ activityIndicators: { some: { indicatorId: filters.indicatorId } } }] : []), ...(hasPersonFilter ? [{ participations: { some: { area: principal.area, status: ParticipationStatus.active, ...(principal.role === "user" ? { createdById: principal.id } : {}), person: personWhere } } }] : [])] };
+    const activityWhere = { AND: [activityAccessWhere(principal), { area: principal.area, status: ActivityStatus.active }, ...(filters.projectId ? [{ projectId: filters.projectId }] : []), ...(start || end ? [{ activityDate: { ...(start ? { gte: start } : {}), ...(end ? { lte: end } : {}) } }] : []), ...(monthStart && monthEnd ? [{ activityDate: { gte: monthStart, lt: monthEnd } }] : []), ...(filters.department ? [{ department: { contains: filters.department, mode: "insensitive" as const } }] : []), ...(filters.municipality ? [{ municipality: { contains: filters.municipality, mode: "insensitive" as const } }] : []), ...(filters.community ? [{ community: { contains: filters.community, mode: "insensitive" as const } }] : []), ...(filters.topic ? [{ topic: { contains: filters.topic, mode: "insensitive" as const } }] : []), ...(filters.technician ? [{ fieldTechnicians: { has: filters.technician } }] : []), ...(filters.activityTypeId ? [{ typeCatalogId: filters.activityTypeId }] : []), ...(filters.indicatorId ? [{ activityIndicators: { some: { indicatorId: filters.indicatorId } } }] : []), ...(hasPersonFilter ? [{ participations: { some: { area: principal.area, status: ParticipationStatus.active, ...(principal.role === "user" ? { createdById: principal.id } : {}), person: personWhere } } }] : [])] };
     const participationWhere = { area: principal.area, status: ParticipationStatus.active, activity: activityWhere, ...(principal.role === "user" ? { createdById: principal.id } : {}), ...(hasPersonFilter ? { person: personWhere } : {}) };
     const [activityCount, participationCount, attendeeCount, uniquePeople, byLocation, byProject, coordinateGroups, charts] = await Promise.all([
       this.prisma.activity.count({ where: activityWhere }),
@@ -54,6 +54,14 @@ export class AnalysisService {
     if (filters.department) clauses.push(Prisma.sql`a.department ILIKE ${`%${filters.department}%`}`);
     if (filters.municipality) clauses.push(Prisma.sql`a.municipality ILIKE ${`%${filters.municipality}%`}`);
     clauses.push(...this.activitySqlFilters(filters));
+    if (filters.organization) {
+      const owner = principal.role === "user" ? Prisma.sql`AND pf.created_by_id = ${principal.id}::uuid` : Prisma.empty;
+      clauses.push(Prisma.sql`EXISTS (
+        SELECT 1 FROM participations pf JOIN people matched_person ON matched_person.id = pf.person_id AND matched_person.area = pf.area
+        WHERE pf.activity_id = a.id AND pf.area = a.area AND pf.status = 'active' ${owner}
+          AND ${Prisma.join(this.personSqlFilters(filters, "matched_person"), " AND ")}
+      )`);
+    }
     const where = Prisma.join(clauses, " AND ");
     const attendanceWhere = [Prisma.sql`a.area = ${principal.area}::"program_area"`, Prisma.sql`a.status = 'active'`, Prisma.sql`p.area = a.area`, Prisma.sql`p.status = 'active'`, Prisma.sql`p.attended = true`];
     if (principal.role === "user") attendanceWhere.push(Prisma.sql`p.created_by_id = ${principal.id}::uuid`, Prisma.sql`(a.created_by_id = ${principal.id}::uuid OR EXISTS (SELECT 1 FROM activity_assignments aa WHERE aa.activity_id = a.id AND aa.area = a.area AND aa.user_id = ${principal.id}::uuid))`);
@@ -115,7 +123,7 @@ export class AnalysisService {
       ...(start || end ? [{ activityDate: { ...(start ? { gte: start } : {}), ...(end ? { lte: end } : {}) } }] : []),
       ...(filters.department ? [{ department: { contains: filters.department, mode: "insensitive" as const } }] : []),
       ...(filters.municipality ? [{ municipality: { contains: filters.municipality, mode: "insensitive" as const } }] : []),
-      ...(technician ? [{ OR: [{ leadTechnician: { contains: technician, mode: "insensitive" as const } }, { fieldTechnicians: { has: technician } }] }] : []),
+      ...(technician ? [{ fieldTechnicians: { has: technician } }] : []),
     ] };
     const where = { area: principal.area, status: ParticipationStatus.active, observations: { not: null }, AND: [{ NOT: { observations: "" } }, ...(filters.observationText?.split(/\s+/).filter(Boolean).map((term) => ({ observations: { contains: term, mode: "insensitive" as const } })) ?? []),
       ...(filters.registrationDate ? [{ createdAt: { gte: new Date(`${filters.registrationDate.slice(0, 10)}T00:00:00-06:00`), lt: new Date(new Date(`${filters.registrationDate.slice(0, 10)}T00:00:00-06:00`).getTime() + 86400000) } }] : []),], activity: activityFilters, ...(principal.role === "user" ? { createdById: principal.id } : {}) };
@@ -160,9 +168,8 @@ export class AnalysisService {
           ${start ? Prisma.sql`AND a.activity_date >= ${start}::date` : Prisma.empty}
           ${end ? Prisma.sql`AND a.activity_date <= ${end}::date` : Prisma.empty}
           ${filters.technician ? Prisma.sql`AND (
-            (${filters.technician} = '__sin_tecnico_asignado' AND coalesce(btrim(a.lead_technician), '') = '' AND NOT EXISTS (SELECT 1 FROM unnest(a.field_technicians) AS t(name) WHERE btrim(t.name) <> ''))
-            OR lower(btrim(a.lead_technician)) = lower(${filters.technician})
-            OR EXISTS (SELECT 1 FROM unnest(a.field_technicians) AS t(name) WHERE lower(btrim(t.name)) = lower(${filters.technician}))
+            (${filters.technician} = '__sin_tecnico_asignado' AND NOT EXISTS (SELECT 1 FROM unnest(a.field_technicians) AS t(name) WHERE btrim(t.name) <> ''))
+            OR EXISTS (SELECT 1 FROM unnest(a.field_technicians) AS t(name) WHERE btrim(t.name) = ${filters.technician})
           )` : Prisma.empty}
           ${filters.groupDepartment ? Prisma.sql`AND lower(btrim(g.department)) = lower(${filters.groupDepartment})` : Prisma.empty}
           ${filters.opinion ? Prisma.sql`AND (o.id::text = ${filters.opinion} OR lower(btrim(o.name)) = lower(${filters.opinion}))` : Prisma.empty}
@@ -202,7 +209,7 @@ export class AnalysisService {
   private personWhere(filters: AnalysisFilterDto) {
     return {
       ...(filters.sexCatalogId ? { sexCatalogId: filters.sexCatalogId } : {}),
-      ...(filters.organization ? { organization: { contains: filters.organization, mode: "insensitive" as const } } : {}),
+      ...(filters.organization ? { organization: { equals: filters.organization, mode: "insensitive" as const } } : {}),
       ...(filters.ageGroup ? { birthDate: ageDateRange(filters.ageGroup) } : {}),
       ...(filters.peopleAge === "new" ? { importedMembership: { is: null } } : {}),
       ...(filters.peopleAge === "roster" ? { importedMembership: { isNot: null } } : {}),
@@ -214,7 +221,7 @@ export class AnalysisService {
     if (filters.month) clauses.push(Prisma.sql`a.activity_date >= ${new Date(`${filters.month}-01T00:00:00.000Z`)}::date AND a.activity_date < ${( () => { const date = new Date(`${filters.month}-01T00:00:00.000Z`); return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1)); })()}::date`);
     if (filters.community) clauses.push(Prisma.sql`a.community ILIKE ${`%${filters.community}%`}`);
     if (filters.topic) clauses.push(Prisma.sql`a.topic ILIKE ${`%${filters.topic}%`}`);
-    if (filters.technician) clauses.push(Prisma.sql`(a.lead_technician ILIKE ${`%${filters.technician}%`} OR ${filters.technician} = ANY(a.field_technicians))`);
+    if (filters.technician) clauses.push(Prisma.sql`${filters.technician} = ANY(a.field_technicians)`);
     if (filters.activityTypeId) clauses.push(Prisma.sql`a.type_catalog_id = ${filters.activityTypeId}::uuid`);
     if (filters.indicatorId) clauses.push(Prisma.sql`EXISTS (SELECT 1 FROM activity_indicators ai WHERE ai.activity_id = a.id AND ai.area = a.area AND ai.indicator_id = ${filters.indicatorId}::uuid)`);
     return clauses;
@@ -224,7 +231,7 @@ export class AnalysisService {
     const person = Prisma.raw(alias);
     const clauses: Prisma.Sql[] = [];
     if (filters.sexCatalogId) clauses.push(Prisma.sql`${person}.sex_catalog_id = ${filters.sexCatalogId}::uuid`);
-    if (filters.organization) clauses.push(Prisma.sql`${person}.organization ILIKE ${`%${filters.organization}%`}`);
+    if (filters.organization) clauses.push(Prisma.sql`lower(${person}.organization) = lower(${filters.organization})`);
     if (filters.peopleAge === "new") clauses.push(Prisma.sql`NOT EXISTS (SELECT 1 FROM roster_memberships rm WHERE rm.person_id = ${person}.id AND rm.area = ${person}.area)`);
     if (filters.peopleAge === "roster") clauses.push(Prisma.sql`EXISTS (SELECT 1 FROM roster_memberships rm WHERE rm.person_id = ${person}.id AND rm.area = ${person}.area)`);
     if (filters.ageGroup) {

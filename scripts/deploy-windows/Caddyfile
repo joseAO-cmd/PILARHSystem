@@ -1,0 +1,17 @@
+{
+	admin off
+	auto_https disable_redirects
+}
+
+https://192.168.0.12:8200 {
+	bind 192.168.0.12
+	tls C:/ProgramData/MonitoreoPILARH/tls/cert.pem C:/ProgramData/MonitoreoPILARH/tls/key.pem
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8101 {
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+	handle {
+		reverse_proxy 127.0.0.1:8100
+	}
+}

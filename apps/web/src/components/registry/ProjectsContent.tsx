@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmationDialog } from "@/components/ui/ConfirmationDialog";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { FormField } from "@/components/ui/FormField";
+import { useFormErrorDialog } from "@/components/ui/FormErrorDialog";
 import { Notice } from "@/components/ui/Notice";
 import { RegistryAccessState, RegistryHeader, useRegistryAccess } from "@/components/registry/RegistryAccess";
 import { registryApi, type Project } from "@/lib/registry-api";
@@ -38,6 +39,7 @@ export function ProjectsContent({ detailId, mode = "list" }: { detailId?: string
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { formErrorDialog, reportFormError } = useFormErrorDialog(setError);
   const [message, setMessage] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -75,7 +77,7 @@ export function ProjectsContent({ detailId, mode = "list" }: { detailId?: string
       const saved = editing ? await registryApi.updateProject(editing.id, data) : await registryApi.createProject(data);
       router.push(`/proyectos/${encodeURIComponent(saved.id)}`);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "No se pudo guardar el proyecto.");
+      reportFormError(cause, "No se pudo guardar el proyecto.");
     } finally { setSaving(false); }
   }
 
@@ -106,6 +108,7 @@ export function ProjectsContent({ detailId, mode = "list" }: { detailId?: string
   return (
     <div className="registry-workspace">
       <RegistryHeader eyebrow={detailId ? "Administración · proyecto" : "Registro · proyectos"} title={mode === "create" ? "Nuevo proyecto" : mode === "edit" ? "Editar proyecto" : detailId ? "Ficha del proyecto" : "Proyectos"} description={detailId ? "Consulta el proyecto y sus actividades autorizadas." : mode === "create" ? "Antes de registrar un proyecto, comprueba si ya existe en el listado." : "Consulta y reutiliza los proyectos compartidos de tu ámbito."} area={user.area} />
+      {formErrorDialog}
       {error ? <Notice tone="error" title="No se pudo completar la operación" announce>{error}</Notice> : null}
       {detailId && detailLoading ? <Notice title="Cargando proyecto" announce>Estamos cargando la ficha y sus actividades autorizadas.</Notice> : null}
       {message ? <Notice tone="success" title="Proyecto actualizado" announce>{message}</Notice> : null}

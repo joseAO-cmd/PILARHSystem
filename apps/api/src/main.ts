@@ -11,7 +11,12 @@ async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
 
   app.setGlobalPrefix("api");
-  app.getHttpAdapter().getInstance().disable("x-powered-by");
+  const http = app.getHttpAdapter().getInstance();
+  http.disable("x-powered-by");
+  if (process.env.API_TRUST_LOOPBACK_PROXY === "true") {
+    if (environment.host !== "127.0.0.1") throw new Error("El proxy confiable requiere API_HOST=127.0.0.1.");
+    http.set("trust proxy", "loopback");
+  }
   app.use((_request: unknown, response: { setHeader(name: string, value: string): void }, next: () => void) => {
     response.setHeader("X-Content-Type-Options", "nosniff");
     response.setHeader("X-Frame-Options", "DENY");

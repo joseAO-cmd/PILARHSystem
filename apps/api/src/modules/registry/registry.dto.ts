@@ -365,7 +365,7 @@ export class AnalysisFilterDto {
   activityTypeId?: string;
   @IsOptional() @Matches(/^\d{4}-(0[1-9]|1[0-2])$/)
   month?: string;
-  @IsOptional() @Transform(clean) @IsString() @MaxLength(120)
+  @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
   technician?: string;
   @IsOptional() @Transform(clean) @IsString() @MaxLength(255)
   topic?: string;

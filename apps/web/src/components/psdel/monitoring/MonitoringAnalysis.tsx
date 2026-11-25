@@ -152,10 +152,11 @@ export function MonitoringAnalysis({ mode, user, initialArea, indicatorId, finan
   const removal = useRemoval(refresh);
   function indicatorActions(item: Indicator) {
     const path = `/psdel/indicadores/${item.id}`;
+    const editable = user.role === "administrador";
     const row: Row = { ...item, kind: "indicator", data: {}, amount: null, parentId: null, editable: true, deletable: true };
     return <RecordButtons row={row} path={indicatorId ? undefined : path}
-      edit={formUrl("indicator", { edit: item.id, returnTo: path })}
-      remove={() => removal.ask(row, indicatorId ? "/psdel/indicadores" : undefined)} />;
+      edit={editable ? formUrl("indicator", { edit: item.id, returnTo: path }) : undefined}
+      remove={editable ? () => removal.ask(row, indicatorId ? "/psdel/indicadores" : undefined) : undefined} />;
   }
   useEffect(() => {
     let live = true;
@@ -254,7 +255,7 @@ export function MonitoringAnalysis({ mode, user, initialArea, indicatorId, finan
           rowKey={(row) => `${row.type}-${row.name}-${row.date}-${row.department}-${section.reportingRows.indexOf(row)}`}
           emptyMessage="No hay registros para los filtros seleccionados." />
       </section> : null}
-      {mode === "indicadores" ? <Indicators items={section.indicators} manage={user.role === "administrador" ? indicatorActions : undefined} /> : null}
+      {mode === "indicadores" ? <Indicators items={section.indicators} manage={indicatorActions} /> : null}
       {mode === "control-monetario" ? <FinanceCards items={section.finance} editable={user.role === "administrador"} /> : null}
     </section>)}
   </>;

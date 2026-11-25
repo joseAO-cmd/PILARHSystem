@@ -1,6 +1,6 @@
 "use client";
 
-import { canAccessPsdelModule, generalAnalysisArea, psdelAnalysisPages, psdelModuleLabels } from "@/lib/auth-api";
+import { cadeDashboardPath, canAccessPsdelModule, generalAnalysisArea, psdelAnalysisPages, psdelModuleLabels } from "@/lib/auth-api";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -30,7 +30,7 @@ export function PrimaryNavigation() {
   const adminPath = currentPath.startsWith("/administracion");
   const general = authenticated && user.role === "administrador_general";
   const cadeAnalysis = <>
-    <Item href="/" active={currentPath === "/"}>Dashboard</Item>
+    <Item href={cadeDashboardPath} active={currentPath === "/"} exact>Dashboard</Item>
     <Item href="/indicadores" active={false}>Indicadores</Item>
     <Item href="/analisis/reportes" active={false}>Reportes</Item>
     <Item href="/observaciones" active={false}>Observaciones</Item>

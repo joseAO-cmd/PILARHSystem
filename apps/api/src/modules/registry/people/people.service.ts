@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
-import { CatalogType, ParticipationStatus, PersonStatus, Prisma, UserRole } from "../../../generated/prisma/client.js";
+import { ActivityStatus, CatalogType, ParticipationStatus, PersonStatus, Prisma, UserRole } from "../../../generated/prisma/client.js";
 import { PrismaService } from "../../../infrastructure/database/prisma.service.js";
 import { csvCell } from "../../../infrastructure/files/csv.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
@@ -17,6 +17,15 @@ const personSelect = {
   status: true, observations: true, createdById: true, createdAt: true, updatedAt: true,
   assignments: { select: { userId: true } },
 } as const;
+
+type RankedPerson = { firstNames: string; lastNames: string; id: string; _count: { participations: number } };
+
+function comparePeople(a: RankedPerson, b: RankedPerson) {
+  return b._count.participations - a._count.participations
+    || a.firstNames.localeCompare(b.firstNames, "es-HN")
+    || a.lastNames.localeCompare(b.lastNames, "es-HN")
+    || a.id.localeCompare(b.id);
+}
 
 @Injectable()
 export class PeopleService {
@@ -72,20 +81,58 @@ export class PeopleService {
         });
         where.id = { in: matches.map(({ personId }) => personId) };
       }
+      const rankingSelect = { id: true, firstNames: true, lastNames: true, _count: { select: { participations: { where: participations } } } } as const;
+      // Prisma's relation orderBy counts all participations. Rank by the filtered count shown in the list.
+      const ranking = pagination ? await tx.person.findMany({ where, select: rankingSelect }) : null;
+      const pageIds = ranking && pagination
+        ? ranking.sort(comparePeople).slice(pagination.skip, pagination.skip + pagination.take).map(({ id }) => id)
+        : null;
+      const indicatorsByPerson = new Map<string, Map<string, string>>();
+      if (ranking && pageIds?.length === 0) return { items: [], total: ranking.length, indicatorsByPerson };
+
       const items = await tx.person.findMany({
-        where, select: { id: true, personCode: true, firstNames: true, lastNames: true, nationalId: true, organization: true, status: true, createdById: true, assignments: { select: { userId: true } }, importedMembership: { select: { id: true } }, createdAt: true, birthDate: true, sex: { select: { name: true } }, _count: { select: { participations: { where: participations } } } },
-        orderBy: [{ participations: { _count: "desc" } }, { createdAt: "desc" }, { id: "desc" }],
-        ...pagination,
+        where: pageIds ? { AND: [where, { id: { in: pageIds } }] } : where,
+        select: { ...rankingSelect, personCode: true, nationalId: true, organization: true, status: true, createdById: true, assignments: { select: { userId: true } }, importedMembership: { select: { id: true } }, createdAt: true, birthDate: true, sex: { select: { name: true } } },
       });
-      const total = pagination ? await tx.person.count({ where }) : items.length;
-      return { items, total };
+      if (pageIds) {
+        const attendedActivities = await tx.participation.findMany({
+          where: {
+            ...participations,
+            personId: { in: pageIds },
+            attended: true,
+            activity: { ...participations.activity, status: ActivityStatus.active, activityIndicators: { some: {} } },
+          },
+          distinct: ["personId", "activityId"],
+          select: {
+            personId: true,
+            activity: { select: { activityIndicators: { select: { indicator: { select: { id: true, name: true } } } } } },
+          },
+        });
+        for (const { personId, activity } of attendedActivities) {
+          const indicators = indicatorsByPerson.get(personId) ?? new Map<string, string>();
+          for (const { indicator } of activity.activityIndicators) indicators.set(indicator.id, indicator.name);
+          indicatorsByPerson.set(personId, indicators);
+        }
+      }
+      items.sort(comparePeople);
+      const total = ranking?.length ?? items.length;
+      return { items, total, indicatorsByPerson };
     }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
   }
 
   async list(principal: AuthenticatedPrincipal, query: PeopleListQueryDto) {
     const pageSize = 20;
-    const { items, total } = await this.searchPeople(principal, query, { skip: (query.page - 1) * pageSize, take: pageSize });
-    return { items: items.map(({ importedMembership, ...person }) => ({ ...person, registrationType: importedMembership ? "old" : "new" })), total, page: query.page, pageSize };
+    const { items, total, indicatorsByPerson } = await this.searchPeople(principal, query, { skip: (query.page - 1) * pageSize, take: pageSize });
+    return {
+      items: items.map(({ importedMembership, ...person }) => ({
+        ...person,
+        registrationType: importedMembership ? "old" : "new",
+        indicatorNames: [...(indicatorsByPerson.get(person.id)?.values() ?? [])].sort((a, b) => a.localeCompare(b, "es-HN")),
+      })),
+      total,
+      page: query.page,
+      pageSize,
+    };
   }
 
   async exportCsv(principal: AuthenticatedPrincipal, query: PeopleListQueryDto) {

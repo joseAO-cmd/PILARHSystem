@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from "react";
+import { useMemo, type Dispatch, type SetStateAction } from "react";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { HondurasLocationFields } from "@/components/registry/HondurasLocationFields";
@@ -16,10 +16,15 @@ type Props = {
   rosterGroups: RosterGroupOption[];
   showRoster: boolean;
   editing: ActivityRow | null;
+  onRosterGroupChange: (rosterGroupId: string) => void;
   openIndicatorPicker: () => void;
 };
 
-export function ActivityFormFields({ form, setForm, projects, types, modalities, indicators, rosterGroups, showRoster, editing, openIndicatorPicker }: Props) {
+export function ActivityFormFields({ form, setForm, projects, types, modalities, indicators, rosterGroups, showRoster, editing, onRosterGroupChange, openIndicatorPicker }: Props) {
+  const organizationOptions = useMemo(() => rosterGroups
+    .map(({ id, opinionName, recordId }) => ({ id, label: opinionName ?? recordId }))
+    .sort((a, b) => a.label.localeCompare(b.label, "es-HN")), [rosterGroups]);
+
   return (
     <>
       <details open className="registry-form-section registry-form-wide"><summary>Identificación</summary><div className="registry-form-grid registry-form-section-content">
@@ -32,7 +37,7 @@ export function ActivityFormFields({ form, setForm, projects, types, modalities,
       </div></details>
       <details className="registry-form-section registry-form-wide"><summary>Clasificación</summary><div className="registry-form-grid registry-form-section-content">
         <div className="field"><label htmlFor="activity-type" className="field-label">Tipo de actividad</label><select id="activity-type" className="field-control" value={form.typeCatalogId} onChange={(event) => setForm({ ...form, typeCatalogId: event.target.value })}><option value="">Sin especificar</option>{types.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
-        {showRoster ? <div className="field"><label htmlFor="activity-roster-group" className="field-label">Organización</label><select id="activity-roster-group" className="field-control" required value={form.rosterGroupId} onChange={(event) => setForm({ ...form, rosterGroupId: event.target.value })}><option value="">Selecciona una organización</option>{rosterGroups.map((group) => <option key={group.id} value={group.id}>{group.opinionName ?? group.recordId}</option>)}</select><span className="field-helper">Selecciona la organización para cargar su lista de personas.</span></div> : null}
+        {showRoster ? <div className="field"><label htmlFor="activity-roster-group" className="field-label">Organización</label><select id="activity-roster-group" className="field-control" required value={form.rosterGroupId} onChange={(event) => onRosterGroupChange(event.target.value)}><option value="">Selecciona una organización</option>{organizationOptions.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}</select><span className="field-helper">Selecciona la organización para cargar su lista de personas.</span></div> : null}
         <div className="field"><label htmlFor="activity-modality" className="field-label">Modalidad</label><select id="activity-modality" className="field-control" value={form.modalityCatalogId} onChange={(event) => setForm({ ...form, modalityCatalogId: event.target.value })}><option value="">Sin especificar</option>{modalities.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
         {indicators.length ? <div className="field"><span className="field-label">Indicador asociado</span><Button type="button" variant="secondary" onClick={openIndicatorPicker}>Mostrar indicadores{form.indicatorIds.length ? ` · ${form.indicatorIds.length} seleccionados` : ""}</Button></div> : null}
         <FormField label="Componente" name="activity-component" maxLength={255} value={form.component} onChange={(event) => setForm({ ...form, component: event.target.value })} />

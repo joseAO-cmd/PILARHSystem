@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { AnalysisDashboard } from "@/lib/registry-api";
+import { Button } from "@/components/ui/Button";
 
 type Point = { label: string; value: number };
 type Position = number[];
@@ -118,21 +119,40 @@ function AdministrativeMap({ title, noun, rows, features, departments, tone, tot
 }
 
 export function HondurasActivityMaps({ byLocation, byPeople }: { byLocation: LocationRow[]; byPeople: LocationRow[] }) {
-  const [departments, setDepartments] = useState<Collection | null>(null); const [municipalities, setMunicipalities] = useState<Collection | null>(null); const [error, setError] = useState(false);
+  const [boundaries, setBoundaries] = useState<{ departments: Feature[]; municipalities: Feature[] }>();
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    let active = true;
-    void Promise.all([fetch("/maps/honduras-departments.geojson").then((response) => { if (!response.ok) throw new Error("departamentos"); return response.json() as Promise<Collection>; }), fetch("/maps/honduras-municipalities.geojson").then((response) => { if (!response.ok) throw new Error("municipios"); return response.json() as Promise<Collection>; })]).then(([departmentData, municipalityData]) => {
-      if (!active) return;
-      if (departmentData.features.length !== 18 || municipalityData.features.length !== 298) throw new Error("La cartografía de Honduras está incompleta.");
-      const features = municipalityData.features.map((feature) => ({ ...feature, properties: { ...feature.properties, departmentName: featureParent(feature, departmentData.features) } }));
-      setDepartments(departmentData); setMunicipalities({ features });
-    }).catch(() => { if (active) setError(true); });
-    return () => { active = false; };
-  }, []);
-  if (error) return <section className="panel"><h2 className="panel-heading">Mapas geográficos no disponibles</h2><p className="panel-description">No se pudieron cargar todos los límites GeoJSON de Honduras. Los conteos y gráficos siguen disponibles; revisa que los archivos de departamentos y municipios estén publicados completos.</p></section>;
-  if (!departments || !municipalities) return <section className="panel" role="status"><h2 className="panel-heading">Cargando mapas de Honduras</h2><p className="panel-description">Se están verificando los 18 departamentos y los límites municipales.</p></section>;
+    const controller = new AbortController();
+    async function readBoundaries(layer: "departments" | "municipalities"): Promise<Collection> {
+      const response = await fetch(`/maps/honduras-${layer}.geojson`, { signal: controller.signal });
+      if (!response.ok) throw new Error("No se pudo cargar la cartografía de Honduras.");
+      return response.json() as Promise<Collection>;
+    }
+    void Promise.all([readBoundaries("departments"), readBoundaries("municipalities")])
+      .then(([{ features: departments }, { features: municipalities }]) => {
+        if (controller.signal.aborted) return;
+        if (departments.length !== 18 || municipalities.length !== 298) throw new Error("La cartografía de Honduras está incompleta.");
+        setBoundaries({
+          departments,
+          municipalities: municipalities.map((feature) => ({
+            ...feature,
+            properties: { ...feature.properties, departmentName: featureParent(feature, departments) },
+          })),
+        });
+      })
+      .catch(() => { if (!controller.signal.aborted) setError(true); });
+    return () => controller.abort();
+  }, [attempt]);
+  if (error) return <section className="panel">
+    <h2 className="panel-heading">Mapas geográficos no disponibles</h2>
+    <p className="panel-description" role="status">No se pudieron cargar los límites de Honduras. Los conteos y gráficos siguen disponibles.</p>
+    <div className="action-row"><Button variant="secondary" onClick={() => { setError(false); setAttempt((current) => current + 1); }}>Reintentar carga de mapas</Button></div>
+  </section>;
+  if (!boundaries) return <section className="panel" role="status"><h2 className="panel-heading">Cargando mapas de Honduras</h2><p className="panel-description">Se están verificando los 18 departamentos y los límites municipales.</p></section>;
+  const { departments, municipalities } = boundaries;
   const activityTotal = byLocation.reduce((sum, row) => sum + row.activities, 0); const peopleTotal = byPeople.reduce((sum, row) => sum + row.activities, 0);
-  return <div className="dashboard-map-grid"><AdministrativeMap title="Ubicación de actividades" noun="actividades" rows={byLocation} features={municipalities.features} departments={departments.features} tone="blue" total={activityTotal} /><AdministrativeMap title="Ubicación de personas" noun="personas únicas" rows={byPeople} features={municipalities.features} departments={departments.features} tone="green" total={peopleTotal} /></div>;
+  return <div className="dashboard-map-grid"><AdministrativeMap title="Ubicación de actividades" noun="actividades" rows={byLocation} features={municipalities} departments={departments} tone="blue" total={activityTotal} /><AdministrativeMap title="Ubicación de personas" noun="personas únicas" rows={byPeople} features={municipalities} departments={departments} tone="green" total={peopleTotal} /></div>;
 }
 
 export function DashboardVisuals({ data }: { data: AnalysisDashboard }) {

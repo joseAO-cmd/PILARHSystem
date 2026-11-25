@@ -37,6 +37,7 @@ const contentSecurityPolicy = [
 
 const lanPilot = process.env.DCM_LAN_PILOT === "1";
 const nextConfig: NextConfig = {
+  devIndicators: false,
   allowedDevOrigins: additionalDevOrigins,
   poweredByHeader: false,
   reactStrictMode: true,

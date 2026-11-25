@@ -3,6 +3,7 @@ import { PersonStatus, RegistryRecordStatus, UserRole } from "../../../generated
 import { PrismaService } from "../../../infrastructure/database/prisma.service.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { AuditLogService } from "../common/audit-log.service.js";
+import { rosterParticipantGroupSelect, rosterParticipantWhere } from "../common/roster-participant-filter.js";
 import type { ManualRosterMembershipWriteDto, RosterPeopleQueryDto } from "../registry.dto.js";
 
 @Injectable()
@@ -41,6 +42,30 @@ export class RosterService {
       ...imported.map((membership) => ({ ...membership, source: "imported" as const })),
       ...manual.map((membership) => ({ ...membership, source: "manual" as const, sourceRow: null, reportedAge: null })),
     ].sort((left, right) => `${left.person.lastNames} ${left.person.firstNames}`.localeCompare(`${right.person.lastNames} ${right.person.firstNames}`, "es"));
+  }
+
+  async listParticipants(principal: AuthenticatedPrincipal, groupId: string) {
+    this.assertCade(principal);
+    const group = await this.prisma.rosterGroup.findFirst({
+      where: { id: groupId, area: principal.area },
+      select: rosterParticipantGroupSelect,
+    });
+    if (!group) throw new ConflictException("No se encontró la organización seleccionada en CADE.");
+    const people = await this.prisma.person.findMany({
+      where: rosterParticipantWhere(principal, group),
+      select: {
+        id: true, personCode: true, firstNames: true, lastNames: true, nationalId: true, organization: true, birthDate: true,
+        importedMembership: { select: { rosterGroupId: true, memberName: true, reportedAge: true } },
+        manualMembership: { select: { rosterGroupId: true, memberName: true, status: true } },
+      },
+    });
+    return people.sort((a, b) => a.firstNames.localeCompare(b.firstNames, "es-HN")
+      || a.lastNames.localeCompare(b.lastNames, "es-HN") || a.id.localeCompare(b.id))
+      .map(({ importedMembership, manualMembership, ...person }) => {
+        const imported = importedMembership?.rosterGroupId === groupId ? importedMembership : null;
+        const manual = manualMembership?.rosterGroupId === groupId && manualMembership.status === RegistryRecordStatus.active ? manualMembership : null;
+        return { person, memberName: imported?.memberName ?? manual?.memberName ?? null, reportedAge: imported?.reportedAge ?? null };
+      });
   }
 
   async addManualMembership(principal: AuthenticatedPrincipal, groupId: string, input: ManualRosterMembershipWriteDto) {

@@ -35,15 +35,20 @@ function readDirectory(bytes: Buffer): Map<string, ZipEntry> | undefined {
   }
 }
 
-function readMetadata(bytes: Buffer, entry?: ZipEntry): string | undefined {
-  if (!entry || entry.size > MAX_METADATA_BYTES || entry.compressedSize > MAX_METADATA_BYTES) return;
+function readMetadata(bytes: Buffer, entry?: ZipEntry, limit = MAX_METADATA_BYTES): string | undefined {
+  if (!entry || entry.size > limit || entry.compressedSize > limit) return;
   const compressed = bytes.subarray(entry.offset, entry.offset + entry.compressedSize);
   try {
-    const data = entry.method === 0 ? compressed : entry.method === 8 ? inflateRawSync(compressed, { maxOutputLength: MAX_METADATA_BYTES }) : undefined;
+    const data = entry.method === 0 ? compressed : entry.method === 8 ? inflateRawSync(compressed, { maxOutputLength: limit }) : undefined;
     if (data?.length === entry.size) return data.toString("utf8");
   } catch {
     return;
   }
+}
+
+export function officeXmlReader(bytes: Buffer) {
+  const entries = readDirectory(bytes);
+  return (part: string) => readMetadata(bytes, entries?.get(part), 8 * MAX_METADATA_BYTES);
 }
 
 export function officePackage(bytes: Buffer, mainPart: string, mime: string): boolean {

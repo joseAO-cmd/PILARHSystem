@@ -1,5 +1,5 @@
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
-import { ActivityStatus, CatalogType, ParticipationStatus, PersonStatus, RegistryRecordStatus, UserRole } from "../../../generated/prisma/client.js";
+import { ActivityStatus, CatalogType, ParticipationStatus, PersonStatus, UserRole } from "../../../generated/prisma/client.js";
 import { PrismaService } from "../../../infrastructure/database/prisma.service.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { RecordAccessPolicy } from "../../auth/record-access.policy.js";
@@ -8,6 +8,7 @@ import { activityAccessWhere, isUniqueViolation, opaqueCode, personAccessWhere }
 import type { ActivityWriteDto, RegistryListQueryDto } from "../registry.dto.js";
 
 import { groupMemberWhere } from "../common/group-member-filter.js";
+import { rosterParticipantGroupSelect, rosterParticipantWhere } from "../common/roster-participant-filter.js";
 
 const activitySelect = {
   id: true, area: true, activityCode: true, projectId: true, rosterGroupId: true, project: { select: { name: true, code: true } },
@@ -117,7 +118,7 @@ export class ActivitiesService {
       if (indicatorIds.length) await tx.activityIndicator.createMany({ data: indicatorIds.map((indicatorId) => ({ activityId: created.id, area: principal.area, indicatorId })) });
       if (rosterPersonIds.length) await tx.participation.createMany({ data: requestedRosterParticipants!.map((participant) => ({
         area: principal.area, participationCode: opaqueCode("PAR"), activityId: created.id, personId: participant.personId,
-        participationDate: new Date(`${input.activityDate.slice(0, 10)}T00:00:00.000Z`), attended: false,
+        participationDate: new Date(`${input.activityDate.slice(0, 10)}T00:00:00.000Z`), attended: true,
         signatureRecorded: participant.signatureRecorded ?? true, observations: participant.observations?.trim() || null,
         status: ParticipationStatus.active, createdById: principal.id,
       })) });
@@ -235,15 +236,10 @@ export class ActivitiesService {
     if (!uniqueIds.length) return uniqueIds;
     if (principal.area !== "CADE") throw new ForbiddenException("El padrón de CADE sólo está disponible dentro del ámbito CADE.");
     if (!groupId) throw new ConflictException("Selecciona el grupo del padrón antes de agregar a sus integrantes.");
-    const group = await this.prisma.rosterGroup.findFirst({ where: { id: groupId, area: principal.area }, select: { recordId: true, opinionName: true } });
+    const group = await this.prisma.rosterGroup.findFirst({ where: { id: groupId, area: principal.area }, select: rosterParticipantGroupSelect });
     if (!group) throw new ConflictException("No se encontró la organización seleccionada en este ámbito.");
-    const organizationName = group.opinionName?.trim() || group.recordId.trim();
     const members = await this.prisma.person.findMany({
-      where: { id: { in: uniqueIds }, area: principal.area, status: PersonStatus.active, OR: [
-        { importedMembership: { is: { rosterGroupId: groupId } } },
-        { manualMembership: { is: { rosterGroupId: groupId, status: RegistryRecordStatus.active } } },
-        { organization: { equals: organizationName, mode: "insensitive" }, createdById: principal.id },
-      ] },
+      where: { id: { in: uniqueIds }, ...rosterParticipantWhere(principal, group) },
       select: { id: true },
     });
     if (members.length !== uniqueIds.length) throw new ConflictException("Una o más personas ya no pertenecen al grupo seleccionado o no están activas. Actualiza la lista e inténtalo otra vez.");
