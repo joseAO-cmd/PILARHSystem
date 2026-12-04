@@ -493,7 +493,7 @@ export type PersonScalarWhereWithAggregatesInput = {
 
 export type PersonCreateInput = {
   id?: string
-  personCode: string
+  personCode?: string
   firstNames: string
   lastNames: string
   nationalId?: string | null
@@ -526,7 +526,7 @@ export type PersonCreateInput = {
 export type PersonUncheckedCreateInput = {
   id?: string
   area: $Enums.ProgramArea
-  personCode: string
+  personCode?: string
   firstNames: string
   lastNames: string
   nationalId?: string | null
@@ -624,7 +624,7 @@ export type PersonUncheckedUpdateInput = {
 export type PersonCreateManyInput = {
   id?: string
   area: $Enums.ProgramArea
-  personCode: string
+  personCode?: string
   firstNames: string
   lastNames: string
   nationalId?: string | null
@@ -1012,7 +1012,7 @@ export type PersonUpdateOneRequiredWithoutManualMembershipNestedInput = {
 
 export type PersonCreateWithoutCreatedByInput = {
   id?: string
-  personCode: string
+  personCode?: string
   firstNames: string
   lastNames: string
   nationalId?: string | null
@@ -1043,7 +1043,7 @@ export type PersonCreateWithoutCreatedByInput = {
 
 export type PersonUncheckedCreateWithoutCreatedByInput = {
   id?: string
-  personCode: string
+  personCode?: string
   firstNames: string
   lastNames: string
   nationalId?: string | null
@@ -1084,7 +1084,7 @@ export type PersonCreateManyCreatedByInputEnvelope = {
 
 export type PersonCreateWithoutUpdatedByInput = {
   id?: string
-  personCode: string
+  personCode?: string
   firstNames: string
   lastNames: string
   nationalId?: string | null
@@ -1115,7 +1115,7 @@ export type PersonCreateWithoutUpdatedByInput = {
 
 export type PersonUncheckedCreateWithoutUpdatedByInput = {
   id?: string
-  personCode: string
+  personCode?: string
   firstNames: string
   lastNames: string
   nationalId?: string | null
@@ -1219,7 +1219,7 @@ export type PersonUpdateManyWithWhereWithoutUpdatedByInput = {
 
 export type PersonCreateWithoutSexInput = {
   id?: string
-  personCode: string
+  personCode?: string
   firstNames: string
   lastNames: string
   nationalId?: string | null
@@ -1250,7 +1250,7 @@ export type PersonCreateWithoutSexInput = {
 
 export type PersonUncheckedCreateWithoutSexInput = {
   id?: string
-  personCode: string
+  personCode?: string
   firstNames: string
   lastNames: string
   nationalId?: string | null
@@ -1307,7 +1307,7 @@ export type PersonUpdateManyWithWhereWithoutSexInput = {
 
 export type PersonCreateWithoutAssignmentsInput = {
   id?: string
-  personCode: string
+  personCode?: string
   firstNames: string
   lastNames: string
   nationalId?: string | null
@@ -1339,7 +1339,7 @@ export type PersonCreateWithoutAssignmentsInput = {
 export type PersonUncheckedCreateWithoutAssignmentsInput = {
   id?: string
   area: $Enums.ProgramArea
-  personCode: string
+  personCode?: string
   firstNames: string
   lastNames: string
   nationalId?: string | null
@@ -1449,7 +1449,7 @@ export type PersonUncheckedUpdateWithoutAssignmentsInput = {
 
 export type PersonCreateWithoutParticipationsInput = {
   id?: string
-  personCode: string
+  personCode?: string
   firstNames: string
   lastNames: string
   nationalId?: string | null
@@ -1481,7 +1481,7 @@ export type PersonCreateWithoutParticipationsInput = {
 export type PersonUncheckedCreateWithoutParticipationsInput = {
   id?: string
   area: $Enums.ProgramArea
-  personCode: string
+  personCode?: string
   firstNames: string
   lastNames: string
   nationalId?: string | null
@@ -1591,7 +1591,7 @@ export type PersonUncheckedUpdateWithoutParticipationsInput = {
 
 export type PersonCreateWithoutLocalGroupMembershipInput = {
   id?: string
-  personCode: string
+  personCode?: string
   firstNames: string
   lastNames: string
   nationalId?: string | null
@@ -1623,7 +1623,7 @@ export type PersonCreateWithoutLocalGroupMembershipInput = {
 export type PersonUncheckedCreateWithoutLocalGroupMembershipInput = {
   id?: string
   area: $Enums.ProgramArea
-  personCode: string
+  personCode?: string
   firstNames: string
   lastNames: string
   nationalId?: string | null
@@ -1733,7 +1733,7 @@ export type PersonUncheckedUpdateWithoutLocalGroupMembershipInput = {
 
 export type PersonCreateWithoutImportedMembershipInput = {
   id?: string
-  personCode: string
+  personCode?: string
   firstNames: string
   lastNames: string
   nationalId?: string | null
@@ -1765,7 +1765,7 @@ export type PersonCreateWithoutImportedMembershipInput = {
 export type PersonUncheckedCreateWithoutImportedMembershipInput = {
   id?: string
   area: $Enums.ProgramArea
-  personCode: string
+  personCode?: string
   firstNames: string
   lastNames: string
   nationalId?: string | null
@@ -1875,7 +1875,7 @@ export type PersonUncheckedUpdateWithoutImportedMembershipInput = {
 
 export type PersonCreateWithoutManualMembershipInput = {
   id?: string
-  personCode: string
+  personCode?: string
   firstNames: string
   lastNames: string
   nationalId?: string | null
@@ -1907,7 +1907,7 @@ export type PersonCreateWithoutManualMembershipInput = {
 export type PersonUncheckedCreateWithoutManualMembershipInput = {
   id?: string
   area: $Enums.ProgramArea
-  personCode: string
+  personCode?: string
   firstNames: string
   lastNames: string
   nationalId?: string | null
@@ -2017,7 +2017,7 @@ export type PersonUncheckedUpdateWithoutManualMembershipInput = {
 
 export type PersonCreateManyCreatedByInput = {
   id?: string
-  personCode: string
+  personCode?: string
   firstNames: string
   lastNames: string
   nationalId?: string | null
@@ -2043,7 +2043,7 @@ export type PersonCreateManyCreatedByInput = {
 
 export type PersonCreateManyUpdatedByInput = {
   id?: string
-  personCode: string
+  personCode?: string
   firstNames: string
   lastNames: string
   nationalId?: string | null
@@ -2245,7 +2245,7 @@ export type PersonUncheckedUpdateManyWithoutUpdatedByInput = {
 
 export type PersonCreateManySexInput = {
   id?: string
-  personCode: string
+  personCode?: string
   firstNames: string
   lastNames: string
   nationalId?: string | null

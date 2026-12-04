@@ -1,6 +1,7 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { ActivityStatus, CatalogType, ParticipationStatus, PersonStatus, UserRole } from "../../../generated/prisma/client.js";
 import { PrismaService } from "../../../infrastructure/database/prisma.service.js";
+import { PrivateEvidenceStorage } from "../../../infrastructure/files/private-evidence-storage.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { RecordAccessPolicy } from "../../auth/record-access.policy.js";
 import { AuditLogService } from "../common/audit-log.service.js";
@@ -26,6 +27,9 @@ const activitySelect = {
 
 @Injectable()
 export class ActivitiesService {
+  private readonly logger = new Logger(ActivitiesService.name);
+  private readonly evidenceStorage = new PrivateEvidenceStorage(process.env.EVIDENCE_STORAGE_PATH, "evidence");
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditLogService,
@@ -109,7 +113,7 @@ export class ActivitiesService {
     return this.prisma.$transaction(async (tx) => {
       const created = await tx.activity.create({
         data: {
-          ...data, area: principal.area, activityCode: opaqueCode("ACT"), projectId: input.projectId, rosterGroupId,
+          ...data, area: principal.area, projectId: input.projectId, rosterGroupId,
           status: input.status ?? ActivityStatus.draft, createdById: principal.id,
         },
         select: activitySelect,
@@ -171,6 +175,37 @@ export class ActivitiesService {
       await this.audit.record(tx, principal, "activity", id, status === ActivityStatus.cancelled ? "cancelled" : status === ActivityStatus.active ? "published" : "saved_as_draft", ["status"]);
       return activity;
     });
+  }
+
+  async remove(principal: AuthenticatedPrincipal, id: string) {
+    const { area } = principal;
+    const where = { AND: [activityAccessWhere(principal), { id, area }] };
+    const removedEvidence = await this.prisma.$transaction(async (tx) => {
+      const activity = await tx.activity.findFirst({ where, include: { assignments: true } });
+      if (!activity) throw new NotFoundException("No se encontró la actividad entre tus registros autorizados.");
+      this.assertEditable(principal, activity);
+
+      // Block new evidence links while removing the activity and its attachments.
+      await tx.$queryRaw`SELECT id FROM activities WHERE id = ${id}::uuid AND area = ${area}::program_area FOR UPDATE`;
+      const evidence = await tx.$queryRaw<{ id: string; storageKey: string | null }[]>`
+        DELETE FROM evidences WHERE activity_id = ${id}::uuid AND area = ${area}::program_area
+        RETURNING id, storage_key AS "storageKey"
+      `;
+      const { count } = await tx.activity.deleteMany({ where });
+      if (!count) throw new NotFoundException("No se encontró la actividad entre tus registros autorizados.");
+      await this.audit.record(tx, principal, "activity", id, "deleted");
+      return evidence;
+    });
+    for (const { id: evidenceId, storageKey } of removedEvidence) {
+      if (!storageKey) continue;
+      try {
+        await this.evidenceStorage.remove(storageKey);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+          this.logger.warn(`No se pudo retirar el archivo de la evidencia eliminada ${evidenceId}.`);
+        }
+      }
+    }
   }
 
   async getAccessibleActivity(principal: AuthenticatedPrincipal, id: string) {

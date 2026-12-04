@@ -4,7 +4,7 @@ import { PrismaService } from "../../../infrastructure/database/prisma.service.j
 import { csvCell } from "../../../infrastructure/files/csv.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { AuditLogService } from "../common/audit-log.service.js";
-import { activityAccessWhere, isUniqueViolation, opaqueCode, personAccessWhere } from "../common/access-filters.js";
+import { activityAccessWhere, isUniqueViolation, personAccessWhere } from "../common/access-filters.js";
 import { ageAtToday } from "../common/age-at-today.js";
 import type { PeopleListQueryDto, PersonWriteDto } from "../registry.dto.js";
 import { RecordAccessPolicy } from "../../auth/record-access.policy.js";
@@ -167,7 +167,7 @@ export class PeopleService {
     try {
       return await this.prisma.$transaction(async (tx) => {
         const person = await tx.person.create({
-          data: { ...data, area: principal.area, personCode: opaqueCode("P"), createdById: principal.id },
+          data: { ...data, area: principal.area, createdById: principal.id },
           select: personSelect,
         });
         if (assignedUserIds.length) await tx.personAssignment.createMany({ data: assignedUserIds.map((userId) => ({ area: principal.area, personId: person.id, userId })) });
@@ -214,6 +214,25 @@ export class PeopleService {
       const person = await tx.person.update({ where: { id, area: principal.area }, data: { status, updatedById: principal.id }, select: personSelect });
       await this.audit.record(tx, principal, "person", id, status === PersonStatus.active ? "reactivated" : "deactivated", ["status"]);
       return person;
+    });
+  }
+
+  async remove(principal: AuthenticatedPrincipal, id: string) {
+    const { area } = principal;
+    if (principal.role === UserRole.administrador_general) {
+      throw new NotFoundException("No se encontró la persona entre tus registros autorizados.");
+    }
+    await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.person.deleteMany({
+        where: {
+          id, area,
+          ...(principal.role === UserRole.administrador ? {} : {
+            OR: [{ createdById: principal.id }, { assignments: { some: { userId: principal.id, area } } }],
+          }),
+        },
+      });
+      if (!count) throw new NotFoundException("No se encontró la persona entre tus registros autorizados.");
+      await this.audit.record(tx, principal, "person", id, "deleted");
     });
   }
 

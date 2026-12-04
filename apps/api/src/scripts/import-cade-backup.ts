@@ -334,7 +334,9 @@ async function main() {
     }
     await assertTargetEmpty(prisma);
     await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`LOCK TABLE people, activities IN SHARE ROW EXCLUSIVE MODE`;
       await insertAll(tx, records);
+      await tx.$executeRaw`SELECT reserve_cade_registry_codes()`;
       await tx.auditLog.create({ data: { area, actorId: admin.id, entityType: "backup", entityId: records.rosterImport.id, action: "imported", fields: Object.entries(summary).map(([key, value]) => `${key}:${String(value)}`) } });
     }, { timeout: 120_000, maxWait: 15_000 });
     console.log(JSON.stringify({ mode: "imported", source: importSource, counts: summary, scope: "CADE", owner: "administrator" }));

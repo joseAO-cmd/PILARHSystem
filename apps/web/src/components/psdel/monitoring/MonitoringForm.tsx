@@ -7,12 +7,16 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmationDialog } from "@/components/ui/ConfirmationDialog";
 import { FormField } from "@/components/ui/FormField";
 import { useFormErrorDialog } from "@/components/ui/FormErrorDialog";
+import { useAuthSession } from "@/components/layout/AuthSessionProvider";
 import { Notice } from "@/components/ui/Notice";
 import { ApiRequestError } from "@/lib/auth-api";
+import { extraRegistryApi } from "@/lib/registry-api";
+import { readActivityRegistrationDraft, type ActivityRegistrationDraft } from "@/lib/activity-registration-draft";
 import { monitoring, type Field, type Kind, type Option, type Row, type Values, type Workspace } from "@/lib/psdel-monitoring-api";
 import { Details, recordDetails } from "./MonitoringConsultation";
 import { Choice, MoneyField } from "./MonitoringFields";
 import { catalogLookup, defaultDestination, financePath, find, formatMoney, rseActivitiesPath } from "./monitoring-view";
+import { extraPersonReturn } from "./ExtraRegistryRoute";
 
 function optionsFor(field: Field, workspace: Workspace): Option[] | undefined {
   if (field.type === "department") return workspace.departments.map((value) => ({ value, label: value }));
@@ -32,6 +36,13 @@ export function MonitoringForm({ workspace, kind, editing, query, afterSave, aft
   workspace: Workspace; kind: Kind; editing?: Row; query: Record<string, string>; afterSave?: string; afterCancel?: string;
 }) {
   const router = useRouter();
+  const { user } = useAuthSession();
+  const personForm = ["gag-person", "education-person", "extra-person"].includes(kind);
+  const extraReturn = personForm && !editing ? extraPersonReturn(query) : undefined;
+  const [activityOptions, setActivityOptions] = useState<Awaited<ReturnType<typeof extraRegistryApi.activityOptions>>>();
+  const [activityOptionsError, setActivityOptionsError] = useState("");
+  const [activityDraft, setActivityDraft] = useState<ActivityRegistrationDraft | null>();
+  const [draftOrganizationId, setDraftOrganizationId] = useState<string>();
   const [values, setValues] = useState<Values>(() => ({
     ...(query.parent && find(workspace, query.parent) ? { parentId: query.parent } : {}),
     ...(query.category ? { category: query.category } : {}),
@@ -54,7 +65,7 @@ export function MonitoringForm({ workspace, kind, editing, query, afterSave, aft
   const submitLock = useRef(false);
   const definition = workspace.forms[kind];
   const destination = afterSave ?? defaultDestination(kind, workspace, query);
-  const canRepeat = !editing && (kind.endsWith("-person") || kind === "rse-project" || kind === "gag-activity");
+  const canRepeat = !editing && !extraReturn && (kind.endsWith("-person") || kind === "rse-project" || kind === "gag-activity");
   const category = String(values.category ?? "");
   const fixedCodes = workspace.fixedCatalogCodes[category];
   const availableCodes = fixedCodes ? Object.entries(fixedCodes).filter(([code]) =>
@@ -69,10 +80,35 @@ export function MonitoringForm({ workspace, kind, editing, query, afterSave, aft
   }
 
   useEffect(() => { if (error) errorRef.current?.focus(); }, [error]);
+  useEffect(() => {
+    if (!personForm || extraReturn) return;
+    let current = true;
+    void extraRegistryApi.activityOptions().then((rows) => { if (current) setActivityOptions(rows); })
+      .catch((cause: unknown) => { if (current) setActivityOptionsError(cause instanceof Error ? cause.message : "No se pudieron cargar las actividades extras."); });
+    return () => { current = false; };
+  }, [extraReturn, personForm]);
+
+  useEffect(() => {
+    if (!extraReturn || !user) return;
+    if (query.borrador) {
+      try {
+        const restored = readActivityRegistrationDraft(user.id, query.borrador, true);
+        setActivityDraft(restored);
+        setDraftOrganizationId(restored?.form.rosterGroupId);
+      } catch {
+        setActivityDraft(null);
+      }
+    } else if (query.lista) {
+      let current = true;
+      void extraRegistryApi.activity(query.lista).then((row) => { if (current) setDraftOrganizationId(row.rosterGroupId ?? undefined); })
+        .catch((cause: unknown) => { if (current) setActivityOptionsError(cause instanceof Error ? cause.message : "No se pudo recuperar la actividad extra."); });
+      return () => { current = false; };
+    }
+  }, [extraReturn, query.borrador, query.lista, user]);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitLock.current) return;
+    if (submitLock.current || extraReturn && !draftOrganizationId) return;
     const repeat = (event.nativeEvent as SubmitEvent).submitter?.getAttribute("data-repeat") === "true";
     submitLock.current = true;
     setSaving(true); setError(""); setConflict(""); setSuccess("");
@@ -84,7 +120,11 @@ export function MonitoringForm({ workspace, kind, editing, query, afterSave, aft
       if (savedActivity && !hasEmblematic && !values.notes) { router.push(destination); return; }
       const row = savedActivity
         ? await monitoring.save("gag-emblematic", { ...values, parentId: savedActivity.id })
-        : await monitoring.save(kind, values, editing?.id);
+        : await monitoring.save(kind, { ...values, ...(draftOrganizationId ? { extraOrganizationId: draftOrganizationId } : {}) }, editing?.id);
+      if (extraReturn) {
+        router.replace(`${extraReturn}${extraReturn.includes("?") ? "&" : "?"}persona=${encodeURIComponent(row.id)}`);
+        return;
+      }
       if (!repeat) {
         if (kind === "rse-project" && row.parentId && afterSave?.startsWith(`${financePath}/`)) {
           router.push(`${financePath}/${row.parentId}/${row.id}`);
@@ -105,7 +145,7 @@ export function MonitoringForm({ workspace, kind, editing, query, afterSave, aft
       if (kind === "gag-person" && row.data.groupName) {
         setRecentGroups((previous) => [...previous, String(row.data.groupName)]);
       }
-      setValues(row.parentId ? { parentId: row.parentId } : {});
+      setValues({ ...(row.parentId ? { parentId: row.parentId } : {}), ...(values.extraActivityId ? { extraActivityId: values.extraActivityId } : {}) });
       setSuccess(kind === "rse-project" ? "Proyecto guardado. Puedes registrar otro." : "Persona guardada. Puedes registrar otra.");
       formRef.current?.querySelector<HTMLInputElement>(kind === "rse-project" ? '[name="name"]' : '[name="firstName"]')?.focus();
     } catch (cause) {
@@ -174,10 +214,21 @@ export function MonitoringForm({ workspace, kind, editing, query, afterSave, aft
           {selectedProvider ? <Details items={recordDetails(selectedProvider, workspace)} /> : null}
         </details> : null}
       </fieldset>)}
+      {personForm && !extraReturn ? <fieldset>
+        <legend>Proyectos extras</legend>
+        <Choice label="Vincular con una actividad extra (opcional)" value={String(values.extraActivityId ?? "")}
+          options={(activityOptions ?? []).map((row) => ({ value: row.id,
+            label: [row.activityCode, row.activityDate.slice(0, 10), row.project.name, row.topic].filter(Boolean).join(" · ") }))}
+          placeholder={activityOptions ? activityOptions.length ? "Sin actividad extra" : "Sin actividades extras disponibles" : "Cargando actividades extras"}
+          disabled={!activityOptions?.length} onChange={(extraActivityId) => setValues((current) => ({ ...current, extraActivityId }))} />
+      </fieldset> : null}
+      {activityOptionsError ? <Notice tone="error" title="No se pudieron cargar las actividades extras" announce>{activityOptionsError}</Notice> : null}
+      {extraReturn && query.borrador && activityDraft === null ? <Notice tone="error" title="Borrador no disponible" announce>Vuelve al registro de actividades extras y abre de nuevo el formulario de persona.</Notice> : null}
+      {activityDraft ? <p className="field-helper">La ficha se añadirá a la selección de {activityDraft.organization} cuando regreses a la actividad.</p> : null}
       <div className="action-row">
-        <Button type="submit" loading={saving}>{savedActivity ? "Finalizar" : "Guardar"}</Button>
+        <Button type="submit" loading={saving} disabled={Boolean(extraReturn && !draftOrganizationId)}>{savedActivity ? "Finalizar" : "Guardar"}</Button>
         {canRepeat ? <button className="button button-secondary" type="submit" data-repeat="true" disabled={saving}>{kind === "gag-activity" ? "Agregar otra actividad emblemática" : kind === "rse-project" ? "Agregar otro proyecto" : "Agregar otra persona"}</button> : null}
-        <Link href={afterCancel ?? destination} className="button button-secondary">{savedActivity ? "Salir del registro" : "Cancelar"}</Link>
+        <Link href={extraReturn ?? afterCancel ?? destination} className="button button-secondary">{savedActivity ? "Salir del registro" : "Cancelar"}</Link>
       </div>
     </form>
     {formErrorDialog}

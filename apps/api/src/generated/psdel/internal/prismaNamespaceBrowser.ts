@@ -70,7 +70,11 @@ export const ModelName = {
   PsdelPeriod: 'PsdelPeriod',
   PsdelProject: 'PsdelProject',
   PsdelPgagQuarter: 'PsdelPgagQuarter',
-  MonitoringRecord: 'MonitoringRecord'
+  MonitoringRecord: 'MonitoringRecord',
+  ExtraProject: 'ExtraProject',
+  ExtraActivity: 'ExtraActivity',
+  ExtraActivityAssignment: 'ExtraActivityAssignment',
+  ExtraParticipation: 'ExtraParticipation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -432,6 +436,95 @@ export const MonitoringRecordScalarFieldEnum = {
 } as const
 
 export type MonitoringRecordScalarFieldEnum = (typeof MonitoringRecordScalarFieldEnum)[keyof typeof MonitoringRecordScalarFieldEnum]
+
+
+export const ExtraProjectScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  code: 'code',
+  implementingOrganization: 'implementingOrganization',
+  donor: 'donor',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  generalObjective: 'generalObjective',
+  targetPopulation: 'targetPopulation',
+  geographicCoverage: 'geographicCoverage',
+  monitoringLead: 'monitoringLead',
+  status: 'status',
+  closedAt: 'closedAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExtraProjectScalarFieldEnum = (typeof ExtraProjectScalarFieldEnum)[keyof typeof ExtraProjectScalarFieldEnum]
+
+
+export const ExtraActivityScalarFieldEnum = {
+  id: 'id',
+  activityCode: 'activityCode',
+  projectId: 'projectId',
+  activityDate: 'activityDate',
+  startTime: 'startTime',
+  endTime: 'endTime',
+  leadTechnician: 'leadTechnician',
+  fieldTechnicians: 'fieldTechnicians',
+  typeCatalogId: 'typeCatalogId',
+  component: 'component',
+  result: 'result',
+  operationalPlanActivity: 'operationalPlanActivity',
+  thematicArea: 'thematicArea',
+  topic: 'topic',
+  subtopic: 'subtopic',
+  modalityCatalogId: 'modalityCatalogId',
+  methodology: 'methodology',
+  department: 'department',
+  municipality: 'municipality',
+  village: 'village',
+  hamlet: 'hamlet',
+  community: 'community',
+  microbasin: 'microbasin',
+  latitude: 'latitude',
+  longitude: 'longitude',
+  objective: 'objective',
+  description: 'description',
+  observations: 'observations',
+  recordingResponsible: 'recordingResponsible',
+  status: 'status',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  rosterGroupId: 'rosterGroupId',
+  indicatorIds: 'indicatorIds'
+} as const
+
+export type ExtraActivityScalarFieldEnum = (typeof ExtraActivityScalarFieldEnum)[keyof typeof ExtraActivityScalarFieldEnum]
+
+
+export const ExtraActivityAssignmentScalarFieldEnum = {
+  activityId: 'activityId',
+  userId: 'userId'
+} as const
+
+export type ExtraActivityAssignmentScalarFieldEnum = (typeof ExtraActivityAssignmentScalarFieldEnum)[keyof typeof ExtraActivityAssignmentScalarFieldEnum]
+
+
+export const ExtraParticipationScalarFieldEnum = {
+  id: 'id',
+  activityId: 'activityId',
+  personId: 'personId',
+  participationDate: 'participationDate',
+  attended: 'attended',
+  signatureRecorded: 'signatureRecorded',
+  duplicateReason: 'duplicateReason',
+  cancelledAt: 'cancelledAt',
+  organization: 'organization',
+  jobRole: 'jobRole',
+  observations: 'observations',
+  createdById: 'createdById'
+} as const
+
+export type ExtraParticipationScalarFieldEnum = (typeof ExtraParticipationScalarFieldEnum)[keyof typeof ExtraParticipationScalarFieldEnum]
 
 
 export const SortOrder = {

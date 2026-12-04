@@ -1,12 +1,17 @@
 [CmdletBinding()]
-param()
+param([switch]$HttpPilot, [switch]$DirectLan)
 
 $ErrorActionPreference = 'Stop'
+if ($HttpPilot -and $DirectLan) { throw 'Selecciona un solo modo de despliegue.' }
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+$previousEnvironment = @{}
+foreach ($name in 'WEB_ORIGIN', 'INTERNAL_API_URL', 'NEXT_PUBLIC_API_URL', 'DCM_LAN_PILOT', 'DATABASE_URL', 'PSDEL_MIGRATION_DATABASE_URL') {
+  $previousEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
+}
 Push-Location $projectRoot
 try {
-  $env:WEB_ORIGIN = 'https://192.168.0.12:8200'
-  $env:INTERNAL_API_URL = 'http://127.0.0.1:8101'
+  $env:WEB_ORIGIN = if ($DirectLan) { 'http://192.168.0.12:8100' } elseif ($HttpPilot) { 'http://192.168.0.12:8200' } else { 'https://192.168.0.12:8200' }
+  $env:INTERNAL_API_URL = if ($HttpPilot) { 'http://127.0.0.1:18201' } else { 'http://127.0.0.1:8101' }
   $env:NEXT_PUBLIC_API_URL = '/api'
   $env:DCM_LAN_PILOT = '0'
   # Prisma validates datasource configuration when generating clients without connecting.
@@ -37,4 +42,12 @@ try {
   }
 } finally {
   Pop-Location
+  foreach ($name in $previousEnvironment.Keys) {
+    $previousValue = $previousEnvironment[$name]
+    if ($null -eq $previousValue) {
+      Remove-Item -LiteralPath "Env:$name" -ErrorAction SilentlyContinue
+    } else {
+      [Environment]::SetEnvironmentVariable($name, $previousValue, 'Process')
+    }
+  }
 }

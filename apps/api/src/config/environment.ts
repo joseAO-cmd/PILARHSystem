@@ -38,7 +38,6 @@ function readWebOrigin(value: string | undefined): string {
     if (!(["http:", "https:"].includes(parsed.protocol)) || parsed.origin !== candidate) {
       throw new Error();
     }
-    if (process.env.NODE_ENV === "production" && parsed.protocol !== "https:") throw new Error();
     return parsed.origin;
   } catch {
     throw new Error("La configuración WEB_ORIGIN debe ser un origen HTTP o HTTPS válido.");
@@ -90,14 +89,22 @@ export function loadApiEnvironment(): ApiEnvironment {
     }
     return [area, { host: smtpHost, port, secure, user, password }];
   })) as ApiEnvironment["recoverySmtp"];
+  const host = readHost(process.env.API_HOST);
+  const webOrigin = readWebOrigin(process.env.WEB_ORIGIN);
   const cookieSecure = readBoolean(process.env.AUTH_COOKIE_SECURE, true, "AUTH_COOKIE_SECURE");
-  if (process.env.NODE_ENV === "production" && !cookieSecure) {
-    throw new Error("AUTH_COOKIE_SECURE debe ser true en producción.");
+  if (process.env.NODE_ENV === "production") {
+    if (webOrigin.startsWith("http:")) {
+      if (process.env.DCM_HTTP_PILOT !== "true" || host !== "127.0.0.1" || cookieSecure) {
+        throw new Error("El piloto HTTP requiere DCM_HTTP_PILOT=true, API_HOST=127.0.0.1 y AUTH_COOKIE_SECURE=false.");
+      }
+    } else if (!cookieSecure) {
+      throw new Error("AUTH_COOKIE_SECURE debe ser true para HTTPS en producción.");
+    }
   }
   return {
     port: readPort(process.env.API_PORT),
-    host: readHost(process.env.API_HOST),
-    webOrigin: readWebOrigin(process.env.WEB_ORIGIN),
+    host,
+    webOrigin,
     databaseUrl: readDatabaseUrl(process.env.DATABASE_URL),
     cookieSecure,
     sessionIdleMinutes: readPositiveInteger(process.env.AUTH_SESSION_IDLE_MINUTES, 60, "AUTH_SESSION_IDLE_MINUTES"),

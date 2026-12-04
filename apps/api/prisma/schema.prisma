@@ -172,7 +172,7 @@ model CatalogItem {
 model Person {
   id                   String                  @id @default(uuid()) @db.Uuid
   area                 ProgramArea
-  personCode           String                  @unique @map("person_code") @db.VarChar(40)
+  personCode           String                  @unique @default(dbgenerated("('P-'::text || nextval('cade_person_code_seq'::regclass))")) @map("person_code") @db.VarChar(40)
   firstNames           String                  @map("first_names") @db.VarChar(255)
   lastNames            String                  @map("last_names") @db.VarChar(255)
   nationalId           String?                 @map("national_id") @db.VarChar(40)
@@ -228,7 +228,7 @@ model PersonAssignment {
 model Activity {
   id                      String               @id @default(uuid()) @db.Uuid
   area                    ProgramArea
-  activityCode            String               @unique @map("activity_code") @db.VarChar(40)
+  activityCode            String               @unique @default(dbgenerated("('ACT-'::text || nextval('cade_activity_code_seq'::regclass))")) @map("activity_code") @db.VarChar(40)
   projectId               String               @map("project_id") @db.Uuid
   activityDate            DateTime             @map("activity_date") @db.Date
   startTime               String?              @map("start_time") @db.VarChar(5)
@@ -312,8 +312,8 @@ model Participation {
   createdById        String              @map("created_by_id") @db.Uuid
   createdAt          DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
-  activity           Activity            @relation(fields: [activityId, area], references: [id, area], onDelete: Restrict)
-  person             Person              @relation(fields: [personId, area], references: [id, area], onDelete: Restrict)
+  activity           Activity            @relation(fields: [activityId, area], references: [id, area], onDelete: Cascade)
+  person             Person              @relation(fields: [personId, area], references: [id, area], onDelete: Cascade)
   createdBy          User                @relation("ParticipationCreator", fields: [createdById, area], references: [id, area], onDelete: Restrict)
 
   @@unique([id, area])
@@ -396,7 +396,7 @@ model LocalGroupMembership {
   status      RegistryRecordStatus @default(active)
   createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
   group       LocalGroup           @relation(fields: [groupId, area], references: [id, area], onDelete: Restrict)
-  person      Person               @relation(fields: [personId, area], references: [id, area], onDelete: Restrict)
+  person      Person               @relation(fields: [personId, area], references: [id, area], onDelete: Cascade)
 
   @@unique([id, area])
   @@unique([groupId, personId])
@@ -480,7 +480,7 @@ model RosterMembership {
   socialGroup         String?      @map("social_group") @db.VarChar(255)
   beneficiaryCategory String?      @map("beneficiary_category") @db.VarChar(255)
   createdAt           DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
-  person              Person       @relation(fields: [personId, area], references: [id, area], onDelete: Restrict)
+  person              Person       @relation(fields: [personId, area], references: [id, area], onDelete: Cascade)
   rosterGroup         RosterGroup  @relation(fields: [rosterGroupId, area], references: [id, area], onDelete: Restrict)
   import              RosterImport @relation(fields: [importId, area], references: [id, area], onDelete: Restrict)
 
@@ -500,7 +500,7 @@ model ManualRosterMembership {
   createdById   String               @map("created_by_id") @db.Uuid
   createdAt     DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
-  person        Person               @relation(fields: [personId, area], references: [id, area], onDelete: Restrict)
+  person        Person               @relation(fields: [personId, area], references: [id, area], onDelete: Cascade)
   rosterGroup   RosterGroup          @relation(fields: [rosterGroupId, area], references: [id, area], onDelete: Restrict)
   createdBy     User                 @relation("ManualRosterMembershipCreator", fields: [createdById, area], references: [id, area], onDelete: Restrict)
 
@@ -544,7 +544,7 @@ model ActivityIndicator {
   activityId  String      @map("activity_id") @db.Uuid
   indicatorId String      @map("indicator_id") @db.Uuid
   createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
-  activity    Activity    @relation(fields: [activityId, area], references: [id, area], onDelete: Restrict)
+  activity    Activity    @relation(fields: [activityId, area], references: [id, area], onDelete: Cascade)
   indicator   Indicator   @relation(fields: [indicatorId, area], references: [id, area], onDelete: Restrict)
 
   @@unique([activityId, indicatorId])

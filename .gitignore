@@ -16,3 +16,10 @@ configuracion/
 
 
 docker-compose.yml
+
+
+scripts/
+
+docs/
+
+update/

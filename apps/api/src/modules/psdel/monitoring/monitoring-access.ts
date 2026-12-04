@@ -9,6 +9,7 @@ export function assertPsdel(principal: AuthenticatedPrincipal) {
 export function canManage(principal: AuthenticatedPrincipal, kind: Kind, action: "create" | "update" | "delete") {
   if (principal.area !== "PSDEL") return false;
   if (principal.role === "administrador") return true;
+  if (kind === "extra-person") return principal.role === "user" && Boolean(principal.psdelModule) && action !== "delete";
   if (action === "delete" || principal.role !== "user" || !principal.psdelModule || forms[kind].area !== principal.psdelModule) return false;
   return principal.psdelModule !== "rse" || kind === "rse-project" || kind === "rse-activity";
 }

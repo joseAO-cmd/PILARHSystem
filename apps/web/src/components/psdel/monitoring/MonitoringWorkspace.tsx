@@ -9,6 +9,7 @@ import { monitoring, type Kind, type Row, type Workspace } from "@/lib/psdel-mon
 import { MonitoringAnalysis } from "./MonitoringAnalysis";
 import { MonitoringAuxiliary, MonitoringConsultation, MonitoringDetail, MonitoringRseActivities, RecordButtons, RecordTable, useRemoval } from "./MonitoringConsultation";
 import { MonitoringForm } from "./MonitoringForm";
+import { ExtraRegistryRoute, extraPersonReturn } from "./ExtraRegistryRoute";
 import { areas, consultations, formUrl, registrationItems, root, type Consultation } from "./monitoring-view";
 
 function Missing({ denied = false }: { denied?: boolean }) {
@@ -19,6 +20,7 @@ function Missing({ denied = false }: { denied?: boolean }) {
 
 function canWrite(user: SignedInUser, kind: Kind, workspace: Workspace) {
   if (user.role === "administrador") return true;
+  if (kind === "extra-person") return Boolean(user.psdelModule);
   const area = workspace.forms[kind].area;
   if (!area || !canAccessPsdelModule(user, area)) return false;
   return area !== "rse" || kind === "rse-project" || kind === "rse-activity";
@@ -97,7 +99,8 @@ function WorkspacePage({ segments, query, user }: { segments: string[]; query: R
     const returnTo = /^\/psdel\/(?:grupos|jornadas|rse|participantes|configuracion|indicadores|control-monetario)(?:\/[a-zA-Z0-9-]+)*$/.test(query.returnTo ?? "")
       ? query.returnTo : undefined;
     const source = workspace.forms[kind].area;
-    const back = returnTo ?? (source ? `${root}/registro/${source}` : undefined);
+    const contextBack = kind.endsWith("-person") && !editing ? extraPersonReturn(query) : undefined;
+    const back = contextBack ?? returnTo ?? (source ? `${root}/registro/${source}` : kind === "extra-person" ? `${root}/registro/personas` : undefined);
     const [formTitle, formArea] = workspace.forms[kind].title.split(" · ");
     return <>
       <header className="monitoring-heading">{back ? <Link href={back}>Volver</Link> : null}<h1 className="page-title">{editing ? "Editar" : "Registrar"} {formTitle.toLocaleLowerCase("es-HN")}{formArea ? " · " + formArea : ""}</h1></header>
@@ -115,7 +118,7 @@ function WorkspacePage({ segments, query, user }: { segments: string[]; query: R
 
   const consultation = page as Consultation;
   const { area, kind } = consultations[consultation];
-  if (area ? !canAccessPsdelModule(user, area) : !(canAccessPsdelModule(user, "gag") || canAccessPsdelModule(user, "education"))) return <Missing denied />;
+  if (area && !canAccessPsdelModule(user, area)) return <Missing denied />;
   if (!detail) return <MonitoringConsultation name={consultation} workspace={workspace} user={user} refresh={refresh} />;
   const auxiliary = page === "grupos" && detail === "proyectos" ? { kind: "gag-project" as const, title: "Proyectos trimestrales de GAG y PGAG" }
     : page === "rse" && (detail === "donantes" || detail === "proveedores") && user.role === "administrador" ? { kind: "rse-provider" as const, title: "Donantes" }
@@ -130,7 +133,7 @@ function WorkspacePage({ segments, query, user }: { segments: string[]; query: R
     return project && segments.length === 3 ? <MonitoringRseActivities project={project} workspace={workspace} refresh={refresh} /> : <Missing />;
   }
   if (id) return <Missing />;
-  const row = workspace.rows.find((item) => item.id === detail && (kind ? item.kind === kind : item.kind === "gag-person" || item.kind === "education-person"));
+  const row = workspace.rows.find((item) => item.id === detail && (kind ? item.kind === kind : ["gag-person", "education-person", "extra-person"].includes(item.kind)));
   return row ? <MonitoringDetail workspace={workspace} row={row} consultation={consultation} refresh={refresh} canAddBeneficiary={user.role === "administrador"} /> : <Missing />;
 }
 
@@ -143,6 +146,9 @@ export function MonitoringWorkspace({ segments, query }: { segments: string[]; q
   if (user.role === "administrador_general" ? !overview && !administration : user.area !== "PSDEL") return <Missing denied />;
   if (user.role === "user" && (administration || page === "configuracion" || !user.psdelModule)) return <Missing denied />;
   if (page === "control-monetario" && segments.length > 3) return <Missing />;
+  if (page === "registro" && ["personas", "proyectos-extras", "actividades-extras"].includes(detail)) {
+    return <ExtraRegistryRoute key={`${segments.join("/")}${new URLSearchParams(query)}`} segments={segments} query={query} user={user} />;
+  }
   return <div className="monitoring-workspace">
     {overview || administration ? <MonitoringAnalysis key={segments.join("/")} mode={page} user={user}
       indicatorId={page === "indicadores" ? detail : undefined} initialArea={page === "reportes" && detail === "gag" ? "gag" : undefined}

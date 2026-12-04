@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, StreamableFile, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, StreamableFile, UseGuards } from "@nestjs/common";
 import { CurrentUser } from "../../auth/auth.decorators.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { PersonStatus } from "../../../generated/prisma/client.js";
@@ -48,5 +48,11 @@ export class PeopleController {
   @Post(":id/status")
   setStatus(@CurrentUser() principal: AuthenticatedPrincipal, @Param("id", ParseUUIDPipe) id: string, @Body() body: PersonStateDto) {
     return this.people.setStatus(principal, id, body.status as PersonStatus);
+  }
+
+  @Delete(":id")
+  @HttpCode(204)
+  remove(@CurrentUser() principal: AuthenticatedPrincipal, @Param("id", ParseUUIDPipe) id: string) {
+    return this.people.remove(principal, id);
   }
 }

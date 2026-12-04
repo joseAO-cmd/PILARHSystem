@@ -141,3 +141,23 @@ export type PsdelPgagQuarter = Prisma.PsdelPgagQuarterModel
  * 
  */
 export type MonitoringRecord = Prisma.MonitoringRecordModel
+/**
+ * Model ExtraProject
+ *
+ */
+export type ExtraProject = Prisma.ExtraProjectModel
+/**
+ * Model ExtraActivity
+ *
+ */
+export type ExtraActivity = Prisma.ExtraActivityModel
+/**
+ * Model ExtraActivityAssignment
+ *
+ */
+export type ExtraActivityAssignment = Prisma.ExtraActivityAssignmentModel
+/**
+ * Model ExtraParticipation
+ *
+ */
+export type ExtraParticipation = Prisma.ExtraParticipationModel

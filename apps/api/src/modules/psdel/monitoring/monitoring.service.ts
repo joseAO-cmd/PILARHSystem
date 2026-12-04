@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
+import { isUUID } from "class-validator";
 import { MonitoringStore, type MonitoringTransaction, type StoredRecord } from "./monitoring-store.js";
 import { cents } from "./monitoring-money.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
@@ -7,6 +8,7 @@ import { assertPsdel, canManage, visibleAreas } from "./monitoring-access.js";
 import { areas, catalogLabels, departments, fixedCatalogCodes, forms, kinds, type Kind, type Values } from "./monitoring-definition.js";
 import { isCalendarDate, nameFor, validateRecord } from "./monitoring-validation.js";
 import { buildMonitoringAnalysis } from "./monitoring-analysis.js";
+import { personKinds, psdelRosterId } from "../extras/extras-access.js";
 
 function recordView(row: StoredRecord) {
   const data = row.kind === "catalog" && row.data.category === "area" && row.data.code === "education" && row.data.label === "Jornadas"
@@ -39,12 +41,14 @@ export class MonitoringService {
     if (user.role === "administrador_general") throw new ForbiddenException();
     const scope = visibleAreas(user);
     const allowed = kinds.filter((kind) => {
+      if (kind === "extra-person") return user.role === "administrador" || Boolean(user.psdelModule);
       const area = forms[kind].area;
       if (kind === "rse-beneficiary" && user.role === "user") return false;
       return kind === "catalog" || (area ? scope.includes(area) : user.role === "administrador");
     });
     const rows = (await this.read(allowed)).filter((row) =>
-      row.kind !== "catalog" || row.data.category !== "gagGroupName" || scope.includes("gag"));
+      (row.kind !== "catalog" || row.data.category !== "gagGroupName" || scope.includes("gag")) &&
+      (row.kind !== "extra-person" || user.role === "administrador" || row.createdById === user.id || row.data.source === user.psdelModule));
     return { ...this.definitions(), rows: rows.map(({ createdById, ...row }) => {
       const editable = canManage(user, row.kind, "update") && (user.role === "administrador" || user.id === createdById);
       const deletable = canManage(user, row.kind, "delete");
@@ -85,10 +89,26 @@ export class MonitoringService {
     this.assertReady(user);
     if (!canManage(user, kind, id ? "update" : "create")) throw new ForbiddenException("No tienes permisos para guardar este registro.");
     const values = validateRecord(kind, body);
+    const { extraActivityId, extraOrganizationId } = body as Record<string, unknown>;
+    for (const id of [extraActivityId, extraOrganizationId]) {
+      if (id !== undefined && id !== "" && (!personKinds.includes(kind) || typeof id !== "string" || !isUUID(id))) {
+        throw new BadRequestException("La vinculación de proyectos extras no es válida.");
+      }
+    }
     return this.db.write(async (tx) => {
       const prior = id ? await this.getActive(tx, kind, id) : null;
       if (prior) this.assertOwnership(user, prior);
       const { data, parentId, amount } = values;
+      if (kind === "extra-person") data.source = prior?.data.source ?? user.psdelModule ?? "";
+      if (prior?.data.extraOrganizationId) data.extraOrganizationId = prior.data.extraOrganizationId;
+      if (typeof extraOrganizationId === "string" && extraOrganizationId && extraOrganizationId !== psdelRosterId) {
+        const organization = await tx.find("catalog", extraOrganizationId);
+        if (!organization || !["extraOrganization", "gagGroupName"].includes(String(organization.data.category)) ||
+            (organization.data.category === "gagGroupName" && !visibleAreas(user).includes("gag"))) {
+          throw new BadRequestException("Selecciona una organización habilitada para proyectos extras.");
+        }
+        data.extraOrganizationId = extraOrganizationId;
+      }
       for (const field of forms[kind].fields) {
         if (field.reference && parentId) await this.getActive(tx, field.reference, parentId);
         if (field.category && data[field.key]) {
@@ -160,6 +180,7 @@ export class MonitoringService {
 
       const saved = await tx.save(kind, { data, parentId, amount }, user.id, id);
       await tx.audit(user.id, id ? "update" : "create", kind, saved.id);
+      if (typeof extraActivityId === "string" && extraActivityId) await tx.linkExtraActivity(user, extraActivityId, saved.id);
       const { createdById: _owner, ...result } = recordView(saved);
       return { ...result, editable: canManage(user, kind, "update"), deletable: canManage(user, kind, "delete") };
     });
@@ -171,6 +192,8 @@ export class MonitoringService {
     await this.db.write(async (tx) => {
       const row = await this.getActive(tx, kind, id);
       this.assertOwnership(user, row);
+      if ((kind === "indicator" || kind === "catalog" && ["extraOrganization", "extraActivityType", "extraModality", "gagGroupName"].includes(String(row.data.category))) &&
+          await tx.extraReferenceInUse(row.id)) throw new ConflictException("Esta opción está vinculada con una actividad extra.");
       if (kind === "catalog") {
         const { category, code } = row.data as Values;
         for (const affected of kinds) {

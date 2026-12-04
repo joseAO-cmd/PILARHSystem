@@ -114,7 +114,7 @@ function SessionAwareShell({ children }: AppShellProps) {
             <PrimaryNavigation />
           </MobileNavigation>
           <main key={`${user.area}:${user.id}:${pathname}`} id="main-content" className="main-content" tabIndex={-1}>{children}</main>
-          <footer className="site-footer">Sistema interno de monitoreo · Interfaz base</footer>
+          <footer className="site-footer">Desarrollado y Desplegado por: @Ing. Boanerges Alvarado</footer>
         </div>
       </div>
       <RouteLoadingOverlay />

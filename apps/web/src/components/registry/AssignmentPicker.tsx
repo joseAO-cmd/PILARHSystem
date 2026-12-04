@@ -4,18 +4,20 @@ import { useEffect, useState } from "react";
 import { registryApi, type AssignableUser } from "@/lib/registry-api";
 import { Notice } from "@/components/ui/Notice";
 
-export function AssignmentPicker({ value, onChange, enabled }: { value: string[]; onChange: (ids: string[]) => void; enabled: boolean }) {
+export function AssignmentPicker({ value, onChange, enabled, loadUsers = registryApi.assignableUsers }: {
+  value: string[]; onChange: (ids: string[]) => void; enabled: boolean; loadUsers?: () => Promise<AssignableUser[]>;
+}) {
   const [users, setUsers] = useState<AssignableUser[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
-    void registryApi.assignableUsers().then((result) => { if (!cancelled) setUsers(result); }).catch((cause: unknown) => {
+    void loadUsers().then((result) => { if (!cancelled) setUsers(result); }).catch((cause: unknown) => {
       if (!cancelled) setError(cause instanceof Error ? cause.message : "No se pudieron cargar las cuentas para asignar.");
     });
     return () => { cancelled = true; };
-  }, [enabled]);
+  }, [enabled, loadUsers]);
 
   if (!enabled) return null;
   return (

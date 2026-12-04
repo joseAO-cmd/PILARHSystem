@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
@@ -53,6 +53,8 @@ export function PeopleContent({ mode = "consult", detailId, activityRosterId, ac
   const [showForm, setShowForm] = useState(mode === "register");
   const [pending, setPending] = useState<PersonRow | null>(null);
   const [loading, setLoading] = useState(false);
+  const listRequest = useRef(0);
+  const [listRevision, setListRevision] = useState(0);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { formErrorDialog, reportFormError } = useFormErrorDialog(setError);
@@ -67,12 +69,25 @@ export function PeopleContent({ mode = "consult", detailId, activityRosterId, ac
   }), [documentFilter, organizationFilter, registrationTypeFilter, participationCount]);
 
   const load = useCallback(async () => {
+    const request = ++listRequest.current;
     setLoading(true);
-    try { const result = await registryApi.people(search, filterStatus, page, peopleFilters); setItems(result.items); setTotal(result.total); setError(null); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudieron cargar las personas."); }
-    finally { setLoading(false); }
+    try {
+      const result = await registryApi.people(search, filterStatus, page, peopleFilters);
+      if (request !== listRequest.current) return;
+      setItems(result.items);
+      setTotal(result.total);
+      if (!result.items.length && page > 1) setPage(Math.max(1, Math.ceil(result.total / result.pageSize)));
+      setError(null);
+    } catch (cause) {
+      if (request === listRequest.current) setError(cause instanceof Error ? cause.message : "No se pudieron cargar las personas.");
+    } finally {
+      if (request === listRequest.current) setLoading(false);
+    }
   }, [filterStatus, page, peopleFilters, search]);
-  useEffect(() => { if (status === "authenticated") { if (!detailId && mode === "consult") void load(); void registryApi.catalogs("sex").then((items) => setSexCatalog(items.filter((item) => item.isActive))).catch(() => setSexCatalog([])); void registryApi.groupOpinions().then(setOpinions).catch(() => setOpinions([])); } }, [detailId, load, mode, status]);
+  useEffect(() => {
+    if (status === "authenticated" && !detailId && mode === "consult") void load();
+  }, [detailId, listRevision, load, mode, status]);
+  useEffect(() => { if (status === "authenticated") { void registryApi.catalogs("sex").then((items) => setSexCatalog(items.filter((item) => item.isActive))).catch(() => setSexCatalog([])); void registryApi.groupOpinions().then(setOpinions).catch(() => setOpinions([])); } }, [status]);
 
   useEffect(() => {
     if (status !== "authenticated" || !activityRegistrationId || !user?.id) return;
@@ -92,7 +107,7 @@ export function PeopleContent({ mode = "consult", detailId, activityRosterId, ac
     void registryApi.personOrganizations().then(setOrganizations).catch((cause: unknown) => {
       setError(cause instanceof Error ? cause.message : "No se pudieron cargar las organizaciones.");
     });
-  }, [detailId, mode, status]);
+  }, [detailId, listRevision, mode, status]);
 
   useEffect(() => {
     if (status !== "authenticated" || queryPersonHandled) return;
@@ -136,11 +151,21 @@ export function PeopleContent({ mode = "consult", detailId, activityRosterId, ac
     finally { setSaving(false); }
   }
 
-  async function toggleStatus() {
-    if (!pending) return;
+  async function removePerson() {
+    if (!pending || saving) return;
     const person = pending; setPending(null); setSaving(true); setError(null); setMessage(null);
-    try { await registryApi.setPersonStatus(person.id, person.status === "active" ? "inactive" : "active"); setMessage(person.status === "active" ? "La ficha quedó inactiva; su historial se conserva." : "La ficha volvió a estar activa."); setSelectedPerson((current) => current?.id === person.id ? { ...current, status: person.status === "active" ? "inactive" : "active" } : current); await load(); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "No se pudo cambiar el estado de la ficha."); }
+    try {
+      await registryApi.removePerson(person.id);
+      if (detailId) {
+        setSelectedPerson(null);
+        router.replace("/personas");
+        return;
+      }
+      listRequest.current += 1;
+      setItems((current) => current.filter(({ id }) => id !== person.id));
+      setListRevision((current) => current + 1);
+      setMessage("La ficha se eliminó.");
+    } catch (cause) { reportFormError(cause, "No se pudo eliminar la ficha."); }
     finally { setSaving(false); }
   }
 
@@ -155,7 +180,7 @@ export function PeopleContent({ mode = "consult", detailId, activityRosterId, ac
       header: "Indicadores",
       render: (person) => formatIndicatorNames(person.indicatorNames),
     },
-    { id: "actions", key: "id", header: "Acciones", render: (person) => <div className="registry-row-actions"><Link className="button button-secondary" href={`/personas/${encodeURIComponent(person.id)}`}>Ver</Link>{(admin || person.createdById === user?.id || person.assignments.some((assignment) => assignment.userId === user?.id)) ? <><Link className="button button-secondary" href={`/personas/${encodeURIComponent(person.id)}/edit`}>Editar</Link><Button variant="secondary" disabled={saving} onClick={() => setPending(person)}>{person.status === "active" ? "Deshabilitar" : "Habilitar"}</Button></> : null}</div> },
+    { id: "actions", key: "id", header: "Acciones", render: (person) => <div className="registry-row-actions"><Link className="button button-secondary" href={`/personas/${encodeURIComponent(person.id)}`}>Ver</Link>{(admin || person.createdById === user?.id || person.assignments.some((assignment) => assignment.userId === user?.id)) ? <><Link className="button button-secondary" href={`/personas/${encodeURIComponent(person.id)}/edit`}>Editar</Link><Button variant="secondary" disabled={saving} onClick={() => setPending(person)}>Eliminar</Button></> : null}</div> },
   ];
 
   if (status !== "authenticated" || !user) return <RegistryAccessState status={status} />;
@@ -209,8 +234,8 @@ export function PeopleContent({ mode = "consult", detailId, activityRosterId, ac
         <DataTable className="people-table" caption={`Personas autorizadas de ${user.area}`} columns={columns} rows={items} rowKey={(person) => person.id} rowClassName={(person) => person.registrationType === "new" ? "person-row-new" : undefined} emptyMessage={loading ? "Cargando fichas…" : "No hay personas que coincidan. Crea una ficha o revisa tus filtros."} />
         {total > 20 ? <div className="registry-pagination"><Button variant="secondary" disabled={page === 1} onClick={() => setPage((value) => value - 1)}>Anterior</Button><span>Página {page} de {Math.ceil(total / 20)}</span><Button variant="secondary" disabled={page * 20 >= total} onClick={() => setPage((value) => value + 1)}>Siguiente</Button></div> : null}
       </section> : null}
-      {mode === "consult" && selectedPerson && !showForm ? <section className="panel" aria-labelledby="person-detail-title"><div className="registry-list-heading"><div><Link className="button button-secondary" href="/personas">← Volver a personas</Link><p className="eyebrow">Ficha de persona</p><h2 id="person-detail-title" className="panel-heading">{selectedPerson.firstNames} {selectedPerson.lastNames}</h2><p className="panel-description">{selectedPerson.personCode} · {selectedPerson.status === "active" ? "Activa" : "Inactiva"}</p></div><div className="registry-row-actions">{(admin || selectedPerson.createdById === user.id || selectedPerson.assignments.some((assignment) => assignment.userId === user.id)) ? <><Link className="button button-secondary" href={`/personas/${encodeURIComponent(selectedPerson.id)}/edit`}>Editar ficha</Link><Button type="button" variant="secondary" onClick={() => setPending(selectedPerson)} disabled={saving}>{selectedPerson.status === "active" ? "Deshabilitar" : "Habilitar"}</Button></> : null}</div></div><dl className="report-detail-list"><dt>Documento</dt><dd>{selectedPerson.nationalId || "—"}</dd><dt>Sexo</dt><dd>{selectedPerson.sex?.name || "—"}</dd><dt>Fecha de nacimiento / edad</dt><dd>{selectedPerson.birthDate ? `${selectedPerson.birthDate.slice(0, 10)} · ${calculateAge(selectedPerson.birthDate.slice(0, 10))} años` : "—"}</dd><dt>Pueblo / etnia</dt><dd>{selectedPerson.ethnicGroup || "—"}</dd><dt>Discapacidad</dt><dd>{selectedPerson.disability || "—"}</dd><dt>Organización / cargo</dt><dd>{[selectedPerson.organization, selectedPerson.jobRole].filter(Boolean).join(" · ") || "—"}</dd><dt>Teléfono / correo</dt><dd>{[selectedPerson.phone, selectedPerson.email].filter(Boolean).join(" · ") || "—"}</dd><dt>Ubicación</dt><dd>{[selectedPerson.department, selectedPerson.municipality, selectedPerson.village, selectedPerson.hamlet, selectedPerson.community].filter(Boolean).join(" · ") || "—"}</dd><dt>Observaciones</dt><dd>{selectedPerson.observations || "—"}</dd></dl><div className="registry-list-heading"><div><h3 className="panel-heading">Historial de participaciones</h3><p className="panel-description">Se muestran hasta 25 participaciones permitidas en tu ámbito.</p></div></div><DataTable caption={`Historial de participaciones de ${selectedPerson.personCode}`} columns={[{ key: "participationDate", header: "Fecha", render: (item) => item.participationDate.slice(0, 10) }, { key: "activity", header: "Actividad", render: (item) => <Link href={`/actividades/${encodeURIComponent(item.activity.id)}`}>{item.activity.activityCode}</Link> }, { key: "activity", header: "Proyecto", render: (item) => item.activity.project.name }, { key: "organization", header: "Organización" }, { key: "attended", header: "Asistencia", render: (item) => item.attended ? "Asistió" : "No asistió" }]} rows={selectedPerson.participations ?? []} rowKey={(item) => item.id} emptyMessage="No hay participaciones autorizadas para esta ficha." /></section> : null}
-      <ConfirmationDialog open={pending !== null} title={pending?.status === "active" ? "Deshabilitar ficha" : "Habilitar ficha"} description={pending?.status === "active" ? `La ficha ${pending?.personCode ?? ""} se desactivará y no aparecerá en nuevos registros. El historial se conservará.` : `La ficha ${pending?.personCode ?? ""} volverá a estar disponible.`} confirmLabel={pending?.status === "active" ? "Deshabilitar ficha" : "Habilitar"} destructive={pending?.status === "active"} onConfirm={() => void toggleStatus()} onCancel={() => setPending(null)} />
+      {mode === "consult" && detailId && selectedPerson && !showForm ? <section className="panel" aria-labelledby="person-detail-title"><div className="registry-list-heading"><div><Link className="button button-secondary" href="/personas">← Volver a personas</Link><p className="eyebrow">Ficha de persona</p><h2 id="person-detail-title" className="panel-heading">{selectedPerson.firstNames} {selectedPerson.lastNames}</h2><p className="panel-description">{selectedPerson.personCode} · {selectedPerson.status === "active" ? "Activa" : "Inactiva"}</p></div><div className="registry-row-actions">{(admin || selectedPerson.createdById === user.id || selectedPerson.assignments.some((assignment) => assignment.userId === user.id)) ? <><Link className="button button-secondary" href={`/personas/${encodeURIComponent(selectedPerson.id)}/edit`}>Editar ficha</Link><Button type="button" variant="secondary" onClick={() => setPending(selectedPerson)} disabled={saving}>Eliminar</Button></> : null}</div></div><dl className="report-detail-list"><dt>Documento</dt><dd>{selectedPerson.nationalId || "—"}</dd><dt>Sexo</dt><dd>{selectedPerson.sex?.name || "—"}</dd><dt>Fecha de nacimiento / edad</dt><dd>{selectedPerson.birthDate ? `${selectedPerson.birthDate.slice(0, 10)} · ${calculateAge(selectedPerson.birthDate.slice(0, 10))} años` : "—"}</dd><dt>Pueblo / etnia</dt><dd>{selectedPerson.ethnicGroup || "—"}</dd><dt>Discapacidad</dt><dd>{selectedPerson.disability || "—"}</dd><dt>Organización / cargo</dt><dd>{[selectedPerson.organization, selectedPerson.jobRole].filter(Boolean).join(" · ") || "—"}</dd><dt>Teléfono / correo</dt><dd>{[selectedPerson.phone, selectedPerson.email].filter(Boolean).join(" · ") || "—"}</dd><dt>Ubicación</dt><dd>{[selectedPerson.department, selectedPerson.municipality, selectedPerson.village, selectedPerson.hamlet, selectedPerson.community].filter(Boolean).join(" · ") || "—"}</dd><dt>Observaciones</dt><dd>{selectedPerson.observations || "—"}</dd></dl><div className="registry-list-heading"><div><h3 className="panel-heading">Historial de participaciones</h3><p className="panel-description">Se muestran hasta 25 participaciones permitidas en tu ámbito.</p></div></div><DataTable caption={`Historial de participaciones de ${selectedPerson.personCode}`} columns={[{ key: "participationDate", header: "Fecha", render: (item) => item.participationDate.slice(0, 10) }, { key: "activity", header: "Actividad", render: (item) => <Link href={`/actividades/${encodeURIComponent(item.activity.id)}`}>{item.activity.activityCode}</Link> }, { key: "activity", header: "Proyecto", render: (item) => item.activity.project.name }, { key: "organization", header: "Organización" }, { key: "attended", header: "Asistencia", render: (item) => item.attended ? "Asistió" : "No asistió" }]} rows={selectedPerson.participations ?? []} rowKey={(item) => item.id} emptyMessage="No hay participaciones autorizadas para esta ficha." /></section> : null}
+      <ConfirmationDialog open={pending !== null} title="Eliminar persona" description={`Se eliminará definitivamente la ficha ${pending?.personCode ?? ""}, junto con sus participaciones y vínculos con grupos.`} confirmLabel="Eliminar persona" destructive onConfirm={() => void removePerson()} onCancel={() => setPending(null)} />
     </div>
   );
 }

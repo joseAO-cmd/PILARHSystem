@@ -9,6 +9,7 @@ export const departments = [
 ];
 
 export const catalogLabels = {
+  extraActivityType: "Tipos de actividad extra", extraModality: "Modalidades de actividades extras", extraOrganization: "Organizaciones de actividades extras",
   quarter: "Trimestres", group: "Tipos de grupo", weekday: "Días de reunión", sex: "Sexo",
   ethnicity: "Pueblos y etnias", disability: "Discapacidad", benefit: "Tipos de beneficio",
   measurement: "Unidades de medida", segment: "Segmentos por sexo", area: "Áreas de PSDEL",
@@ -51,10 +52,15 @@ const community = field("community", "Comunidad / Caserío");
 
 export const kinds = [
   "gag-project", "gag-activity", "gag-person", "education-activity", "education-person", "rse-provider",
-  "rse-investment", "rse-project", "rse-activity", "rse-beneficiary", "gag-emblematic", "indicator", "catalog",
+  "rse-investment", "rse-project", "rse-activity", "rse-beneficiary", "gag-emblematic", "indicator", "catalog", "extra-person",
 ] as const;
 export type Kind = typeof kinds[number];
 export const forms: Record<Kind, { title: string; area?: Area; fields: Field[] }> = {
+  "extra-person": { title: "Persona · Proyectos extras", fields: [
+    ...sections("Datos personales", [firstName, lastName, field("dni", "DNI"), sex, field("age", "Edad", "integer", { max: 125 })]),
+    ...sections("Información de contacto", [phone, field("email", "Correo electrónico", "email")]),
+    ...sections("Ubicación", [department, municipality, community]), notes,
+  ] },
   "gag-project": { title: "Proyecto trimestral · GAG y PGAG", area: "gag", fields: [
     field("name", "Nombre del proyecto trimestral", "text", required), catalog("quarter", "Trimestre", "quarter", required),
     field("year", "Año", "integer", { ...required, min: 1900, max: 9999 }), { ...department, ...required },

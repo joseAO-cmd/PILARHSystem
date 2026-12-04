@@ -289,6 +289,10 @@ export type UserWhereInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenListRelationFilter
   securityEvents?: Prisma.SecurityEventListRelationFilter
   actedSecurityEvents?: Prisma.SecurityEventListRelationFilter
+  extraProjectsCreated?: Prisma.ExtraProjectListRelationFilter
+  extraActivitiesCreated?: Prisma.ExtraActivityListRelationFilter
+  extraAssignments?: Prisma.ExtraActivityAssignmentListRelationFilter
+  extraParticipationsCreated?: Prisma.ExtraParticipationListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -310,6 +314,10 @@ export type UserOrderByWithRelationInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenOrderByRelationAggregateInput
   securityEvents?: Prisma.SecurityEventOrderByRelationAggregateInput
   actedSecurityEvents?: Prisma.SecurityEventOrderByRelationAggregateInput
+  extraProjectsCreated?: Prisma.ExtraProjectOrderByRelationAggregateInput
+  extraActivitiesCreated?: Prisma.ExtraActivityOrderByRelationAggregateInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentOrderByRelationAggregateInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -334,6 +342,10 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   passwordResetTokens?: Prisma.PasswordResetTokenListRelationFilter
   securityEvents?: Prisma.SecurityEventListRelationFilter
   actedSecurityEvents?: Prisma.SecurityEventListRelationFilter
+  extraProjectsCreated?: Prisma.ExtraProjectListRelationFilter
+  extraActivitiesCreated?: Prisma.ExtraActivityListRelationFilter
+  extraAssignments?: Prisma.ExtraActivityAssignmentListRelationFilter
+  extraParticipationsCreated?: Prisma.ExtraParticipationListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -395,6 +407,10 @@ export type UserCreateInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   securityEvents?: Prisma.SecurityEventCreateNestedManyWithoutUserInput
   actedSecurityEvents?: Prisma.SecurityEventCreateNestedManyWithoutActorInput
+  extraProjectsCreated?: Prisma.ExtraProjectCreateNestedManyWithoutCreatedByInput
+  extraActivitiesCreated?: Prisma.ExtraActivityCreateNestedManyWithoutCreatedByInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentCreateNestedManyWithoutUserInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -416,6 +432,10 @@ export type UserUncheckedCreateInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   securityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutUserInput
   actedSecurityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutActorInput
+  extraProjectsCreated?: Prisma.ExtraProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUncheckedCreateNestedManyWithoutCreatedByInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUncheckedCreateNestedManyWithoutUserInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUpdateInput = {
@@ -437,6 +457,10 @@ export type UserUpdateInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   securityEvents?: Prisma.SecurityEventUpdateManyWithoutUserNestedInput
   actedSecurityEvents?: Prisma.SecurityEventUpdateManyWithoutActorNestedInput
+  extraProjectsCreated?: Prisma.ExtraProjectUpdateManyWithoutCreatedByNestedInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUpdateManyWithoutCreatedByNestedInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUpdateManyWithoutUserNestedInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -458,6 +482,10 @@ export type UserUncheckedUpdateInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   securityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutUserNestedInput
   actedSecurityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutActorNestedInput
+  extraProjectsCreated?: Prisma.ExtraProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUncheckedUpdateManyWithoutCreatedByNestedInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -688,6 +716,62 @@ export type UserUpdateOneWithoutMonitoringRecordsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutMonitoringRecordsInput, Prisma.UserUpdateWithoutMonitoringRecordsInput>, Prisma.UserUncheckedUpdateWithoutMonitoringRecordsInput>
 }
 
+export type UserCreateNestedOneWithoutExtraProjectsCreatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutExtraProjectsCreatedInput, Prisma.UserUncheckedCreateWithoutExtraProjectsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutExtraProjectsCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutExtraProjectsCreatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutExtraProjectsCreatedInput, Prisma.UserUncheckedCreateWithoutExtraProjectsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutExtraProjectsCreatedInput
+  upsert?: Prisma.UserUpsertWithoutExtraProjectsCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutExtraProjectsCreatedInput, Prisma.UserUpdateWithoutExtraProjectsCreatedInput>, Prisma.UserUncheckedUpdateWithoutExtraProjectsCreatedInput>
+}
+
+export type UserCreateNestedOneWithoutExtraActivitiesCreatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutExtraActivitiesCreatedInput, Prisma.UserUncheckedCreateWithoutExtraActivitiesCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutExtraActivitiesCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutExtraActivitiesCreatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutExtraActivitiesCreatedInput, Prisma.UserUncheckedCreateWithoutExtraActivitiesCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutExtraActivitiesCreatedInput
+  upsert?: Prisma.UserUpsertWithoutExtraActivitiesCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutExtraActivitiesCreatedInput, Prisma.UserUpdateWithoutExtraActivitiesCreatedInput>, Prisma.UserUncheckedUpdateWithoutExtraActivitiesCreatedInput>
+}
+
+export type UserCreateNestedOneWithoutExtraAssignmentsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutExtraAssignmentsInput, Prisma.UserUncheckedCreateWithoutExtraAssignmentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutExtraAssignmentsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutExtraAssignmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutExtraAssignmentsInput, Prisma.UserUncheckedCreateWithoutExtraAssignmentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutExtraAssignmentsInput
+  upsert?: Prisma.UserUpsertWithoutExtraAssignmentsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutExtraAssignmentsInput, Prisma.UserUpdateWithoutExtraAssignmentsInput>, Prisma.UserUncheckedUpdateWithoutExtraAssignmentsInput>
+}
+
+export type UserCreateNestedOneWithoutExtraParticipationsCreatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutExtraParticipationsCreatedInput, Prisma.UserUncheckedCreateWithoutExtraParticipationsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutExtraParticipationsCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutExtraParticipationsCreatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutExtraParticipationsCreatedInput, Prisma.UserUncheckedCreateWithoutExtraParticipationsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutExtraParticipationsCreatedInput
+  upsert?: Prisma.UserUpsertWithoutExtraParticipationsCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutExtraParticipationsCreatedInput, Prisma.UserUpdateWithoutExtraParticipationsCreatedInput>, Prisma.UserUncheckedUpdateWithoutExtraParticipationsCreatedInput>
+}
+
 export type UserCreateWithoutSessionsInput = {
   psdelModule?: $Enums.PsdelModule | null
   id?: string
@@ -706,6 +790,10 @@ export type UserCreateWithoutSessionsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   securityEvents?: Prisma.SecurityEventCreateNestedManyWithoutUserInput
   actedSecurityEvents?: Prisma.SecurityEventCreateNestedManyWithoutActorInput
+  extraProjectsCreated?: Prisma.ExtraProjectCreateNestedManyWithoutCreatedByInput
+  extraActivitiesCreated?: Prisma.ExtraActivityCreateNestedManyWithoutCreatedByInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentCreateNestedManyWithoutUserInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -726,6 +814,10 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   securityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutUserInput
   actedSecurityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutActorInput
+  extraProjectsCreated?: Prisma.ExtraProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUncheckedCreateNestedManyWithoutCreatedByInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUncheckedCreateNestedManyWithoutUserInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -762,6 +854,10 @@ export type UserUpdateWithoutSessionsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   securityEvents?: Prisma.SecurityEventUpdateManyWithoutUserNestedInput
   actedSecurityEvents?: Prisma.SecurityEventUpdateManyWithoutActorNestedInput
+  extraProjectsCreated?: Prisma.ExtraProjectUpdateManyWithoutCreatedByNestedInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUpdateManyWithoutCreatedByNestedInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUpdateManyWithoutUserNestedInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -782,6 +878,10 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   securityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutUserNestedInput
   actedSecurityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutActorNestedInput
+  extraProjectsCreated?: Prisma.ExtraProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUncheckedUpdateManyWithoutCreatedByNestedInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutPasswordResetTokensInput = {
@@ -802,6 +902,10 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   securityEvents?: Prisma.SecurityEventCreateNestedManyWithoutUserInput
   actedSecurityEvents?: Prisma.SecurityEventCreateNestedManyWithoutActorInput
+  extraProjectsCreated?: Prisma.ExtraProjectCreateNestedManyWithoutCreatedByInput
+  extraActivitiesCreated?: Prisma.ExtraActivityCreateNestedManyWithoutCreatedByInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentCreateNestedManyWithoutUserInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
@@ -822,6 +926,10 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   securityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutUserInput
   actedSecurityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutActorInput
+  extraProjectsCreated?: Prisma.ExtraProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUncheckedCreateNestedManyWithoutCreatedByInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUncheckedCreateNestedManyWithoutUserInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutPasswordResetTokensInput = {
@@ -858,6 +966,10 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   securityEvents?: Prisma.SecurityEventUpdateManyWithoutUserNestedInput
   actedSecurityEvents?: Prisma.SecurityEventUpdateManyWithoutActorNestedInput
+  extraProjectsCreated?: Prisma.ExtraProjectUpdateManyWithoutCreatedByNestedInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUpdateManyWithoutCreatedByNestedInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUpdateManyWithoutUserNestedInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
@@ -878,6 +990,10 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   securityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutUserNestedInput
   actedSecurityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutActorNestedInput
+  extraProjectsCreated?: Prisma.ExtraProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUncheckedUpdateManyWithoutCreatedByNestedInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutSecurityEventsInput = {
@@ -898,6 +1014,10 @@ export type UserCreateWithoutSecurityEventsInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   actedSecurityEvents?: Prisma.SecurityEventCreateNestedManyWithoutActorInput
+  extraProjectsCreated?: Prisma.ExtraProjectCreateNestedManyWithoutCreatedByInput
+  extraActivitiesCreated?: Prisma.ExtraActivityCreateNestedManyWithoutCreatedByInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentCreateNestedManyWithoutUserInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutSecurityEventsInput = {
@@ -918,6 +1038,10 @@ export type UserUncheckedCreateWithoutSecurityEventsInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   actedSecurityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutActorInput
+  extraProjectsCreated?: Prisma.ExtraProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUncheckedCreateNestedManyWithoutCreatedByInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUncheckedCreateNestedManyWithoutUserInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutSecurityEventsInput = {
@@ -943,6 +1067,10 @@ export type UserCreateWithoutActedSecurityEventsInput = {
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   securityEvents?: Prisma.SecurityEventCreateNestedManyWithoutUserInput
+  extraProjectsCreated?: Prisma.ExtraProjectCreateNestedManyWithoutCreatedByInput
+  extraActivitiesCreated?: Prisma.ExtraActivityCreateNestedManyWithoutCreatedByInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentCreateNestedManyWithoutUserInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutActedSecurityEventsInput = {
@@ -963,6 +1091,10 @@ export type UserUncheckedCreateWithoutActedSecurityEventsInput = {
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   securityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutUserInput
+  extraProjectsCreated?: Prisma.ExtraProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUncheckedCreateNestedManyWithoutCreatedByInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUncheckedCreateNestedManyWithoutUserInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutActedSecurityEventsInput = {
@@ -999,6 +1131,10 @@ export type UserUpdateWithoutSecurityEventsInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   actedSecurityEvents?: Prisma.SecurityEventUpdateManyWithoutActorNestedInput
+  extraProjectsCreated?: Prisma.ExtraProjectUpdateManyWithoutCreatedByNestedInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUpdateManyWithoutCreatedByNestedInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUpdateManyWithoutUserNestedInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSecurityEventsInput = {
@@ -1019,6 +1155,10 @@ export type UserUncheckedUpdateWithoutSecurityEventsInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   actedSecurityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutActorNestedInput
+  extraProjectsCreated?: Prisma.ExtraProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUncheckedUpdateManyWithoutCreatedByNestedInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutActedSecurityEventsInput = {
@@ -1050,6 +1190,10 @@ export type UserUpdateWithoutActedSecurityEventsInput = {
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   securityEvents?: Prisma.SecurityEventUpdateManyWithoutUserNestedInput
+  extraProjectsCreated?: Prisma.ExtraProjectUpdateManyWithoutCreatedByNestedInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUpdateManyWithoutCreatedByNestedInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUpdateManyWithoutUserNestedInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutActedSecurityEventsInput = {
@@ -1070,6 +1214,10 @@ export type UserUncheckedUpdateWithoutActedSecurityEventsInput = {
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   securityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutUserNestedInput
+  extraProjectsCreated?: Prisma.ExtraProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUncheckedUpdateManyWithoutCreatedByNestedInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutMonitoringRecordsInput = {
@@ -1090,6 +1238,10 @@ export type UserCreateWithoutMonitoringRecordsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   securityEvents?: Prisma.SecurityEventCreateNestedManyWithoutUserInput
   actedSecurityEvents?: Prisma.SecurityEventCreateNestedManyWithoutActorInput
+  extraProjectsCreated?: Prisma.ExtraProjectCreateNestedManyWithoutCreatedByInput
+  extraActivitiesCreated?: Prisma.ExtraActivityCreateNestedManyWithoutCreatedByInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentCreateNestedManyWithoutUserInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutMonitoringRecordsInput = {
@@ -1110,6 +1262,10 @@ export type UserUncheckedCreateWithoutMonitoringRecordsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   securityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutUserInput
   actedSecurityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutActorInput
+  extraProjectsCreated?: Prisma.ExtraProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUncheckedCreateNestedManyWithoutCreatedByInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUncheckedCreateNestedManyWithoutUserInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutMonitoringRecordsInput = {
@@ -1146,6 +1302,10 @@ export type UserUpdateWithoutMonitoringRecordsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   securityEvents?: Prisma.SecurityEventUpdateManyWithoutUserNestedInput
   actedSecurityEvents?: Prisma.SecurityEventUpdateManyWithoutActorNestedInput
+  extraProjectsCreated?: Prisma.ExtraProjectUpdateManyWithoutCreatedByNestedInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUpdateManyWithoutCreatedByNestedInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUpdateManyWithoutUserNestedInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMonitoringRecordsInput = {
@@ -1166,6 +1326,458 @@ export type UserUncheckedUpdateWithoutMonitoringRecordsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   securityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutUserNestedInput
   actedSecurityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutActorNestedInput
+  extraProjectsCreated?: Prisma.ExtraProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUncheckedUpdateManyWithoutCreatedByNestedInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserCreateWithoutExtraProjectsCreatedInput = {
+  psdelModule?: $Enums.PsdelModule | null
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area?: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  monitoringRecords?: Prisma.MonitoringRecordCreateNestedManyWithoutCreatedByInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventCreateNestedManyWithoutUserInput
+  actedSecurityEvents?: Prisma.SecurityEventCreateNestedManyWithoutActorInput
+  extraActivitiesCreated?: Prisma.ExtraActivityCreateNestedManyWithoutCreatedByInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentCreateNestedManyWithoutUserInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutExtraProjectsCreatedInput = {
+  psdelModule?: $Enums.PsdelModule | null
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area?: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  monitoringRecords?: Prisma.MonitoringRecordUncheckedCreateNestedManyWithoutCreatedByInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutUserInput
+  actedSecurityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutActorInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUncheckedCreateNestedManyWithoutCreatedByInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUncheckedCreateNestedManyWithoutUserInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutExtraProjectsCreatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutExtraProjectsCreatedInput, Prisma.UserUncheckedCreateWithoutExtraProjectsCreatedInput>
+}
+
+export type UserUpsertWithoutExtraProjectsCreatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutExtraProjectsCreatedInput, Prisma.UserUncheckedUpdateWithoutExtraProjectsCreatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutExtraProjectsCreatedInput, Prisma.UserUncheckedCreateWithoutExtraProjectsCreatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutExtraProjectsCreatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutExtraProjectsCreatedInput, Prisma.UserUncheckedUpdateWithoutExtraProjectsCreatedInput>
+}
+
+export type UserUpdateWithoutExtraProjectsCreatedInput = {
+  psdelModule?: Prisma.NullableEnumPsdelModuleFieldUpdateOperationsInput | $Enums.PsdelModule | null
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  monitoringRecords?: Prisma.MonitoringRecordUpdateManyWithoutCreatedByNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUpdateManyWithoutUserNestedInput
+  actedSecurityEvents?: Prisma.SecurityEventUpdateManyWithoutActorNestedInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUpdateManyWithoutCreatedByNestedInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUpdateManyWithoutUserNestedInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutExtraProjectsCreatedInput = {
+  psdelModule?: Prisma.NullableEnumPsdelModuleFieldUpdateOperationsInput | $Enums.PsdelModule | null
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  monitoringRecords?: Prisma.MonitoringRecordUncheckedUpdateManyWithoutCreatedByNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutUserNestedInput
+  actedSecurityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutActorNestedInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUncheckedUpdateManyWithoutCreatedByNestedInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserCreateWithoutExtraActivitiesCreatedInput = {
+  psdelModule?: $Enums.PsdelModule | null
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area?: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  monitoringRecords?: Prisma.MonitoringRecordCreateNestedManyWithoutCreatedByInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventCreateNestedManyWithoutUserInput
+  actedSecurityEvents?: Prisma.SecurityEventCreateNestedManyWithoutActorInput
+  extraProjectsCreated?: Prisma.ExtraProjectCreateNestedManyWithoutCreatedByInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentCreateNestedManyWithoutUserInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutExtraActivitiesCreatedInput = {
+  psdelModule?: $Enums.PsdelModule | null
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area?: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  monitoringRecords?: Prisma.MonitoringRecordUncheckedCreateNestedManyWithoutCreatedByInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutUserInput
+  actedSecurityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutActorInput
+  extraProjectsCreated?: Prisma.ExtraProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUncheckedCreateNestedManyWithoutUserInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutExtraActivitiesCreatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutExtraActivitiesCreatedInput, Prisma.UserUncheckedCreateWithoutExtraActivitiesCreatedInput>
+}
+
+export type UserUpsertWithoutExtraActivitiesCreatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutExtraActivitiesCreatedInput, Prisma.UserUncheckedUpdateWithoutExtraActivitiesCreatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutExtraActivitiesCreatedInput, Prisma.UserUncheckedCreateWithoutExtraActivitiesCreatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutExtraActivitiesCreatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutExtraActivitiesCreatedInput, Prisma.UserUncheckedUpdateWithoutExtraActivitiesCreatedInput>
+}
+
+export type UserUpdateWithoutExtraActivitiesCreatedInput = {
+  psdelModule?: Prisma.NullableEnumPsdelModuleFieldUpdateOperationsInput | $Enums.PsdelModule | null
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  monitoringRecords?: Prisma.MonitoringRecordUpdateManyWithoutCreatedByNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUpdateManyWithoutUserNestedInput
+  actedSecurityEvents?: Prisma.SecurityEventUpdateManyWithoutActorNestedInput
+  extraProjectsCreated?: Prisma.ExtraProjectUpdateManyWithoutCreatedByNestedInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUpdateManyWithoutUserNestedInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutExtraActivitiesCreatedInput = {
+  psdelModule?: Prisma.NullableEnumPsdelModuleFieldUpdateOperationsInput | $Enums.PsdelModule | null
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  monitoringRecords?: Prisma.MonitoringRecordUncheckedUpdateManyWithoutCreatedByNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutUserNestedInput
+  actedSecurityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutActorNestedInput
+  extraProjectsCreated?: Prisma.ExtraProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUncheckedUpdateManyWithoutUserNestedInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserCreateWithoutExtraAssignmentsInput = {
+  psdelModule?: $Enums.PsdelModule | null
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area?: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  monitoringRecords?: Prisma.MonitoringRecordCreateNestedManyWithoutCreatedByInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventCreateNestedManyWithoutUserInput
+  actedSecurityEvents?: Prisma.SecurityEventCreateNestedManyWithoutActorInput
+  extraProjectsCreated?: Prisma.ExtraProjectCreateNestedManyWithoutCreatedByInput
+  extraActivitiesCreated?: Prisma.ExtraActivityCreateNestedManyWithoutCreatedByInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutExtraAssignmentsInput = {
+  psdelModule?: $Enums.PsdelModule | null
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area?: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  monitoringRecords?: Prisma.MonitoringRecordUncheckedCreateNestedManyWithoutCreatedByInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutUserInput
+  actedSecurityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutActorInput
+  extraProjectsCreated?: Prisma.ExtraProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUncheckedCreateNestedManyWithoutCreatedByInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutExtraAssignmentsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutExtraAssignmentsInput, Prisma.UserUncheckedCreateWithoutExtraAssignmentsInput>
+}
+
+export type UserUpsertWithoutExtraAssignmentsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutExtraAssignmentsInput, Prisma.UserUncheckedUpdateWithoutExtraAssignmentsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutExtraAssignmentsInput, Prisma.UserUncheckedCreateWithoutExtraAssignmentsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutExtraAssignmentsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutExtraAssignmentsInput, Prisma.UserUncheckedUpdateWithoutExtraAssignmentsInput>
+}
+
+export type UserUpdateWithoutExtraAssignmentsInput = {
+  psdelModule?: Prisma.NullableEnumPsdelModuleFieldUpdateOperationsInput | $Enums.PsdelModule | null
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  monitoringRecords?: Prisma.MonitoringRecordUpdateManyWithoutCreatedByNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUpdateManyWithoutUserNestedInput
+  actedSecurityEvents?: Prisma.SecurityEventUpdateManyWithoutActorNestedInput
+  extraProjectsCreated?: Prisma.ExtraProjectUpdateManyWithoutCreatedByNestedInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUpdateManyWithoutCreatedByNestedInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutExtraAssignmentsInput = {
+  psdelModule?: Prisma.NullableEnumPsdelModuleFieldUpdateOperationsInput | $Enums.PsdelModule | null
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  monitoringRecords?: Prisma.MonitoringRecordUncheckedUpdateManyWithoutCreatedByNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutUserNestedInput
+  actedSecurityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutActorNestedInput
+  extraProjectsCreated?: Prisma.ExtraProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUncheckedUpdateManyWithoutCreatedByNestedInput
+  extraParticipationsCreated?: Prisma.ExtraParticipationUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserCreateWithoutExtraParticipationsCreatedInput = {
+  psdelModule?: $Enums.PsdelModule | null
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area?: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  monitoringRecords?: Prisma.MonitoringRecordCreateNestedManyWithoutCreatedByInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventCreateNestedManyWithoutUserInput
+  actedSecurityEvents?: Prisma.SecurityEventCreateNestedManyWithoutActorInput
+  extraProjectsCreated?: Prisma.ExtraProjectCreateNestedManyWithoutCreatedByInput
+  extraActivitiesCreated?: Prisma.ExtraActivityCreateNestedManyWithoutCreatedByInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutExtraParticipationsCreatedInput = {
+  psdelModule?: $Enums.PsdelModule | null
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  area?: $Enums.ProgramArea
+  isActive?: boolean
+  mustChangePassword?: boolean
+  credentialVersion?: number
+  resetVersion?: number
+  passwordChangedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  monitoringRecords?: Prisma.MonitoringRecordUncheckedCreateNestedManyWithoutCreatedByInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  securityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutUserInput
+  actedSecurityEvents?: Prisma.SecurityEventUncheckedCreateNestedManyWithoutActorInput
+  extraProjectsCreated?: Prisma.ExtraProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUncheckedCreateNestedManyWithoutCreatedByInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutExtraParticipationsCreatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutExtraParticipationsCreatedInput, Prisma.UserUncheckedCreateWithoutExtraParticipationsCreatedInput>
+}
+
+export type UserUpsertWithoutExtraParticipationsCreatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutExtraParticipationsCreatedInput, Prisma.UserUncheckedUpdateWithoutExtraParticipationsCreatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutExtraParticipationsCreatedInput, Prisma.UserUncheckedCreateWithoutExtraParticipationsCreatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutExtraParticipationsCreatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutExtraParticipationsCreatedInput, Prisma.UserUncheckedUpdateWithoutExtraParticipationsCreatedInput>
+}
+
+export type UserUpdateWithoutExtraParticipationsCreatedInput = {
+  psdelModule?: Prisma.NullableEnumPsdelModuleFieldUpdateOperationsInput | $Enums.PsdelModule | null
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  monitoringRecords?: Prisma.MonitoringRecordUpdateManyWithoutCreatedByNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUpdateManyWithoutUserNestedInput
+  actedSecurityEvents?: Prisma.SecurityEventUpdateManyWithoutActorNestedInput
+  extraProjectsCreated?: Prisma.ExtraProjectUpdateManyWithoutCreatedByNestedInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUpdateManyWithoutCreatedByNestedInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutExtraParticipationsCreatedInput = {
+  psdelModule?: Prisma.NullableEnumPsdelModuleFieldUpdateOperationsInput | $Enums.PsdelModule | null
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  area?: Prisma.EnumProgramAreaFieldUpdateOperationsInput | $Enums.ProgramArea
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  mustChangePassword?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  credentialVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  resetVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  passwordChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  monitoringRecords?: Prisma.MonitoringRecordUncheckedUpdateManyWithoutCreatedByNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  securityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutUserNestedInput
+  actedSecurityEvents?: Prisma.SecurityEventUncheckedUpdateManyWithoutActorNestedInput
+  extraProjectsCreated?: Prisma.ExtraProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  extraActivitiesCreated?: Prisma.ExtraActivityUncheckedUpdateManyWithoutCreatedByNestedInput
+  extraAssignments?: Prisma.ExtraActivityAssignmentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -1179,6 +1791,10 @@ export type UserCountOutputType = {
   passwordResetTokens: number
   securityEvents: number
   actedSecurityEvents: number
+  extraProjectsCreated: number
+  extraActivitiesCreated: number
+  extraAssignments: number
+  extraParticipationsCreated: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1187,6 +1803,10 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   passwordResetTokens?: boolean | UserCountOutputTypeCountPasswordResetTokensArgs
   securityEvents?: boolean | UserCountOutputTypeCountSecurityEventsArgs
   actedSecurityEvents?: boolean | UserCountOutputTypeCountActedSecurityEventsArgs
+  extraProjectsCreated?: boolean | UserCountOutputTypeCountExtraProjectsCreatedArgs
+  extraActivitiesCreated?: boolean | UserCountOutputTypeCountExtraActivitiesCreatedArgs
+  extraAssignments?: boolean | UserCountOutputTypeCountExtraAssignmentsArgs
+  extraParticipationsCreated?: boolean | UserCountOutputTypeCountExtraParticipationsCreatedArgs
 }
 
 /**
@@ -1234,6 +1854,34 @@ export type UserCountOutputTypeCountActedSecurityEventsArgs<ExtArgs extends runt
   where?: Prisma.SecurityEventWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountExtraProjectsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExtraProjectWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountExtraActivitiesCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExtraActivityWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountExtraAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExtraActivityAssignmentWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountExtraParticipationsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExtraParticipationWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   psdelModule?: boolean
@@ -1254,6 +1902,10 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   passwordResetTokens?: boolean | Prisma.User$passwordResetTokensArgs<ExtArgs>
   securityEvents?: boolean | Prisma.User$securityEventsArgs<ExtArgs>
   actedSecurityEvents?: boolean | Prisma.User$actedSecurityEventsArgs<ExtArgs>
+  extraProjectsCreated?: boolean | Prisma.User$extraProjectsCreatedArgs<ExtArgs>
+  extraActivitiesCreated?: boolean | Prisma.User$extraActivitiesCreatedArgs<ExtArgs>
+  extraAssignments?: boolean | Prisma.User$extraAssignmentsArgs<ExtArgs>
+  extraParticipationsCreated?: boolean | Prisma.User$extraParticipationsCreatedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1312,6 +1964,10 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   passwordResetTokens?: boolean | Prisma.User$passwordResetTokensArgs<ExtArgs>
   securityEvents?: boolean | Prisma.User$securityEventsArgs<ExtArgs>
   actedSecurityEvents?: boolean | Prisma.User$actedSecurityEventsArgs<ExtArgs>
+  extraProjectsCreated?: boolean | Prisma.User$extraProjectsCreatedArgs<ExtArgs>
+  extraActivitiesCreated?: boolean | Prisma.User$extraActivitiesCreatedArgs<ExtArgs>
+  extraAssignments?: boolean | Prisma.User$extraAssignmentsArgs<ExtArgs>
+  extraParticipationsCreated?: boolean | Prisma.User$extraParticipationsCreatedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1325,6 +1981,10 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     passwordResetTokens: Prisma.$PasswordResetTokenPayload<ExtArgs>[]
     securityEvents: Prisma.$SecurityEventPayload<ExtArgs>[]
     actedSecurityEvents: Prisma.$SecurityEventPayload<ExtArgs>[]
+    extraProjectsCreated: Prisma.$ExtraProjectPayload<ExtArgs>[]
+    extraActivitiesCreated: Prisma.$ExtraActivityPayload<ExtArgs>[]
+    extraAssignments: Prisma.$ExtraActivityAssignmentPayload<ExtArgs>[]
+    extraParticipationsCreated: Prisma.$ExtraParticipationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     psdelModule: $Enums.PsdelModule | null
@@ -1739,6 +2399,10 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   passwordResetTokens<T extends Prisma.User$passwordResetTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$passwordResetTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PasswordResetTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   securityEvents<T extends Prisma.User$securityEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$securityEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SecurityEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   actedSecurityEvents<T extends Prisma.User$actedSecurityEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$actedSecurityEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SecurityEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  extraProjectsCreated<T extends Prisma.User$extraProjectsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$extraProjectsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExtraProjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  extraActivitiesCreated<T extends Prisma.User$extraActivitiesCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$extraActivitiesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExtraActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  extraAssignments<T extends Prisma.User$extraAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$extraAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExtraActivityAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  extraParticipationsCreated<T extends Prisma.User$extraParticipationsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$extraParticipationsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExtraParticipationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2291,6 +2955,102 @@ export type User$actedSecurityEventsArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.SecurityEventScalarFieldEnum | Prisma.SecurityEventScalarFieldEnum[]
+}
+
+/**
+ * User.extraProjectsCreated
+ */
+export type User$extraProjectsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExtraProject
+   */
+  select?: Prisma.ExtraProjectSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExtraProject
+   */
+  omit?: Prisma.ExtraProjectOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExtraProjectInclude<ExtArgs> | null
+  where?: Prisma.ExtraProjectWhereInput
+  orderBy?: Prisma.ExtraProjectOrderByWithRelationInput | Prisma.ExtraProjectOrderByWithRelationInput[]
+  cursor?: Prisma.ExtraProjectWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExtraProjectScalarFieldEnum | Prisma.ExtraProjectScalarFieldEnum[]
+}
+
+/**
+ * User.extraActivitiesCreated
+ */
+export type User$extraActivitiesCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExtraActivity
+   */
+  select?: Prisma.ExtraActivitySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExtraActivity
+   */
+  omit?: Prisma.ExtraActivityOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExtraActivityInclude<ExtArgs> | null
+  where?: Prisma.ExtraActivityWhereInput
+  orderBy?: Prisma.ExtraActivityOrderByWithRelationInput | Prisma.ExtraActivityOrderByWithRelationInput[]
+  cursor?: Prisma.ExtraActivityWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExtraActivityScalarFieldEnum | Prisma.ExtraActivityScalarFieldEnum[]
+}
+
+/**
+ * User.extraAssignments
+ */
+export type User$extraAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExtraActivityAssignment
+   */
+  select?: Prisma.ExtraActivityAssignmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExtraActivityAssignment
+   */
+  omit?: Prisma.ExtraActivityAssignmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExtraActivityAssignmentInclude<ExtArgs> | null
+  where?: Prisma.ExtraActivityAssignmentWhereInput
+  orderBy?: Prisma.ExtraActivityAssignmentOrderByWithRelationInput | Prisma.ExtraActivityAssignmentOrderByWithRelationInput[]
+  cursor?: Prisma.ExtraActivityAssignmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExtraActivityAssignmentScalarFieldEnum | Prisma.ExtraActivityAssignmentScalarFieldEnum[]
+}
+
+/**
+ * User.extraParticipationsCreated
+ */
+export type User$extraParticipationsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExtraParticipation
+   */
+  select?: Prisma.ExtraParticipationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExtraParticipation
+   */
+  omit?: Prisma.ExtraParticipationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExtraParticipationInclude<ExtArgs> | null
+  where?: Prisma.ExtraParticipationWhereInput
+  orderBy?: Prisma.ExtraParticipationOrderByWithRelationInput | Prisma.ExtraParticipationOrderByWithRelationInput[]
+  cursor?: Prisma.ExtraParticipationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExtraParticipationScalarFieldEnum | Prisma.ExtraParticipationScalarFieldEnum[]
 }
 
 /**

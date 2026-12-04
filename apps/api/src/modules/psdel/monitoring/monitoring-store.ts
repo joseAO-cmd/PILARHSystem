@@ -1,4 +1,5 @@
 import type { Kind, Values } from "./monitoring-definition.js";
+import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 
 export type StoredRecord = {
   id: string;
@@ -20,6 +21,8 @@ export interface MonitoringTransaction {
   sumAmounts(kind: "rse-project" | "rse-activity", parentId: string, exceptId?: string): Promise<string>;
   save(kind: Kind, values: RecordInput, actorId: string, id?: string): Promise<StoredRecord>;
   audit(actorId: string, action: string, kind: Kind, id: string): Promise<void>;
+  linkExtraActivity(user: AuthenticatedPrincipal, activityId: string, personId: string): Promise<void>;
+  extraReferenceInUse(id: string): Promise<boolean>;
 }
 
 export abstract class MonitoringStore {

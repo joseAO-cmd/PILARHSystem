@@ -247,6 +247,7 @@ export type MonitoringRecordWhereInput = {
   createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   parent?: Prisma.XOR<Prisma.MonitoringRecordNullableScalarRelationFilter, Prisma.MonitoringRecordWhereInput> | null
   children?: Prisma.MonitoringRecordListRelationFilter
+  extraParticipations?: Prisma.ExtraParticipationListRelationFilter
 }
 
 export type MonitoringRecordOrderByWithRelationInput = {
@@ -262,6 +263,7 @@ export type MonitoringRecordOrderByWithRelationInput = {
   createdBy?: Prisma.UserOrderByWithRelationInput
   parent?: Prisma.MonitoringRecordOrderByWithRelationInput
   children?: Prisma.MonitoringRecordOrderByRelationAggregateInput
+  extraParticipations?: Prisma.ExtraParticipationOrderByRelationAggregateInput
 }
 
 export type MonitoringRecordWhereUniqueInput = Prisma.AtLeast<{
@@ -280,6 +282,7 @@ export type MonitoringRecordWhereUniqueInput = Prisma.AtLeast<{
   createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   parent?: Prisma.XOR<Prisma.MonitoringRecordNullableScalarRelationFilter, Prisma.MonitoringRecordWhereInput> | null
   children?: Prisma.MonitoringRecordListRelationFilter
+  extraParticipations?: Prisma.ExtraParticipationListRelationFilter
 }, "id">
 
 export type MonitoringRecordOrderByWithAggregationInput = {
@@ -325,6 +328,7 @@ export type MonitoringRecordCreateInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutMonitoringRecordsInput
   parent?: Prisma.MonitoringRecordCreateNestedOneWithoutChildrenInput
   children?: Prisma.MonitoringRecordCreateNestedManyWithoutParentInput
+  extraParticipations?: Prisma.ExtraParticipationCreateNestedManyWithoutPersonInput
 }
 
 export type MonitoringRecordUncheckedCreateInput = {
@@ -338,6 +342,7 @@ export type MonitoringRecordUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.MonitoringRecordUncheckedCreateNestedManyWithoutParentInput
+  extraParticipations?: Prisma.ExtraParticipationUncheckedCreateNestedManyWithoutPersonInput
 }
 
 export type MonitoringRecordUpdateInput = {
@@ -351,6 +356,7 @@ export type MonitoringRecordUpdateInput = {
   createdBy?: Prisma.UserUpdateOneWithoutMonitoringRecordsNestedInput
   parent?: Prisma.MonitoringRecordUpdateOneWithoutChildrenNestedInput
   children?: Prisma.MonitoringRecordUpdateManyWithoutParentNestedInput
+  extraParticipations?: Prisma.ExtraParticipationUpdateManyWithoutPersonNestedInput
 }
 
 export type MonitoringRecordUncheckedUpdateInput = {
@@ -364,6 +370,7 @@ export type MonitoringRecordUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.MonitoringRecordUncheckedUpdateManyWithoutParentNestedInput
+  extraParticipations?: Prisma.ExtraParticipationUncheckedUpdateManyWithoutPersonNestedInput
 }
 
 export type MonitoringRecordCreateManyInput = {
@@ -455,6 +462,11 @@ export type MonitoringRecordMinOrderByAggregateInput = {
 
 export type MonitoringRecordSumOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+}
+
+export type MonitoringRecordScalarRelationFilter = {
+  is?: Prisma.MonitoringRecordWhereInput
+  isNot?: Prisma.MonitoringRecordWhereInput
 }
 
 export type MonitoringRecordCreateNestedManyWithoutCreatedByInput = {
@@ -557,6 +569,20 @@ export type MonitoringRecordUncheckedUpdateManyWithoutParentNestedInput = {
   deleteMany?: Prisma.MonitoringRecordScalarWhereInput | Prisma.MonitoringRecordScalarWhereInput[]
 }
 
+export type MonitoringRecordCreateNestedOneWithoutExtraParticipationsInput = {
+  create?: Prisma.XOR<Prisma.MonitoringRecordCreateWithoutExtraParticipationsInput, Prisma.MonitoringRecordUncheckedCreateWithoutExtraParticipationsInput>
+  connectOrCreate?: Prisma.MonitoringRecordCreateOrConnectWithoutExtraParticipationsInput
+  connect?: Prisma.MonitoringRecordWhereUniqueInput
+}
+
+export type MonitoringRecordUpdateOneRequiredWithoutExtraParticipationsNestedInput = {
+  create?: Prisma.XOR<Prisma.MonitoringRecordCreateWithoutExtraParticipationsInput, Prisma.MonitoringRecordUncheckedCreateWithoutExtraParticipationsInput>
+  connectOrCreate?: Prisma.MonitoringRecordCreateOrConnectWithoutExtraParticipationsInput
+  upsert?: Prisma.MonitoringRecordUpsertWithoutExtraParticipationsInput
+  connect?: Prisma.MonitoringRecordWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MonitoringRecordUpdateToOneWithWhereWithoutExtraParticipationsInput, Prisma.MonitoringRecordUpdateWithoutExtraParticipationsInput>, Prisma.MonitoringRecordUncheckedUpdateWithoutExtraParticipationsInput>
+}
+
 export type MonitoringRecordCreateWithoutCreatedByInput = {
   id?: string
   kind: string
@@ -567,6 +593,7 @@ export type MonitoringRecordCreateWithoutCreatedByInput = {
   updatedAt?: Date | string
   parent?: Prisma.MonitoringRecordCreateNestedOneWithoutChildrenInput
   children?: Prisma.MonitoringRecordCreateNestedManyWithoutParentInput
+  extraParticipations?: Prisma.ExtraParticipationCreateNestedManyWithoutPersonInput
 }
 
 export type MonitoringRecordUncheckedCreateWithoutCreatedByInput = {
@@ -579,6 +606,7 @@ export type MonitoringRecordUncheckedCreateWithoutCreatedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.MonitoringRecordUncheckedCreateNestedManyWithoutParentInput
+  extraParticipations?: Prisma.ExtraParticipationUncheckedCreateNestedManyWithoutPersonInput
 }
 
 export type MonitoringRecordCreateOrConnectWithoutCreatedByInput = {
@@ -632,6 +660,7 @@ export type MonitoringRecordCreateWithoutChildrenInput = {
   updatedAt?: Date | string
   createdBy?: Prisma.UserCreateNestedOneWithoutMonitoringRecordsInput
   parent?: Prisma.MonitoringRecordCreateNestedOneWithoutChildrenInput
+  extraParticipations?: Prisma.ExtraParticipationCreateNestedManyWithoutPersonInput
 }
 
 export type MonitoringRecordUncheckedCreateWithoutChildrenInput = {
@@ -644,6 +673,7 @@ export type MonitoringRecordUncheckedCreateWithoutChildrenInput = {
   archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  extraParticipations?: Prisma.ExtraParticipationUncheckedCreateNestedManyWithoutPersonInput
 }
 
 export type MonitoringRecordCreateOrConnectWithoutChildrenInput = {
@@ -661,6 +691,7 @@ export type MonitoringRecordCreateWithoutParentInput = {
   updatedAt?: Date | string
   createdBy?: Prisma.UserCreateNestedOneWithoutMonitoringRecordsInput
   children?: Prisma.MonitoringRecordCreateNestedManyWithoutParentInput
+  extraParticipations?: Prisma.ExtraParticipationCreateNestedManyWithoutPersonInput
 }
 
 export type MonitoringRecordUncheckedCreateWithoutParentInput = {
@@ -673,6 +704,7 @@ export type MonitoringRecordUncheckedCreateWithoutParentInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.MonitoringRecordUncheckedCreateNestedManyWithoutParentInput
+  extraParticipations?: Prisma.ExtraParticipationUncheckedCreateNestedManyWithoutPersonInput
 }
 
 export type MonitoringRecordCreateOrConnectWithoutParentInput = {
@@ -706,6 +738,7 @@ export type MonitoringRecordUpdateWithoutChildrenInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneWithoutMonitoringRecordsNestedInput
   parent?: Prisma.MonitoringRecordUpdateOneWithoutChildrenNestedInput
+  extraParticipations?: Prisma.ExtraParticipationUpdateManyWithoutPersonNestedInput
 }
 
 export type MonitoringRecordUncheckedUpdateWithoutChildrenInput = {
@@ -718,6 +751,7 @@ export type MonitoringRecordUncheckedUpdateWithoutChildrenInput = {
   archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  extraParticipations?: Prisma.ExtraParticipationUncheckedUpdateManyWithoutPersonNestedInput
 }
 
 export type MonitoringRecordUpsertWithWhereUniqueWithoutParentInput = {
@@ -734,6 +768,74 @@ export type MonitoringRecordUpdateWithWhereUniqueWithoutParentInput = {
 export type MonitoringRecordUpdateManyWithWhereWithoutParentInput = {
   where: Prisma.MonitoringRecordScalarWhereInput
   data: Prisma.XOR<Prisma.MonitoringRecordUpdateManyMutationInput, Prisma.MonitoringRecordUncheckedUpdateManyWithoutParentInput>
+}
+
+export type MonitoringRecordCreateWithoutExtraParticipationsInput = {
+  id?: string
+  kind: string
+  data: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdBy?: Prisma.UserCreateNestedOneWithoutMonitoringRecordsInput
+  parent?: Prisma.MonitoringRecordCreateNestedOneWithoutChildrenInput
+  children?: Prisma.MonitoringRecordCreateNestedManyWithoutParentInput
+}
+
+export type MonitoringRecordUncheckedCreateWithoutExtraParticipationsInput = {
+  id?: string
+  kind: string
+  data: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdById?: string | null
+  parentId?: string | null
+  amount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  archivedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  children?: Prisma.MonitoringRecordUncheckedCreateNestedManyWithoutParentInput
+}
+
+export type MonitoringRecordCreateOrConnectWithoutExtraParticipationsInput = {
+  where: Prisma.MonitoringRecordWhereUniqueInput
+  create: Prisma.XOR<Prisma.MonitoringRecordCreateWithoutExtraParticipationsInput, Prisma.MonitoringRecordUncheckedCreateWithoutExtraParticipationsInput>
+}
+
+export type MonitoringRecordUpsertWithoutExtraParticipationsInput = {
+  update: Prisma.XOR<Prisma.MonitoringRecordUpdateWithoutExtraParticipationsInput, Prisma.MonitoringRecordUncheckedUpdateWithoutExtraParticipationsInput>
+  create: Prisma.XOR<Prisma.MonitoringRecordCreateWithoutExtraParticipationsInput, Prisma.MonitoringRecordUncheckedCreateWithoutExtraParticipationsInput>
+  where?: Prisma.MonitoringRecordWhereInput
+}
+
+export type MonitoringRecordUpdateToOneWithWhereWithoutExtraParticipationsInput = {
+  where?: Prisma.MonitoringRecordWhereInput
+  data: Prisma.XOR<Prisma.MonitoringRecordUpdateWithoutExtraParticipationsInput, Prisma.MonitoringRecordUncheckedUpdateWithoutExtraParticipationsInput>
+}
+
+export type MonitoringRecordUpdateWithoutExtraParticipationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  data?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.UserUpdateOneWithoutMonitoringRecordsNestedInput
+  parent?: Prisma.MonitoringRecordUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.MonitoringRecordUpdateManyWithoutParentNestedInput
+}
+
+export type MonitoringRecordUncheckedUpdateWithoutExtraParticipationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  data?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  amount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.MonitoringRecordUncheckedUpdateManyWithoutParentNestedInput
 }
 
 export type MonitoringRecordCreateManyCreatedByInput = {
@@ -757,6 +859,7 @@ export type MonitoringRecordUpdateWithoutCreatedByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   parent?: Prisma.MonitoringRecordUpdateOneWithoutChildrenNestedInput
   children?: Prisma.MonitoringRecordUpdateManyWithoutParentNestedInput
+  extraParticipations?: Prisma.ExtraParticipationUpdateManyWithoutPersonNestedInput
 }
 
 export type MonitoringRecordUncheckedUpdateWithoutCreatedByInput = {
@@ -769,6 +872,7 @@ export type MonitoringRecordUncheckedUpdateWithoutCreatedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.MonitoringRecordUncheckedUpdateManyWithoutParentNestedInput
+  extraParticipations?: Prisma.ExtraParticipationUncheckedUpdateManyWithoutPersonNestedInput
 }
 
 export type MonitoringRecordUncheckedUpdateManyWithoutCreatedByInput = {
@@ -803,6 +907,7 @@ export type MonitoringRecordUpdateWithoutParentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneWithoutMonitoringRecordsNestedInput
   children?: Prisma.MonitoringRecordUpdateManyWithoutParentNestedInput
+  extraParticipations?: Prisma.ExtraParticipationUpdateManyWithoutPersonNestedInput
 }
 
 export type MonitoringRecordUncheckedUpdateWithoutParentInput = {
@@ -815,6 +920,7 @@ export type MonitoringRecordUncheckedUpdateWithoutParentInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.MonitoringRecordUncheckedUpdateManyWithoutParentNestedInput
+  extraParticipations?: Prisma.ExtraParticipationUncheckedUpdateManyWithoutPersonNestedInput
 }
 
 export type MonitoringRecordUncheckedUpdateManyWithoutParentInput = {
@@ -835,10 +941,12 @@ export type MonitoringRecordUncheckedUpdateManyWithoutParentInput = {
 
 export type MonitoringRecordCountOutputType = {
   children: number
+  extraParticipations: number
 }
 
 export type MonitoringRecordCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   children?: boolean | MonitoringRecordCountOutputTypeCountChildrenArgs
+  extraParticipations?: boolean | MonitoringRecordCountOutputTypeCountExtraParticipationsArgs
 }
 
 /**
@@ -858,6 +966,13 @@ export type MonitoringRecordCountOutputTypeCountChildrenArgs<ExtArgs extends run
   where?: Prisma.MonitoringRecordWhereInput
 }
 
+/**
+ * MonitoringRecordCountOutputType without action
+ */
+export type MonitoringRecordCountOutputTypeCountExtraParticipationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExtraParticipationWhereInput
+}
+
 
 export type MonitoringRecordSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -872,6 +987,7 @@ export type MonitoringRecordSelect<ExtArgs extends runtime.Types.Extensions.Inte
   createdBy?: boolean | Prisma.MonitoringRecord$createdByArgs<ExtArgs>
   parent?: boolean | Prisma.MonitoringRecord$parentArgs<ExtArgs>
   children?: boolean | Prisma.MonitoringRecord$childrenArgs<ExtArgs>
+  extraParticipations?: boolean | Prisma.MonitoringRecord$extraParticipationsArgs<ExtArgs>
   _count?: boolean | Prisma.MonitoringRecordCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["monitoringRecord"]>
 
@@ -920,6 +1036,7 @@ export type MonitoringRecordInclude<ExtArgs extends runtime.Types.Extensions.Int
   createdBy?: boolean | Prisma.MonitoringRecord$createdByArgs<ExtArgs>
   parent?: boolean | Prisma.MonitoringRecord$parentArgs<ExtArgs>
   children?: boolean | Prisma.MonitoringRecord$childrenArgs<ExtArgs>
+  extraParticipations?: boolean | Prisma.MonitoringRecord$extraParticipationsArgs<ExtArgs>
   _count?: boolean | Prisma.MonitoringRecordCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MonitoringRecordIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -937,6 +1054,7 @@ export type $MonitoringRecordPayload<ExtArgs extends runtime.Types.Extensions.In
     createdBy: Prisma.$UserPayload<ExtArgs> | null
     parent: Prisma.$MonitoringRecordPayload<ExtArgs> | null
     children: Prisma.$MonitoringRecordPayload<ExtArgs>[]
+    extraParticipations: Prisma.$ExtraParticipationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1345,6 +1463,7 @@ export interface Prisma__MonitoringRecordClient<T, Null = never, ExtArgs extends
   createdBy<T extends Prisma.MonitoringRecord$createdByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MonitoringRecord$createdByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   parent<T extends Prisma.MonitoringRecord$parentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MonitoringRecord$parentArgs<ExtArgs>>): Prisma.Prisma__MonitoringRecordClient<runtime.Types.Result.GetResult<Prisma.$MonitoringRecordPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   children<T extends Prisma.MonitoringRecord$childrenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MonitoringRecord$childrenArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MonitoringRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  extraParticipations<T extends Prisma.MonitoringRecord$extraParticipationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MonitoringRecord$extraParticipationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExtraParticipationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1843,6 +1962,30 @@ export type MonitoringRecord$childrenArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.MonitoringRecordScalarFieldEnum | Prisma.MonitoringRecordScalarFieldEnum[]
+}
+
+/**
+ * MonitoringRecord.extraParticipations
+ */
+export type MonitoringRecord$extraParticipationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ExtraParticipation
+   */
+  select?: Prisma.ExtraParticipationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ExtraParticipation
+   */
+  omit?: Prisma.ExtraParticipationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExtraParticipationInclude<ExtArgs> | null
+  where?: Prisma.ExtraParticipationWhereInput
+  orderBy?: Prisma.ExtraParticipationOrderByWithRelationInput | Prisma.ExtraParticipationOrderByWithRelationInput[]
+  cursor?: Prisma.ExtraParticipationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExtraParticipationScalarFieldEnum | Prisma.ExtraParticipationScalarFieldEnum[]
 }
 
 /**

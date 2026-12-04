@@ -66,3 +66,19 @@ export const PsdelModule = {
 } as const
 
 export type PsdelModule = (typeof PsdelModule)[keyof typeof PsdelModule]
+
+
+export const ExtraProjectStatus = {
+  active: 'active',
+  closed: 'closed'
+} as const
+
+export type ExtraProjectStatus = (typeof ExtraProjectStatus)[keyof typeof ExtraProjectStatus]
+
+
+export const ExtraActivityStatus = {
+  draft: 'draft',
+  active: 'active'
+} as const
+
+export type ExtraActivityStatus = (typeof ExtraActivityStatus)[keyof typeof ExtraActivityStatus]

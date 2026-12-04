@@ -666,7 +666,7 @@ export type ActivityScalarWhereWithAggregatesInput = {
 
 export type ActivityCreateInput = {
   id?: string
-  activityCode: string
+  activityCode?: string
   activityDate: Date | string
   startTime?: string | null
   endTime?: string | null
@@ -709,7 +709,7 @@ export type ActivityCreateInput = {
 export type ActivityUncheckedCreateInput = {
   id?: string
   area: $Enums.ProgramArea
-  activityCode: string
+  activityCode?: string
   projectId: string
   activityDate: Date | string
   startTime?: string | null
@@ -837,7 +837,7 @@ export type ActivityUncheckedUpdateInput = {
 export type ActivityCreateManyInput = {
   id?: string
   area: $Enums.ProgramArea
-  activityCode: string
+  activityCode?: string
   projectId: string
   activityDate: Date | string
   startTime?: string | null
@@ -1428,7 +1428,7 @@ export type ActivityUpdateOneRequiredWithoutEvidencesNestedInput = {
 
 export type ActivityCreateWithoutCreatedByInput = {
   id?: string
-  activityCode: string
+  activityCode?: string
   activityDate: Date | string
   startTime?: string | null
   endTime?: string | null
@@ -1469,7 +1469,7 @@ export type ActivityCreateWithoutCreatedByInput = {
 
 export type ActivityUncheckedCreateWithoutCreatedByInput = {
   id?: string
-  activityCode: string
+  activityCode?: string
   projectId: string
   activityDate: Date | string
   startTime?: string | null
@@ -1520,7 +1520,7 @@ export type ActivityCreateManyCreatedByInputEnvelope = {
 
 export type ActivityCreateWithoutUpdatedByInput = {
   id?: string
-  activityCode: string
+  activityCode?: string
   activityDate: Date | string
   startTime?: string | null
   endTime?: string | null
@@ -1561,7 +1561,7 @@ export type ActivityCreateWithoutUpdatedByInput = {
 
 export type ActivityUncheckedCreateWithoutUpdatedByInput = {
   id?: string
-  activityCode: string
+  activityCode?: string
   projectId: string
   activityDate: Date | string
   startTime?: string | null
@@ -1686,7 +1686,7 @@ export type ActivityUpdateManyWithWhereWithoutUpdatedByInput = {
 
 export type ActivityCreateWithoutProjectInput = {
   id?: string
-  activityCode: string
+  activityCode?: string
   activityDate: Date | string
   startTime?: string | null
   endTime?: string | null
@@ -1727,7 +1727,7 @@ export type ActivityCreateWithoutProjectInput = {
 
 export type ActivityUncheckedCreateWithoutProjectInput = {
   id?: string
-  activityCode: string
+  activityCode?: string
   activityDate: Date | string
   startTime?: string | null
   endTime?: string | null
@@ -1794,7 +1794,7 @@ export type ActivityUpdateManyWithWhereWithoutProjectInput = {
 
 export type ActivityCreateWithoutTypeInput = {
   id?: string
-  activityCode: string
+  activityCode?: string
   activityDate: Date | string
   startTime?: string | null
   endTime?: string | null
@@ -1835,7 +1835,7 @@ export type ActivityCreateWithoutTypeInput = {
 
 export type ActivityUncheckedCreateWithoutTypeInput = {
   id?: string
-  activityCode: string
+  activityCode?: string
   projectId: string
   activityDate: Date | string
   startTime?: string | null
@@ -1886,7 +1886,7 @@ export type ActivityCreateManyTypeInputEnvelope = {
 
 export type ActivityCreateWithoutModalityInput = {
   id?: string
-  activityCode: string
+  activityCode?: string
   activityDate: Date | string
   startTime?: string | null
   endTime?: string | null
@@ -1927,7 +1927,7 @@ export type ActivityCreateWithoutModalityInput = {
 
 export type ActivityUncheckedCreateWithoutModalityInput = {
   id?: string
-  activityCode: string
+  activityCode?: string
   projectId: string
   activityDate: Date | string
   startTime?: string | null
@@ -2010,7 +2010,7 @@ export type ActivityUpdateManyWithWhereWithoutModalityInput = {
 
 export type ActivityCreateWithoutAssignmentsInput = {
   id?: string
-  activityCode: string
+  activityCode?: string
   activityDate: Date | string
   startTime?: string | null
   endTime?: string | null
@@ -2052,7 +2052,7 @@ export type ActivityCreateWithoutAssignmentsInput = {
 export type ActivityUncheckedCreateWithoutAssignmentsInput = {
   id?: string
   area: $Enums.ProgramArea
-  activityCode: string
+  activityCode?: string
   projectId: string
   activityDate: Date | string
   startTime?: string | null
@@ -2192,7 +2192,7 @@ export type ActivityUncheckedUpdateWithoutAssignmentsInput = {
 
 export type ActivityCreateWithoutParticipationsInput = {
   id?: string
-  activityCode: string
+  activityCode?: string
   activityDate: Date | string
   startTime?: string | null
   endTime?: string | null
@@ -2234,7 +2234,7 @@ export type ActivityCreateWithoutParticipationsInput = {
 export type ActivityUncheckedCreateWithoutParticipationsInput = {
   id?: string
   area: $Enums.ProgramArea
-  activityCode: string
+  activityCode?: string
   projectId: string
   activityDate: Date | string
   startTime?: string | null
@@ -2374,7 +2374,7 @@ export type ActivityUncheckedUpdateWithoutParticipationsInput = {
 
 export type ActivityCreateWithoutRosterGroupInput = {
   id?: string
-  activityCode: string
+  activityCode?: string
   activityDate: Date | string
   startTime?: string | null
   endTime?: string | null
@@ -2415,7 +2415,7 @@ export type ActivityCreateWithoutRosterGroupInput = {
 
 export type ActivityUncheckedCreateWithoutRosterGroupInput = {
   id?: string
-  activityCode: string
+  activityCode?: string
   projectId: string
   activityDate: Date | string
   startTime?: string | null
@@ -2482,7 +2482,7 @@ export type ActivityUpdateManyWithWhereWithoutRosterGroupInput = {
 
 export type ActivityCreateWithoutActivityIndicatorsInput = {
   id?: string
-  activityCode: string
+  activityCode?: string
   activityDate: Date | string
   startTime?: string | null
   endTime?: string | null
@@ -2524,7 +2524,7 @@ export type ActivityCreateWithoutActivityIndicatorsInput = {
 export type ActivityUncheckedCreateWithoutActivityIndicatorsInput = {
   id?: string
   area: $Enums.ProgramArea
-  activityCode: string
+  activityCode?: string
   projectId: string
   activityDate: Date | string
   startTime?: string | null
@@ -2664,7 +2664,7 @@ export type ActivityUncheckedUpdateWithoutActivityIndicatorsInput = {
 
 export type ActivityCreateWithoutEvidencesInput = {
   id?: string
-  activityCode: string
+  activityCode?: string
   activityDate: Date | string
   startTime?: string | null
   endTime?: string | null
@@ -2706,7 +2706,7 @@ export type ActivityCreateWithoutEvidencesInput = {
 export type ActivityUncheckedCreateWithoutEvidencesInput = {
   id?: string
   area: $Enums.ProgramArea
-  activityCode: string
+  activityCode?: string
   projectId: string
   activityDate: Date | string
   startTime?: string | null
@@ -2846,7 +2846,7 @@ export type ActivityUncheckedUpdateWithoutEvidencesInput = {
 
 export type ActivityCreateManyCreatedByInput = {
   id?: string
-  activityCode: string
+  activityCode?: string
   projectId: string
   activityDate: Date | string
   startTime?: string | null
@@ -2883,7 +2883,7 @@ export type ActivityCreateManyCreatedByInput = {
 
 export type ActivityCreateManyUpdatedByInput = {
   id?: string
-  activityCode: string
+  activityCode?: string
   projectId: string
   activityDate: Date | string
   startTime?: string | null
@@ -3158,7 +3158,7 @@ export type ActivityUncheckedUpdateManyWithoutUpdatedByInput = {
 
 export type ActivityCreateManyProjectInput = {
   id?: string
-  activityCode: string
+  activityCode?: string
   activityDate: Date | string
   startTime?: string | null
   endTime?: string | null
@@ -3314,7 +3314,7 @@ export type ActivityUncheckedUpdateManyWithoutProjectInput = {
 
 export type ActivityCreateManyTypeInput = {
   id?: string
-  activityCode: string
+  activityCode?: string
   projectId: string
   activityDate: Date | string
   startTime?: string | null
@@ -3351,7 +3351,7 @@ export type ActivityCreateManyTypeInput = {
 
 export type ActivityCreateManyModalityInput = {
   id?: string
-  activityCode: string
+  activityCode?: string
   projectId: string
   activityDate: Date | string
   startTime?: string | null
@@ -3626,7 +3626,7 @@ export type ActivityUncheckedUpdateManyWithoutModalityInput = {
 
 export type ActivityCreateManyRosterGroupInput = {
   id?: string
-  activityCode: string
+  activityCode?: string
   projectId: string
   activityDate: Date | string
   startTime?: string | null

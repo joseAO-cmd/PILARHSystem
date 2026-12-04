@@ -558,6 +558,40 @@ export type DecimalWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedDecimalFilter<$PrismaModel>
 }
 
+export type EnumExtraProjectStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExtraProjectStatus | Prisma.EnumExtraProjectStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ExtraProjectStatus[] | Prisma.ListEnumExtraProjectStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ExtraProjectStatus[] | Prisma.ListEnumExtraProjectStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumExtraProjectStatusFilter<$PrismaModel> | $Enums.ExtraProjectStatus
+}
+
+export type EnumExtraProjectStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExtraProjectStatus | Prisma.EnumExtraProjectStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ExtraProjectStatus[] | Prisma.ListEnumExtraProjectStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ExtraProjectStatus[] | Prisma.ListEnumExtraProjectStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumExtraProjectStatusWithAggregatesFilter<$PrismaModel> | $Enums.ExtraProjectStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumExtraProjectStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumExtraProjectStatusFilter<$PrismaModel>
+}
+
+export type EnumExtraActivityStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExtraActivityStatus | Prisma.EnumExtraActivityStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ExtraActivityStatus[] | Prisma.ListEnumExtraActivityStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ExtraActivityStatus[] | Prisma.ListEnumExtraActivityStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumExtraActivityStatusFilter<$PrismaModel> | $Enums.ExtraActivityStatus
+}
+
+export type EnumExtraActivityStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExtraActivityStatus | Prisma.EnumExtraActivityStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ExtraActivityStatus[] | Prisma.ListEnumExtraActivityStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ExtraActivityStatus[] | Prisma.ListEnumExtraActivityStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumExtraActivityStatusWithAggregatesFilter<$PrismaModel> | $Enums.ExtraActivityStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumExtraActivityStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumExtraActivityStatusFilter<$PrismaModel>
+}
+
 export type NestedEnumPsdelModuleNullableFilter<$PrismaModel = never> = {
   equals?: $Enums.PsdelModule | Prisma.EnumPsdelModuleFieldRefInput<$PrismaModel> | null
   in?: $Enums.PsdelModule[] | Prisma.ListEnumPsdelModuleFieldRefInput<$PrismaModel> | null
@@ -1055,6 +1089,40 @@ export type NestedDecimalWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedDecimalFilter<$PrismaModel>
   _min?: Prisma.NestedDecimalFilter<$PrismaModel>
   _max?: Prisma.NestedDecimalFilter<$PrismaModel>
+}
+
+export type NestedEnumExtraProjectStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExtraProjectStatus | Prisma.EnumExtraProjectStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ExtraProjectStatus[] | Prisma.ListEnumExtraProjectStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ExtraProjectStatus[] | Prisma.ListEnumExtraProjectStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumExtraProjectStatusFilter<$PrismaModel> | $Enums.ExtraProjectStatus
+}
+
+export type NestedEnumExtraProjectStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExtraProjectStatus | Prisma.EnumExtraProjectStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ExtraProjectStatus[] | Prisma.ListEnumExtraProjectStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ExtraProjectStatus[] | Prisma.ListEnumExtraProjectStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumExtraProjectStatusWithAggregatesFilter<$PrismaModel> | $Enums.ExtraProjectStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumExtraProjectStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumExtraProjectStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumExtraActivityStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExtraActivityStatus | Prisma.EnumExtraActivityStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ExtraActivityStatus[] | Prisma.ListEnumExtraActivityStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ExtraActivityStatus[] | Prisma.ListEnumExtraActivityStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumExtraActivityStatusFilter<$PrismaModel> | $Enums.ExtraActivityStatus
+}
+
+export type NestedEnumExtraActivityStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExtraActivityStatus | Prisma.EnumExtraActivityStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ExtraActivityStatus[] | Prisma.ListEnumExtraActivityStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ExtraActivityStatus[] | Prisma.ListEnumExtraActivityStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumExtraActivityStatusWithAggregatesFilter<$PrismaModel> | $Enums.ExtraActivityStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumExtraActivityStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumExtraActivityStatusFilter<$PrismaModel>
 }
 
 

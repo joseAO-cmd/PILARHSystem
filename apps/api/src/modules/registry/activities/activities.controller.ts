@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from "@nestjs/common";
 import { CurrentUser, GeneralAdminAccess } from "../../auth/auth.decorators.js";
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { ActivityStatus, ParticipationStatus } from "../../../generated/prisma/client.js";
@@ -44,6 +44,12 @@ export class ActivitiesController {
   @Patch(":id/status")
   setStatus(@CurrentUser() principal: AuthenticatedPrincipal, @Param("id", ParseUUIDPipe) id: string, @Body() body: ActivityStateDto) {
     return this.activities.setStatus(principal, id, body.status as ActivityStatus);
+  }
+
+  @Delete(":id")
+  @HttpCode(204)
+  remove(@CurrentUser() principal: AuthenticatedPrincipal, @Param("id", ParseUUIDPipe) id: string) {
+    return this.activities.remove(principal, id);
   }
 
   @GeneralAdminAccess("CADE")

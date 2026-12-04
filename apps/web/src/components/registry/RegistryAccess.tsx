@@ -6,7 +6,7 @@ import { useAuthSession } from "@/components/layout/AuthSessionProvider";
 import { Notice } from "@/components/ui/Notice";
 import { psdelHome } from "@/lib/auth-api";
 
-export function useRegistryAccess(adminOnly = false) {
+export function useRegistryAccess(adminOnly = false, area: "CADE" | "PSDEL" = "CADE") {
   const router = useRouter();
   const pathname = usePathname();
   const session = useAuthSession();
@@ -18,14 +18,20 @@ export function useRegistryAccess(adminOnly = false) {
       router.replace(`/cambiar-contrasena?next=${encodeURIComponent(pathname)}`);
       return;
     }
-    if (status === "authenticated" && user?.area === "PSDEL") {
+    if (status === "authenticated" && area === "CADE" && user?.area === "PSDEL") {
       router.replace(psdelHome(user));
       return;
     }
-    if (status === "authenticated" && adminOnly && user?.role !== "administrador") router.replace("/acceso-denegado");
-  }, [adminOnly, pathname, router, status, user]);
+    if (status === "authenticated" && (adminOnly && user?.role !== "administrador" ||
+        area === "PSDEL" && (user?.area !== "PSDEL" || user.role === "administrador_general" || user.role === "user" && !user.psdelModule))) {
+      router.replace("/acceso-denegado");
+    }
+  }, [adminOnly, area, pathname, router, status, user]);
 
-  if (status === "authenticated" && user?.area === "PSDEL") return { ...session, status: "checking" as const, user: null };
+  if (status === "authenticated" && (user?.area !== area ||
+      area === "PSDEL" && (user.role === "administrador_general" || user.role === "user" && !user.psdelModule))) {
+    return { ...session, status: "checking" as const, user: null };
+  }
   return session;
 }
 

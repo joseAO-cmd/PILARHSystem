@@ -1,5 +1,7 @@
 # MonitoreoPILARH en Windows Server
 
+Para usar HTTP en `192.168.0.12:8100` con arranque automático y PostgreSQL local, consulta [Despliegue HTTP directo en la LAN](DESPLIEGUE-LAN-HTTP.md).
+
 El acceso LAN será **https://192.168.0.12:8200**. Caddy termina TLS y enruta la web a `127.0.0.1:8100` y `/api/*` a `127.0.0.1:8101`. PostgreSQL 18 escucha en loopback, puerto predeterminado `5432`, con bases y roles independientes para CADE y PSDEL. El correo de recuperación utiliza el mismo origen HTTPS. PostgreSQL arranca como servicio de Windows y la API, la web y el proxy arrancan con el Programador de tareas, incluso sin iniciar sesión.
 
 ## 1. Preparar servidor y archivos

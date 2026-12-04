@@ -4,6 +4,13 @@ import { PsdelDatabaseModule } from "../../infrastructure/database/prisma.module
 import { MonitoringController } from "./monitoring/monitoring.controller.js";
 import { MonitoringStore } from "./monitoring/monitoring-store.js";
 import { MonitoringService } from "./monitoring/monitoring.service.js";
+import { ExtrasController } from "./extras/extras.controller.js";
+import { ExtraProjectsService } from "./extras/extra-projects.service.js";
+import { ExtraActivitiesService } from "./extras/extra-activities.service.js";
 
-@Module({ imports: [PsdelDatabaseModule], controllers: [MonitoringController], providers: [MonitoringService, { provide: MonitoringStore, useClass: PrismaMonitoringStore }] })
+@Module({
+  imports: [PsdelDatabaseModule],
+  controllers: [MonitoringController, ExtrasController],
+  providers: [MonitoringService, ExtraProjectsService, ExtraActivitiesService, { provide: MonitoringStore, useClass: PrismaMonitoringStore }],
+})
 export class PsdelModule {}

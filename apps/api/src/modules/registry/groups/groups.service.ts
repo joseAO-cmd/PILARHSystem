@@ -5,7 +5,7 @@ import type { SpreadsheetUpload } from "../../../infrastructure/files/spreadshee
 import type { AuthenticatedPrincipal } from "../../auth/auth.types.js";
 import { RecordAccessPolicy } from "../../auth/record-access.policy.js";
 import { AuditLogService } from "../common/audit-log.service.js";
-import { opaqueCode, personAccessWhere } from "../common/access-filters.js";
+import { personAccessWhere } from "../common/access-filters.js";
 import { groupMemberWhere } from "../common/group-member-filter.js";
 import type { GroupMembershipWriteDto, GroupOpinionWriteDto, GroupWriteDto, RegistryListQueryDto } from "../registry.dto.js";
 import { readGroupPeople } from "./group-person-import.js";
@@ -213,7 +213,7 @@ export class GroupsService {
         }
         const created = await tx.person.createManyAndReturn({
           data: people.map(({ firstNames, lastNames, nationalId }) => ({
-            area, createdById: principal.id, personCode: opaqueCode("P"), firstNames, lastNames, nationalId,
+            area, createdById: principal.id, firstNames, lastNames, nationalId,
             organization: group.name, department: group.department, municipality: group.municipality,
             village: group.village, hamlet: group.hamlet, community: group.community,
             observations: "persona nueva, agregadas bajo documento",

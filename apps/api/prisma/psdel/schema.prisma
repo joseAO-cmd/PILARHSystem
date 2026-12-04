@@ -69,6 +69,10 @@ model User {
   securityEvents     SecurityEvent[]        @relation("PsdelSecurityUser")
   actedSecurityEvents SecurityEvent[]       @relation("PsdelSecurityActor")
 
+  extraProjectsCreated ExtraProject[]
+  extraActivitiesCreated ExtraActivity[]
+  extraAssignments ExtraActivityAssignment[]
+  extraParticipationsCreated ExtraParticipation[]
   @@map("users")
 }
 
@@ -432,7 +436,118 @@ model MonitoringRecord {
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
+  extraParticipations ExtraParticipation[]
   @@index([kind, archivedAt])
   @@index([parentId, archivedAt])
   @@map("monitoring_records")
+}
+
+enum ExtraProjectStatus {
+  active
+  closed
+}
+
+enum ExtraActivityStatus {
+  draft
+  active
+}
+
+model ExtraProject {
+  id                       String        @id @default(uuid()) @db.Uuid
+  name                     String        @db.VarChar(255)
+  code                     String?       @unique       @db.VarChar(80)
+  implementingOrganization String        @map("implementing_organization") @db.VarChar(255)
+  donor                    String?       @db.VarChar(255)
+  startDate                DateTime      @map("start_date") @db.Date
+  endDate                  DateTime?     @map("end_date") @db.Date
+  generalObjective         String?       @map("general_objective") @db.Text
+  targetPopulation         String?       @map("target_population") @db.Text
+  geographicCoverage       String?       @map("geographic_coverage") @db.Text
+  monitoringLead           String?       @map("monitoring_lead") @db.VarChar(255)
+  status                   ExtraProjectStatus @default(active)
+  closedAt                 DateTime?     @map("closed_at") @db.Timestamptz(3)
+  createdById              String        @map("created_by_id") @db.Uuid
+  createdAt                DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdBy                User          @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  activities               ExtraActivity[]
+  @@index([status, startDate])
+  @@map("extra_projects")
+}
+
+model ExtraActivity {
+  id                      String               @id @default(uuid()) @db.Uuid
+  activityCode            String               @unique @default(dbgenerated("('ACT-EX-'::text || nextval('psdel_extra_activity_code_seq'::regclass))")) @map("activity_code") @db.VarChar(40)
+  projectId               String               @map("project_id") @db.Uuid
+  activityDate            DateTime             @map("activity_date") @db.Date
+  startTime               String?              @map("start_time") @db.VarChar(5)
+  endTime                 String?              @map("end_time") @db.VarChar(5)
+  leadTechnician          String               @map("lead_technician") @db.VarChar(255)
+  fieldTechnicians        String[]             @default([]) @map("field_technicians")
+  typeCatalogId           String?              @map("type_catalog_id") @db.Uuid
+  component               String?              @db.VarChar(255)
+  result                  String?              @db.VarChar(255)
+  operationalPlanActivity String?              @map("operational_plan_activity") @db.VarChar(255)
+  thematicArea            String?              @map("thematic_area") @db.VarChar(255)
+  topic                   String?              @db.VarChar(255)
+  subtopic                String?              @db.VarChar(255)
+  modalityCatalogId       String?              @map("modality_catalog_id") @db.Uuid
+  methodology             String?              @db.VarChar(255)
+  department              String?              @db.VarChar(120)
+  municipality            String?              @db.VarChar(120)
+  village                 String?              @db.VarChar(120)
+  hamlet                  String?              @db.VarChar(120)
+  community               String?              @db.VarChar(120)
+  microbasin              String?              @db.VarChar(120)
+  latitude                Decimal?             @db.Decimal(9, 6)
+  longitude               Decimal?             @db.Decimal(9, 6)
+  objective               String?              @db.Text
+  description             String?              @db.Text
+  observations            String?              @db.Text
+  recordingResponsible    String              @map("recording_responsible") @db.VarChar(255)
+  status                  ExtraActivityStatus       @default(draft)
+  createdById             String               @map("created_by_id") @db.Uuid
+  createdAt               DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  project                 ExtraProject         @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  createdBy               User                 @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  assignments             ExtraActivityAssignment[]
+  participations          ExtraParticipation[]
+  rosterGroupId           String              @map("roster_group_id") @db.Uuid
+  indicatorIds String[] @default([]) @map("indicator_ids") @db.Uuid
+
+  @@index([projectId, activityDate])
+  @@index([createdById, activityDate])
+  @@map("extra_activities")
+}
+
+model ExtraActivityAssignment {
+  activityId String @map("activity_id") @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  activity ExtraActivity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@id([activityId, userId])
+  @@index([userId])
+  @@map("extra_activity_assignments")
+}
+
+model ExtraParticipation {
+  id String @id @default(uuid()) @db.Uuid
+  activityId String @map("activity_id") @db.Uuid
+  personId String @map("person_id") @db.Uuid
+  participationDate DateTime @map("participation_date") @db.Date
+  attended Boolean @default(true)
+  signatureRecorded Boolean @default(false) @map("signature_recorded")
+  duplicateReason String? @map("duplicate_reason") @db.VarChar(500)
+  cancelledAt DateTime? @map("cancelled_at") @db.Timestamptz(3)
+  organization String? @db.VarChar(255)
+  jobRole String? @map("job_role") @db.VarChar(255)
+  observations String? @db.Text
+  createdById String @map("created_by_id") @db.Uuid
+  activity ExtraActivity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  person MonitoringRecord @relation(fields: [personId], references: [id], onDelete: Restrict)
+  createdBy User @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  @@index([activityId, cancelledAt])
+  @@index([personId, cancelledAt])
+  @@map("extra_participations")
 }

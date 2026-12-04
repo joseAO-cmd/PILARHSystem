@@ -16,6 +16,7 @@ export type CatalogItem = { id: string; area: "CADE" | "PSDEL"; type: CatalogTyp
 export type CatalogType = "activity_type" | "sex" | "modality" | "age_range" | "evidence_type" | "evidence_status";
 export type PersonRow = { registrationType?: "new" | "old"; id: string; personCode: string; firstNames: string; lastNames: string; nationalId: string | null; organization: string | null; status: "active" | "inactive"; createdById: string; assignments: { userId: string }[]; createdAt: string; birthDate?: string | null; importedMembership?: { id: string } | null; sex?: { name: string } | null; _count?: { participations: number }; indicatorNames?: string[] };
 export type Person = PersonRow & {
+  extraOrganizationId?: string | null;
   area: "CADE" | "PSDEL"; sexCatalogId: string | null; sex: { name: string } | null; birthDate: string | null;
   ethnicGroup: string | null; disability: string | null; phone: string | null; email: string | null;
   department: string | null; municipality: string | null; village: string | null; hamlet: string | null;
@@ -67,7 +68,7 @@ export type RosterGroupOption = { id: string; recordId: string; organizationType
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8101/api";
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+async function registryRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
   const isMultipart = typeof FormData !== "undefined" && options.body instanceof FormData;
   const url = `${API_BASE_URL}${path}`;
   if (!options.method || options.method.toUpperCase() === "GET") {
@@ -105,7 +106,9 @@ function bodyJson(data: Record<string, unknown>) {
   return JSON.stringify(compact);
 }
 
-export const registryApi = {
+function makeRegistryApi(prefix = "") {
+  const request = <T>(path: string, options?: RequestInit) => registryRequest<T>(prefix + path, options);
+  return {
   projects: (search = "", status: "all" | "active" | "inactive" = "all", page = 1) => request<PageResult<Project>>(`/projects${queryString({ search, status, page: String(page) })}`),
   projectOptions: () => request<Array<Pick<Project, "id" | "name" | "code">>>("/projects/options"),
   project: (id: string) => request<Project>(`/projects/${id}`),
@@ -122,7 +125,7 @@ export const registryApi = {
   person: (id: string) => request<Person>(`/people/${id}`),
   createPerson: (data: Record<string, unknown>) => request<Person>("/people", { method: "POST", body: bodyJson(data) }),
   updatePerson: (id: string, data: Record<string, unknown>) => request<Person>(`/people/${id}`, { method: "PATCH", body: bodyJson(data) }),
-  setPersonStatus: (id: string, status: "active" | "inactive") => request<Person>(`/people/${id}/status`, { method: "POST", body: JSON.stringify({ status }) }),
+  removePerson: (id: string) => request<void>(`/people/${id}`, { method: "DELETE" }),
   reportFilterOptions: () => request<{ communities: string[]; technicians: string[]; organizations: string[] }>("/reports/filter-options"),
   activityFilterOptions: () => request<{ departments: string[]; technicians: string[]; groups: { id: string; name: string }[] }>("/activities/filter-options"),
   activities: (search = "", status: "all" | RegistryStatus = "all", page = 1, filters: { projectId?: string; activityDate?: string; department?: string; technician?: string; groupId?: string } = {}) => request<PageResult<ActivityRow>>(`/activities${queryString({ search, status, page: String(page), ...filters })}`),
@@ -130,6 +133,7 @@ export const registryApi = {
   createActivity: (data: Record<string, unknown>) => request<ActivityRow>("/activities", { method: "POST", body: bodyJson(data) }),
   updateActivity: (id: string, data: Record<string, unknown>) => request<ActivityRow>(`/activities/${id}`, { method: "PATCH", body: bodyJson(data) }),
   setActivityStatus: (id: string, status: ActivityStatus) => request<ActivityRow>(`/activities/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) }),
+  removeActivity: (id: string) => request<void>(`/activities/${id}`, { method: "DELETE" }),
   participations: (activityId: string) => request<Participation[]>(`/activities/${activityId}/participations`),
   createParticipation: (activityId: string, data: Record<string, unknown>) => request<Participation>(`/activities/${activityId}/participations`, { method: "POST", body: bodyJson(data) }),
   addRosterParticipations: (activityId: string, participants: Array<{ personId: string; observations: string; signatureRecorded: boolean }>) => request<Participation[]>(`/activities/${activityId}/participations/roster`, { method: "POST", body: bodyJson({ participants }) }),
@@ -192,6 +196,21 @@ export const registryApi = {
   observations: (filters: Record<string, string | undefined> = {}) => request<ObservationPage>(`/analysis/observations${queryString(filters)}`),
   groupParticipations: (filters: Record<string, string | undefined> = {}) => request<GroupParticipationPage>(`/analysis/group-participations${queryString(filters)}`),
   reportCsvUrl: (filters: Record<string, string | undefined>) => `${API_BASE_URL}/reports/export.csv${queryString(filters)}`,
+  };
+}
+
+export const registryApi = makeRegistryApi();
+const extraPrefix = "/psdel/extras";
+export const extraRegistryApi = {
+  ...makeRegistryApi(extraPrefix),
+  setActivityStatus: (id: string, _status: "active") => registryRequest<ActivityRow>(`${extraPrefix}/activities/${id}/publish`, { method: "POST" }),
+  activityOptions: () => registryRequest<Array<{
+    id: string; activityCode: string; activityDate: string; topic: string | null; project: { name: string };
+  }>>(`${extraPrefix}/activities/options`),
+  personExtraActivities: (id: string) => registryRequest<Array<{
+    id: string; attended: boolean; participationDate: string;
+    activity: { id: string; activityCode: string; topic: string | null; project: { name: string } };
+  }>>(`${extraPrefix}/people/${id}/activities`),
 };
 
 export type RosterPerson = { id: string; personCode: string; firstNames: string; lastNames: string; nationalId: string | null; organization: string | null; birthDate: string | null };

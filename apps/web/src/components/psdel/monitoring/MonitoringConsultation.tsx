@@ -1,5 +1,7 @@
 "use client";
 
+import { ExtraPersonActivityHistory } from "./ExtraPersonActivityHistory";
+
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
@@ -115,7 +117,7 @@ export function MonitoringConsultation({ name, workspace, user, refresh }: {
   const gag = name === "grupos";
   const education = name === "jornadas";
   const rse = name === "rse";
-  const rows = workspace.rows.filter((row) => kind ? row.kind === kind : row.kind === "gag-person" || row.kind === "education-person");
+  const rows = workspace.rows.filter((row) => kind ? row.kind === kind : ["gag-person", "education-person", "extra-person"].includes(row.kind));
   const activityRows = workspace.rows.filter((row) => row.kind === "gag-activity" || row.kind === "education-activity");
   const gagProjects = workspace.rows.filter((row) => row.kind === "gag-project");
   const rseInvestments = workspace.rows.filter((row) => row.kind === "rse-investment");
@@ -315,6 +317,7 @@ export function MonitoringDetail({ workspace, row, consultation, refresh, canAdd
       {extra.length ? <section className="monitoring-stack"><h2 className="panel-heading">Datos del proyecto trimestral</h2><Details items={extra} /></section> : null}
     </section>
     {rse ? <RseActivityList workspace={workspace} project={row} refresh={refresh} /> : null}
+    {consultation === "participantes" ? <ExtraPersonActivityHistory personId={row.id} /> : null}
     {isParent && (!rse || canAddBeneficiary) ? <section className="panel monitoring-stack">
       <h2 className="panel-heading">{rse ? "Beneficiarios adicionales" : "Personas registradas"}</h2>
       <ExportRecords title={`Personas - ${row.name}`} columns={childColumns} rows={children} />

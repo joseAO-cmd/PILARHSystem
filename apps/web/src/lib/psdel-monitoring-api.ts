@@ -1,7 +1,7 @@
 import { request, type PsdelModule } from "./auth-api";
 
 export type Kind = "gag-project" | "gag-activity" | "gag-person" | "education-activity" | "education-person" |
-  "rse-provider" | "rse-investment" | "rse-project" | "rse-activity" | "rse-beneficiary" | "gag-emblematic" | "indicator" | "catalog";
+  "rse-provider" | "rse-investment" | "rse-project" | "rse-activity" | "rse-beneficiary" | "gag-emblematic" | "indicator" | "catalog" | "extra-person";
 export type Values = Record<string, string | number>;
 export type Row = { id: string; kind: Kind; name: string; data: Values; editable: boolean; deletable?: boolean; parentId: string | null; amount: string | null };
 export type Field = {

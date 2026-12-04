@@ -3,6 +3,8 @@ import type { MonitoringRecord, Prisma } from "../../generated/psdel/client.js";
 import type { Kind, Values } from "../../modules/psdel/monitoring/monitoring-definition.js";
 import { MonitoringStore, type MonitoringTransaction, type RecordInput, type StoredRecord } from "../../modules/psdel/monitoring/monitoring-store.js";
 import { PsdelPrismaService } from "./psdel-prisma.service.js";
+import { linkRegisteredExtraPerson } from "../../modules/psdel/extras/extra-activities.service.js";
+import type { AuthenticatedPrincipal } from "../../modules/auth/auth.types.js";
 
 const active = { archivedAt: null };
 function stored(row: MonitoringRecord): StoredRecord {
@@ -41,7 +43,21 @@ class PrismaMonitoringTransaction implements MonitoringTransaction {
   }
 
   async archive(id: string) {
-    await this.db.monitoringRecord.update({ where: { id }, data: { archivedAt: new Date() } });
+    const now = new Date();
+    const row = await this.db.monitoringRecord.update({ where: { id }, data: { archivedAt: now } });
+    if (row.kind.endsWith("-person")) {
+      await this.db.extraParticipation.updateMany({ where: { personId: id, cancelledAt: null }, data: { cancelledAt: now } });
+    }
+  }
+
+  linkExtraActivity(user: AuthenticatedPrincipal, activityId: string, personId: string) {
+    return linkRegisteredExtraPerson(this.db, user, activityId, personId);
+  }
+
+  async extraReferenceInUse(id: string) {
+    return Boolean(await this.db.extraActivity.findFirst({ where: {
+      OR: [{ rosterGroupId: id }, { typeCatalogId: id }, { modalityCatalogId: id }, { indicatorIds: { has: id } }],
+    }, select: { id: true } }));
   }
 
   async sumAmounts(kind: "rse-project" | "rse-activity", parentId: string, exceptId?: string) {

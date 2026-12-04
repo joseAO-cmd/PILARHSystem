@@ -70,6 +70,9 @@ export function PrimaryNavigation() {
     </> : hasPsdelModules ? <>
       {(user.role === "administrador" || user.psdelModule) ? <>
         <Section title="Registro" active={currentPath.startsWith("/psdel/registro")}>
+          <Item href="/psdel/registro/proyectos-extras" active={false}>Proyectos extras</Item>
+          <Item href="/psdel/registro/actividades-extras" active={false}>Actividades en proyectos extras</Item>
+          <Item href="/psdel/registro/personas" active={false}>Personas</Item>
           {canAccessPsdelModule(user, "gag") ? <Item href="/psdel/registro/gag" active={false}>GAG y PGAG</Item> : null}
           {canAccessPsdelModule(user, "education") ? <Item href="/psdel/registro/education" active={false}>{psdelModuleLabels.education}</Item> : null}
           {canAccessPsdelModule(user, "rse") ? <Item href="/psdel/registro/rse" active={false}>RSE</Item> : null}
@@ -78,7 +81,7 @@ export function PrimaryNavigation() {
           {canAccessPsdelModule(user, "gag") ? <Item href="/psdel/grupos" active={false}>GAG y PGAG</Item> : null}
           {canAccessPsdelModule(user, "education") ? <Item href="/psdel/jornadas" active={false}>{psdelModuleLabels.education}</Item> : null}
           {canAccessPsdelModule(user, "rse") ? <Item href="/psdel/rse" active={false}>RSE</Item> : null}
-          {user.psdelModule !== "rse" || user.role === "administrador" ? <Item href="/psdel/participantes" active={false}>Personas</Item> : null}
+          <Item href="/psdel/participantes" active={false}>Personas</Item>
         </Section>
         <Section title="Análisis" active={generalAnalysisArea(currentPath) === "PSDEL"}>{psdelAnalysis}</Section>
       </> : null}
